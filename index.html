@@ -1151,26 +1151,6 @@ return '<div class="total"><small>'+T3('எனக்கு வர வேண்�
 s2('kk',[['g',T3('அவர் எனக்கு தர வேண்டும்','They owe me','उन्हें मुझे देना है')],['o',T3('நான் அவருக்கு தர வேண்டும்','I owe them','मुझे उन्हें देना है')]],'')+inpX('ko','text',T3('குறிப்பு','Note','नोट'),'maxlength="60"')+'<button class="add" type="submit">'+T3('சேர்','Add','जोड़ें')+'</button></form>'+
 a.slice().reverse().map(function(x){return '<div class="row"><div class="m"><b>'+esc(x.n)+'</b><span>'+x.d+(x.o?' · '+esc(x.o):'')+'</span></div><span class="a" style="color:var(--'+(x.k==='g'?'good':'bad')+')">'+money(x.a)+'</span>'+(x.k==='g'?btn('kdWa('+x.i+')','💬'):'')+btn('kdDone('+x.i+')','✅')+'</div>'}).join('')};
 
-/* voice expense */
-var VC={grocery:/மளிகை|பால்|அரிசி|காய்கறி|grocery|milk|rice|vegetable|किराना|दूध/i,petrol:/பெட்ரோல்|டீசல்|petrol|diesel|पेट्रोल/i,bill:/பில்|கரண்ட்|ரீசார்ஜ்|bill|current|recharge|बिल/i,food:/உணவு|சாப்பாடு|டீ|food|tea|lunch|dinner|खाना|चाय/i,travel:/பஸ்|ஆட்டோ|பயணம்|bus|auto|train|travel|बस|यात्रा/i};
-function voiceFill(s){var m=s.replace(/(\d),(?=\d)/g,'$1').match(/\d+(\.\d+)?/),c='';for(var k in VC)if(VC[k].test(s)){c=k;break}
-G2('amt').value=m?m[0]:'';if(c)G2('cat').value=c;G2('note').value=s.slice(0,60);
-toast(m?T3('சரிபார்த்து "சேர்" அழுத்தவும்','Check, then press Add','जाँचकर जोड़ें दबाएँ'):T3('தொகை கேட்கவில்லை','No amount heard','राशि नहीं सुनी'))}
-var VR=null;
-function voiceExp(){var C=window.SpeechRecognition||window.webkitSpeechRecognition,bt=G2('vbt'),st=G2('vst');
-function say(m){if(G2('vst'))G2('vst').textContent=m}
-if(!C){say(T3('இந்த browser-ல் மைக் ஆதரவு இல்லை. Chrome-ல் திறக்கவும்.','Voice is not supported in this browser. Open in Chrome.','इस ब्राउज़र में आवाज़ नहीं चलती। Chrome में खोलें।'));return}
-if(VR){VR.stop();return}
-var label=bt.textContent,got=false,err='';var r=new C();r.lang={ta:'ta-IN',en:'en-IN',hi:'hi-IN'}[lang];
-function end(){VR=null;bt.textContent=label;if(!got)say(err||T3('எதுவும் கேட்கவில்லை. மீண்டும் அழுத்திப் பேசவும்.','Heard nothing. Press and speak again.','कुछ सुनाई नहीं दिया। फिर दबाकर बोलें।'))}
-r.onresult=function(e){got=true;var v=e.results[0][0].transcript;say('🗣️ '+v);voiceFill(v)};
-r.onerror=function(e){var c=e.error;
-err=c==='not-allowed'||c==='service-not-allowed'?T3('மைக் அனுமதி இல்லை. முகவரிப் பட்டையின் இடது ஐகான் → Permissions → Microphone → Allow.','Mic is blocked. Tap the icon left of the address → Permissions → Microphone → Allow.','माइक बंद है। पते के बाईं ओर आइकन → Permissions → Microphone → Allow।'):
-c==='network'?T3('பேச்சை அறிய இணையம் தேவை.','Voice needs an internet connection.','आवाज़ के लिए इंटरनेट चाहिए।'):
-c==='no-speech'?'':T3('மைக் பிழை: ','Mic error: ','माइक त्रुटि: ')+c};
-r.onend=end;
-try{r.start();VR=r;bt.textContent='🔴 '+T3('கேட்கிறேன்... பேசுங்கள்','Listening... speak now','सुन रहा हूँ... बोलें');say('')}catch(e){say(T3('மைக் தொடங்கவில்லை','Mic did not start','माइक शुरू नहीं हुआ')+': '+e.name)}}
-
 /* monthly PDF */
 function pdfFrom(pages){var enc=new TextEncoder(),parts=[],len=0,off=[];
 function put(x){var b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length}
@@ -1213,7 +1193,6 @@ g.insertAdjacentHTML('beforebegin',due.map(function(x){return '<button type="but
 '<div style="display:flex;gap:8px;margin-top:12px"><input type="search" value="'+esc(HQ)+'" oninput="filt(this.value)" placeholder="🔍 '+T3('தேடு','Search','खोजें')+'" aria-label="Search"><button type="button" class="add" aria-pressed="'+FAVEDIT+'" onclick="favMode()" aria-label="Favourites">'+(FAVEDIT?'✔':'⭐')+'</button></div>'+
 (FAVEDIT?'<p class="mu2">'+T3('விருப்பமானதை தொடவும், பின் ✔ அழுத்தவும்.','Tap your favourites, then press ✔.','पसंदीदा छुएँ, फिर ✔ दबाएँ।')+'</p>':''));filt(HQ)}
 function expExtra(){var a=G2('amt'),v=G2('bv');if(!a||!v)return;
-a.form.insertAdjacentHTML('afterbegin','<button type="button" id="vbt" class="add" onclick="voiceExp()">🎤 '+T3('பேசி சேர் ("பால் 40 ரூபாய்")','Speak ("milk 40 rupees")','बोलकर जोड़ें ("दूध 40 रुपये")')+'</button><p id="vst" class="mu2" role="status" style="margin:0"></p><input id="vtx" type="text" enterkeyhint="done" placeholder="'+T3('அல்லது keyboard 🎤: பால் 40','Or keyboard 🎤: milk 40','या कीबोर्ड 🎤: दूध 40')+'" aria-label="Quick entry" onchange="voiceFill(this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();voiceFill(this.value)}">');
 v.insertAdjacentHTML('afterend','<button type="button" class="add" style="width:100%;margin-top:10px" onclick="report()">📤 '+T3('PDF பகிர் (WhatsApp)','Share PDF (WhatsApp)','PDF भेजें (WhatsApp)')+'</button>')}
 var _render=render;render=function(){_render();if(!USR)return;if(view==='home')homeExtra();else if(view==='exp')expExtra()};
 
