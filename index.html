@@ -1641,8 +1641,71 @@ if(v==='park')return '<button class="back" onclick="go(\'home\')">'+t.home+'</bu
 if(v==='vid')return '<button class="back" onclick="go(\'home\')">'+t.home+'</button><h2>🪪 Digital Visiting ID – 50 Designs</h2><p>உங்கள் விவரங்களை நிரப்பி 50 வடிவங்களில் தேர்வு செய்து PDF அல்லது படமாகப் பதிவிறக்கலாம். இது அதிகாரப்பூர்வ அரசு அடையாள அட்டை அல்ல.</p><input id="unIdName" placeholder="பெயர்" style="width:100%;box-sizing:border-box;padding:10px;margin:4px 0"><input id="unIdRole" placeholder="பதவி / தொழில்" style="width:100%;box-sizing:border-box;padding:10px;margin:4px 0"><input id="unIdPhone" placeholder="தொலைபேசி எண்" style="width:100%;box-sizing:border-box;padding:10px;margin:4px 0"><input id="unIdEmail" placeholder="மின்னஞ்சல்" style="width:100%;box-sizing:border-box;padding:10px;margin:4px 0"><input id="unIdOrg" placeholder="நிறுவனம் / முகவரி" style="width:100%;box-sizing:border-box;padding:10px;margin:4px 0"><input id="unIdPhoto" type="file" accept="image/*" style="margin:8px 0"><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0">'+Array.from({length:50},(_,i)=>'<button class="add" style="padding:8px 2px" onclick="unIdDesign='+i+';unIdPreview()">'+(i+1)+'</button>').join('')+'</div><div id="unIdCard" style="background:linear-gradient(135deg,#14213d,#0f766e);color:white;border-radius:14px;padding:20px;min-height:130px;text-align:center"><h3 id="unIdPName">YOUR NAME</h3><p id="unIdPRole">VISITING ID</p><p id="unIdPPhone"></p><p id="unIdPEmail"></p><small id="unIdPOrg"></small></div><button class="add" style="width:100%;margin-top:8px" onclick="unIdPreview()">Preview / Update</button><button class="add" style="width:100%;margin-top:8px" onclick="unIdDownload()">⬇️ Image Download</button><button class="add" style="width:100%;margin-top:8px" onclick="unIdPdf()">📄 PDF Download / Print</button>';
 if(v==='tips')return oldTool2(v,t,u).replace('</h2>','</h2><p class="empty">மேலும் சமையல் குறிப்புகள்: உணவுப் பெயரைத் தேர்ந்தெடுத்து பொருட்கள் மற்றும் செய்முறையைப் பாருங்கள்.</p>')+unRecipeLibrary();
 return oldTool2(v,t,u)};
-window.unRequestLocation=function(){var box=document.getElementById('unParkPermission');if(!navigator.geolocation){if(box)box.textContent='இந்த browser-ல் Location வசதி இல்லை.';return}if(box)box.textContent='GPS Location அனுமதி கேட்கப்படுகிறது...';navigator.geolocation.getCurrentPosition(function(p){if(box)box.textContent='✅ Location Access கிடைத்தது. GPS செயல்படுகிறது.';var r=document.getElementById('unParkResult');if(r)r.textContent='தற்போதைய GPS: '+p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5)},function(e){var m=e&&e.code===1?'Location அனுமதி மறுக்கப்பட்டது. Chrome > Site settings > Location-ல் Allow செய்யுங்கள்.':e&&e.code===2?'GPS / Location கிடைக்கவில்லை. போனின் Location-ஐ ON செய்யுங்கள்.':'Location பெற முடியவில்லை. GPS ON செய்து மீண்டும் முயற்சிக்கவும்.';if(box)box.textContent='⚠️ '+m;else alert(m)},{enableHighAccuracy:true,timeout:20000,maximumAge:0})};
-window.unSavePark=function(){if(!navigator.geolocation){alert('இந்த சாதனத்தில் GPS கிடைக்கவில்லை');return}var box=document.getElementById('unParkPermission');if(box)box.textContent='GPS Location பெறப்படுகிறது...';navigator.geolocation.getCurrentPosition(function(p){var z={lat:p.coords.latitude,lon:p.coords.longitude,note:(document.getElementById('unParkNote')||{}).value||'',date:new Date().toLocaleString()};localStorage.setItem('un_saved_parking',JSON.stringify(z));if(box)box.textContent='✅ Location Access கிடைத்தது.';document.getElementById('unParkResult').innerHTML='சேமிக்கப்பட்டது: '+z.date+'<br>'+z.note+'<br>'+z.lat.toFixed(6)+', '+z.lon.toFixed(6)},function(e){var m=e&&e.code===1?'Location அனுமதி மறுக்கப்பட்டது. Chrome Site settings-ல் Location Allow செய்யுங்கள்.':'GPS கிடைக்கவில்லை. Phone Location ON செய்து மீண்டும் முயற்சிக்கவும்.';if(box)box.textContent='⚠️ '+m;alert(m)},{enableHighAccuracy:true,timeout:20000,maximumAge:0})};
+
+var _unToolParkBase=tool;
+tool=function(v,t,u){
+  var html=_unToolParkBase(v,t,u);
+  if(v==='park' && html.indexOf('id="unParkResult"')>=0){
+    html=html.replace('<div id="unParkResult" class="total" style="margin-top:10px"></div>',
+      '<div id="unParkResult" class="total" style="margin-top:10px">சேமித்த இடம் இருந்தால் கீழே காட்டப்படும்.</div>');
+  }
+  return html;
+};
+window.unGetGPS=function(success,failure,opts){
+  var msg=function(ta,en){return (typeof lang!=='undefined'&&lang==='en')?en:ta};
+  if(!window.isSecureContext){var er=new Error('secure');er.code='secure';if(failure)failure(er);else alert('GPS பயன்படுத்த HTTPS இணைய முகவரியில் திறக்கவும்.');return}
+  if(!navigator.geolocation){var er2=new Error('unsupported');er2.code='unsupported';if(failure)failure(er2);else alert('இந்த browser-ல் GPS வசதி இல்லை.');return}
+  var options=opts||{enableHighAccuracy:true,timeout:25000,maximumAge:0};
+  navigator.geolocation.getCurrentPosition(function(p){
+    var coords={lat:p.coords.latitude,lon:p.coords.longitude,accuracy:p.coords.accuracy};
+    try{localStorage.setItem('un_pos',JSON.stringify([coords.lat,coords.lon]))}catch(e){}
+    try{window.NP=[coords.lat,coords.lon]}catch(e){}
+    if(success)success(coords,p);
+  },function(e){
+    if(failure)failure(e);
+    else {
+      var m=e&&e.code===1?'Location அனுமதி மறுக்கப்பட்டுள்ளது. Android Settings > Apps > Chrome > Permissions > Location-ல் Allow செய்யுங்கள்.':
+        e&&e.code===2?'GPS இடத்தைக் கண்டறிய முடியவில்லை. Phone Location ON செய்து திறந்த வெளியில் முயற்சிக்கவும்.':
+        e&&e.code===3?'GPS நேரம் முடிந்தது. Location ON செய்து மீண்டும் முயற்சிக்கவும்.':'GPS இயங்கவில்லை. HTTPS, Location மற்றும் இணைய அமைப்புகளைச் சரிபார்க்கவும்.';
+      alert(m);
+    }
+  },options);
+};
+window.unRequestLocation=function(){
+  var box=document.getElementById('unParkPermission');
+  if(box)box.textContent='GPS அனுமதி / இருப்பிடம் சரிபார்க்கப்படுகிறது…';
+  window.unGetGPS(function(c){
+    if(box)box.textContent='✅ GPS அனுமதி கிடைத்தது. துல்லியம் சுமார் '+Math.round(c.accuracy)+' மீட்டர்.';
+    var r=document.getElementById('unParkResult');
+    if(r)r.textContent='தற்போதைய GPS: '+c.lat.toFixed(6)+', '+c.lon.toFixed(6);
+  },function(e){
+    var m=e&&e.code===1?'அனுமதி மறுக்கப்பட்டது. Android Settings > Apps > Chrome > Permissions > Location > Allow செய்யுங்கள்.':
+      e&&e.code===2?'GPS சிக்னல் இல்லை. Phone Location ON செய்து திறந்த இடத்தில் முயற்சிக்கவும்.':
+      e&&e.code===3?'GPS நேரம் முடிந்தது. மீண்டும் முயற்சிக்கவும்.':
+      e&&e.code==='secure'?'இந்தப் பக்கம் HTTPS-ல் திறக்கப்பட வேண்டும்.':
+      'GPS வசதி கிடைக்கவில்லை. Chrome Location அனுமதியைச் சரிபார்க்கவும்.';
+    if(box)box.textContent='⚠️ '+m;else alert(m);
+  });
+};
+window.unSavePark=function(){
+  var box=document.getElementById('unParkPermission'),out=document.getElementById('unParkResult');
+  if(box)box.textContent='தற்போதைய GPS இருப்பிடத்தைப் பெறுகிறது…';
+  window.unGetGPS(function(c){
+    var note=(document.getElementById('unParkNote')||{}).value||'';
+    var z={lat:c.lat,lon:c.lon,note:note,date:new Date().toLocaleString(),accuracy:c.accuracy};
+    try{localStorage.setItem('un_saved_parking',JSON.stringify(z));
+      if(box)box.textContent='✅ Parking Location சேமிக்கப்பட்டது.';
+      if(out)out.textContent='சேமித்த நேரம்: '+z.date+' | GPS துல்லியம்: சுமார் '+Math.round(c.accuracy)+' மீட்டர் | '+z.note+' | '+z.lat.toFixed(6)+', '+z.lon.toFixed(6);
+    }catch(err){if(box)box.textContent='⚠️ சேமிக்க முடியவில்லை. Browser storage அனுமதியைச் சரிபார்க்கவும்.'}
+  },function(e){
+    var m=e&&e.code===1?'Location அனுமதி மறுக்கப்பட்டது. Android Settings > Apps > Chrome > Permissions > Location > Allow செய்யுங்கள்.':
+      e&&e.code===2?'GPS இடம் கிடைக்கவில்லை. Phone Location ON செய்து திறந்த வெளியில் முயற்சிக்கவும்.':
+      e&&e.code===3?'GPS நேரம் முடிந்தது. மீண்டும் முயற்சிக்கவும்.':
+      e&&e.code==='secure'?'GPS-க்கு HTTPS இணைய முகவரி தேவை.':
+      'GPS இயங்கவில்லை. Chrome Location அனுமதியைச் சரிபார்க்கவும்.';
+    if(box)box.textContent='⚠️ '+m;else alert(m);
+  });
+};
 window.unOpenPark=function(){var z=JSON.parse(localStorage.getItem('un_saved_parking')||'null');if(z)window.open('https://www.google.com/maps?q='+z.lat+','+z.lon,'_blank');else alert('முதலில் இடத்தைச் சேமிக்கவும்')};
 var unARStream=null;window.unARStart=async function(){try{unARStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});document.getElementById('unARVideo').srcObject=unARStream}catch(e){alert('Camera அனுமதி தேவை. HTTPS பக்கத்தில் திறக்கவும்.')}};window.unARStop=function(){if(unARStream)unARStream.getTracks().forEach(t=>t.stop());unARStream=null;var v=document.getElementById('unARVideo');if(v)v.srcObject=null};
 window.unIdDesign=0;window.unIdPreview=function(){var get=id=>document.getElementById(id).value;var colors=['#14213d','#0f766e','#7c3aed','#b45309','#be123c','#1d4ed8','#166534','#334155','#9333ea','#0e7490'];var c=document.getElementById('unIdCard');c.style.background='linear-gradient(135deg,'+colors[unIdDesign%10]+',#111827)';c.style.borderRadius=(unIdDesign%2?0:14)+'px';document.getElementById('unIdPName').textContent=get('unIdName')||'YOUR NAME';document.getElementById('unIdPRole').textContent=get('unIdRole')||'VISITING ID';document.getElementById('unIdPPhone').textContent=get('unIdPhone');document.getElementById('unIdPEmail').textContent=get('unIdEmail');document.getElementById('unIdPOrg').textContent=get('unIdOrg')};
@@ -1655,3 +1718,25 @@ window.unRecipeFilter=function(){var q=document.getElementById('unRecipeSearch')
 
 </body>
 </html>
+
+/* Parking saved-state display and shared GPS integration */
+(function(){
+  var _go0=window.go;
+  if(typeof _go0==='function')window.go=function(v){
+    _go0(v);
+    if(v==='park'){
+      setTimeout(function(){
+        var out=document.getElementById('unParkResult'),box=document.getElementById('unParkPermission');
+        try{
+          var z=JSON.parse(localStorage.getItem('un_saved_parking')||'null');
+          if(z&&out)out.textContent='முன்பு சேமித்த இடம்: '+(z.date||'')+' | '+(z.note||'')+' | '+Number(z.lat).toFixed(6)+', '+Number(z.lon).toFixed(6);
+          if(z&&box)box.textContent='முன்பு சேமித்த Parking Location உள்ளது.';
+        }catch(e){}
+      },0);
+    }
+  };
+  if(typeof window.gp==='function'){
+    var _gp0=window.gp;
+    window.gp=function(ok,bad){return window.unGetGPS(function(c){ok&&ok({coords:{latitude:c.lat,longitude:c.lon,accuracy:c.accuracy}})},bad)};
+  }
+})();
