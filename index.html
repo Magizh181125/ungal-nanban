@@ -280,21 +280,23 @@ ta:['தை அமாவாசை','Thai Amavasai','थाई अमावस्
 function H(d,k){return [d,d,k,'h']}
 function F(d,k){return [d,d,k,'f']}
 var CD=[H('2026-12-25','xm'),['2026-12-10','2026-12-23','he','e'],['2026-12-24','2027-01-03','xv','s'],H('2027-01-01','ny'),['2027-01-14','2027-01-17','pv','s'],H('2027-01-15','pg'),H('2027-01-16','tv'),H('2027-01-17','uz'),H('2027-01-22','tp'),H('2027-01-26','rp'),H('2027-03-10','rz'),H('2027-03-26','gf'),H('2027-04-01','bk'),H('2027-04-07','tn'),H('2027-04-14','tm'),H('2027-04-19','mj'),H('2027-05-01','md'),['2027-05-01','2027-05-31','sv','s'],H('2027-05-17','bq'),H('2027-06-15','mh'),H('2027-08-15','id'),H('2027-08-15','mn'),H('2027-08-25','kj'),H('2027-09-04','vc'),H('2027-10-02','gj'),H('2027-10-08','ay'),H('2027-10-09','vd'),H('2027-10-28','dp'),H('2027-12-25','xm'),F('2027-02-06','ta'),F('2027-03-06','ms'),F('2027-03-22','pu'),F('2027-05-20','vv'),F('2027-08-02','aa'),F('2027-08-03','ap'),F('2027-08-13','vl'),F('2027-09-30','nv'),F('2027-12-11','kd')];
-var CC={h:'var(--bad)',s:'var(--good)',e:'var(--accent)',f:'#8E6BD8'},LI={ta:0,en:1,hi:2},CT=new Date(),CY=CT.getFullYear(),CM=CT.getMonth(),CMAP=null;
+var CC={h:'var(--bad)',s:'var(--good)',e:'var(--accent)',f:'#8E6BD8',my:'#1E88E5'},CSEL='',LI={ta:0,en:1,hi:2},CT=new Date(),CY=CT.getFullYear(),CM=CT.getMonth(),CMAP=null;
 function cIso(y,m,d){return y+'-'+('0'+(m+1)).slice(-2)+'-'+('0'+d).slice(-2)}
 function cLoc(){return lang==='ta'?'ta-IN':lang==='hi'?'hi-IN':'en-IN'}
 function cD(iso,o){var p=iso.split('-');o.timeZone='UTC';return new Date(Date.UTC(+p[0],p[1]-1,+p[2])).toLocaleDateString(cLoc(),o)}
 function cMap(){if(CMAP)return CMAP;CMAP={};CD.forEach(function(e){var a=e[0].split('-'),b=e[1].split('-'),t=Date.UTC(+a[0],a[1]-1,+a[2]),z=Date.UTC(+b[0],b[1]-1,+b[2]);for(;t<=z;t+=864e5){var k=new Date(t).toISOString().slice(0,10);(CMAP[k]=CMAP[k]||[]).push(e)}});return CMAP}
 function calNav(n){CM+=n;if(CM<0){CM=11;CY--}if(CM>11){CM=0;CY++}render()}
-function calToday(){CY=CT.getFullYear();CM=CT.getMonth();render()}
+function calPick(i){CSEL=i;render()}
+function calToday(){CSEL=today();CY=CT.getFullYear();CM=CT.getMonth();render()}
 function calV(u){var M=cMap(),lead=new Date(Date.UTC(CY,CM,1)).getUTCDay(),dim=new Date(Date.UTC(CY,CM+1,0)).getUTCDate(),ti=cIso(CT.getFullYear(),CT.getMonth(),CT.getDate()),i,d,o='',wk='';
 for(i=0;i<7;i++)wk+='<div class="cw">'+new Date(Date.UTC(2023,0,1+i)).toLocaleDateString(cLoc(),{weekday:'short',timeZone:'UTC'})+'</div>';
 for(i=0;i<lead;i++)o+='<div></div>';
 for(d=1;d<=dim;d++){var iso=cIso(CY,CM,d),ev=M[iso]||[],ty=[],hl=(lead+d-1)%7===0;ev.forEach(function(e){if(ty.indexOf(e[3])<0)ty.push(e[3]);if(e[3]==='h')hl=true});
-o+='<div class="cd'+(iso===ti?' td':'')+'"><span'+(hl?' class="hl"':'')+'>'+d+'</span><i>'+ty.map(function(t){return '<b style="background:'+CC[t]+'"></b>'}).join('')+'</i></div>'}
+if(myDay(iso).length)ty.push('my');
+o+='<button type="button" onclick="calPick(\''+iso+'\')" aria-label="'+iso+'" style="font:inherit;color:inherit;cursor:pointer'+(iso===CSEL?';outline:3px solid var(--ink)':'')+'" class="cd'+(iso===ti?' td':'')+'"><span'+(hl?' class="hl"':'')+'>'+d+'</span><i>'+ty.map(function(t){return '<b style="background:'+CC[t]+'"></b>'}).join('')+'</i></button>'}
 var ms=cIso(CY,CM,1),me=cIso(CY,CM,dim),L=CD.filter(function(e){return e[0]<=me&&e[1]>=ms}).sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0}),k=LI[lang];
 var list=L.length?L.map(function(e){var dt=e[0]===e[1]?cD(e[0],{day:'numeric',month:'short',weekday:'short'}):cD(e[0],{day:'numeric',month:'short'})+' – '+cD(e[1],{day:'numeric',month:'short'});return '<div class="row"><span style="width:10px;height:10px;border-radius:50%;flex:none;background:'+CC[e[3]]+'"></span><div class="m"><b>'+CN[e[2]][k]+'</b><span>'+dt+'</span></div></div>'}).join(''):'<div class="empty">'+u.cnone+'</div>';
-return '<div class="cnav"><button class="back" onclick="calNav(-1)" aria-label="Previous">‹</button><b>'+new Date(Date.UTC(CY,CM,1)).toLocaleDateString(cLoc(),{month:'long',year:'numeric',timeZone:'UTC'})+'</b><button class="back" onclick="calNav(1)" aria-label="Next">›</button></div><div class="cal">'+wk+o+'</div><div class="leg"><span><b style="background:'+CC.h+'"></b>'+u.chol+'</span><span><b style="background:'+CC.s+'"></b>'+u.csch+'</span><span><b style="background:'+CC.e+'"></b>'+u.cexm+'</span><span><b style="background:'+CC.f+'"></b>'+u.cfes+'</span></div><button type="button" class="add" style="width:100%;margin:6px 0 12px" onclick="calToday()">'+u.ctod+'</button>'+list+'<p class="empty">'+u.cnote+' '+u.cnote2+'</p>'}
+return '<div class="cnav"><button class="back" onclick="calNav(-1)" aria-label="Previous">‹</button><b>'+new Date(Date.UTC(CY,CM,1)).toLocaleDateString(cLoc(),{month:'long',year:'numeric',timeZone:'UTC'})+'</b><button class="back" onclick="calNav(1)" aria-label="Next">›</button></div><div class="cal">'+wk+o+'</div><div class="leg"><span><b style="background:'+CC.h+'"></b>'+u.chol+'</span><span><b style="background:'+CC.s+'"></b>'+u.csch+'</span><span><b style="background:'+CC.e+'"></b>'+u.cexm+'</span><span><b style="background:'+CC.f+'"></b>'+u.cfes+'</span><span><b style="background:'+CC.my+'"></b>'+lt(['என் நினைவூட்டல்','My reminders','मेरे रिमाइंडर'])+'</span></div>'+dayBox()+'<button type="button" class="add" style="width:100%;margin:6px 0 12px" onclick="calToday()">'+u.ctod+'</button>'+list+'<p class="empty">'+u.cnote+' '+u.cnote2+'</p>'}
 function A(l,o){for(var k in o)U[l][k]=o[k]}
 ['ta','en','hi'].forEach(function(l){['talk','gov','res'].forEach(function(k){U[l][k]=T[l][k]})});
 A('ta',{cfes:'திருவிழா',cnote2:'🟣 திருவிழா தேதிகள் பஞ்சாங்கப்படி, ஊரைப் பொறுத்து ஒரு நாள் மாறலாம்.',cname:'பெயர்',cph:'தொலைபேசி எண்',cnt:'குறிப்பு (விருப்பம்)',cadd:'சேர்',ccall:'அழை',csr:'தேடு (பெயர் / எண்)',cnone2:'தொடர்பு இல்லை. மேலே சேருங்கள்.',cbad:'பெயரையும் சரியான எண்ணையும் உள்ளிடவும்',gl:'அரசு இணையதளங்கள்',gh:'உதவி எண்கள்',gnote:'அதிகாரப்பூர்வ அரசு தளங்கள். இணைப்பைத் தொட்டால் புதிய பக்கத்தில் திறக்கும்.',rname:'உங்கள் பெயர்',rph:'தொலைபேசி',rem:'மின்னஞ்சல்',rpl:'ஊர் / நகரம்',robj:'நோக்கம்',rsk:'திறமைகள் (கமா போட்டுப் பிரிக்கவும்)',rhs:'திறமைகள்',rex:'அனுபவம்',red:'கல்வி',rpr:'அச்சிடு / PDF சேமி',rhint:'Print திரையில் "Save as PDF" தேர்ந்தெடுங்கள். தகவல் இந்த போனில் மட்டும் சேமிக்கப்படும்.'});
@@ -1220,6 +1222,25 @@ NV.pay=function(){var L=[['💡',T3('மின் கட்டணம் (EB)','E
 return L.map(function(x){return '<a class="row" style="color:inherit;text-decoration:none" target="_blank" rel="noopener" href="'+x[3]+'"><span style="font-size:1.6rem">'+x[0]+'</span><div class="m"><b>'+x[1]+'</b><span>'+x[2]+'</span></div><span class="a">↗</span></a>'}).join('')+
 '<p class="mu2">'+T3('பணம் அந்த அரசு தளத்திலேயே கட்டப்படும். இந்த ஆப் பணம் வாங்காது, கட்டண விவரம் சேமிக்காது.','You pay on the government site itself. This app does not take money or store payment details.','भुगतान सरकारी साइट पर होता है। यह ऐप पैसे नहीं लेता।')+'</p>'};
 
+/* என் பதிவுகள்: முகப்பிலும் நாள்காட்டியிலும் */
+function repeatsOn(x,iso){if(x.d===iso)return true;if(!x.r||iso<x.d)return false;var day=x.day||+x.d.slice(8),last=new Date(+iso.slice(0,4),+iso.slice(5,7),0).getDate();return +iso.slice(8)===Math.min(day,last)&&(x.r==='m'||iso.slice(5,7)===x.d.slice(5,7))}
+function myDay(iso){var o=[];
+jg('un_rem').forEach(function(x){if(repeatsOn(x,iso))o.push({v:'rem',s:'⏰ '+x.n+' — '+(x.t||'09:00')})});
+jg('un_med').forEach(function(x){if(iso>=x.s&&iso<addDays(x.s,x.k))o.push({v:'med',s:'💊 '+x.n+' — '+x.t.join(', ')})});
+jg('un_kdn').forEach(function(x){if(x.due===iso)o.push({v:'kdn',s:kdTxt(x)})});return o}
+function kdTxt(x){return (x.k==='g'?'💰 '+x.n+' '+T3('தர வேண்டும்','owes me','से लेना है'):'💸 '+x.n+T3(' -க்கு தர வேண்டும்',' - I owe',' को देना है'))+' '+money(x.a)}
+function whenTxt(d){var n=Math.round((new Date(d+'T12:00')-new Date(today()+'T12:00'))/864e5),dt=cD(d,{day:'numeric',month:'short',weekday:'short'});
+return dt+' · '+(n===0?T3('இன்று','Today','आज'):n===1?T3('நாளை','Tomorrow','कल'):n>0?n+T3(' நாள் உள்ளது',' days left',' दिन बाकी'):(-n)+T3(' நாள் தாமதம்',' days late',' दिन देर'))}
+function dueRow(v,a,b,late){return '<button type="button" class="due"'+(late?' style="border-color:var(--bad)"':'')+' onclick="go(\''+v+'\')">'+esc(a)+'<br><small style="font-weight:400'+(late?';color:var(--bad)':'')+'">'+esc(b)+'</small></button>'}
+function allDue(){var d=today(),h='',l;function head(t,n){return '<h2>'+t+' ('+n+')</h2>'}
+l=jg('un_rem').sort(function(a,b){return a.d<b.d?-1:1});if(l.length)h+=head('⏰ '+T3('நினைவூட்டல் / பில் கட்டணம்','Reminders / bills','रिमाइंडर / बिल'),l.length)+l.map(function(x){return dueRow('rem',x.n,whenTxt(x.d)+' · '+(x.t||'09:00'),x.d<d)}).join('');
+l=jg('un_med').filter(medLive);if(l.length)h+=head('💊 '+T3('மருந்து','Medicines','दवा'),l.length)+l.map(function(x){return dueRow('med',x.n,T3('இன்று: ','Today: ','आज: ')+x.t.map(function(t){return ((x.got[d]||[]).indexOf(t)>=0?'✅ ':'⬜ ')+t}).join('  '))}).join('');
+l=jg('un_kdn').sort(function(a,b){return (a.due||'9')<(b.due||'9')?-1:1});if(l.length)h+=head('💰 '+T3('கடன்','Loans','उधार'),l.length)+l.map(function(x){return dueRow('kdn',kdTxt(x),x.due?whenTxt(x.due):T3('தேதி போடவில்லை','No due date','तारीख नहीं'),x.due&&x.due<d)}).join('');
+return h}
+function dayBox(){var i=CSEL;if(!i||+i.slice(0,4)!==CY||+i.slice(5,7)!==CM+1)return '<p class="mu2">👆 '+T3('ஒரு தேதியைத் தொட்டால் அன்றைய விவரம் தெரியும்.','Tap a date to see what is on that day.','किसी तारीख को छुएँ, उस दिन का विवरण दिखेगा।')+'</p>';
+var h=(cMap()[i]||[]).map(function(e){return '<div class="row"><span style="width:10px;height:10px;border-radius:50%;flex:none;background:'+CC[e[3]]+'"></span><div class="m"><b>'+CN[e[2]][LI[lang]]+'</b></div></div>'}).join('')+myDay(i).map(function(x){return dueRow(x.v,x.s,'')}).join('');
+return '<h2>'+cD(i,{day:'numeric',month:'long',weekday:'long'})+'</h2>'+(h||'<div class="empty">'+T3('இந்த நாளில் எதுவும் இல்லை','Nothing on this day','इस दिन कुछ नहीं')+'</div>')}
+
 /* search + favourites */
 var HQ='',FAVEDIT=false;
 function favs(){return jg('un_fav')}
@@ -1231,10 +1252,7 @@ g.querySelector('.tile.main').dataset.s=('selavu expense '+T.ta.exp+' '+T.en.exp
 all.forEach(function(b){var k=(b.getAttribute('onclick').match(/go\('(\w+)'\)/)||[])[1];b.dataset.s=(k+' '+['ta','en','hi'].map(function(l){return U[l][k]||T[l][k]||''}).join(' ')+' '+b.textContent).toLowerCase();
 if(f.indexOf(k)>=0)b.insertAdjacentHTML('afterbegin','<span class="star">⭐</span>');if(FAVEDIT)b.setAttribute('onclick',"favTap('"+k+"')")});
 all.filter(function(b){return b.querySelector('.star')}).reverse().forEach(function(b){g.insertBefore(b,g.querySelector('.tile.main').nextSibling)});
-var due=[],d=today(),soon=addDays(d,3);
-jg('un_rem').forEach(function(x){if(x.d<=soon)due.push(['rem','⏰ '+x.n+' — '+x.d])});
-jg('un_med').forEach(function(x){if(!medLive(x))return;x.t.forEach(function(t){if((x.got[d]||[]).indexOf(t)<0)due.push(['med','💊 '+x.n+' — '+t])})});
-g.insertAdjacentHTML('beforebegin',due.map(function(x){return '<button type="button" class="due" onclick="go(\''+x[0]+'\')">'+esc(x[1])+'</button>'}).join('')+
+g.insertAdjacentHTML('beforebegin',allDue()+
 '<div style="display:flex;gap:8px;margin-top:12px"><input type="search" value="'+esc(HQ)+'" oninput="filt(this.value)" placeholder="🔍 '+T3('தேடு','Search','खोजें')+'" aria-label="Search"><button type="button" class="add" aria-pressed="'+FAVEDIT+'" onclick="favMode()" aria-label="Favourites">'+(FAVEDIT?'✔':'⭐')+'</button></div>'+
 (FAVEDIT?'<p class="mu2">'+T3('விருப்பமானதை தொடவும், பின் ✔ அழுத்தவும்.','Tap your favourites, then press ✔.','पसंदीदा छुएँ, फिर ✔ दबाएँ।')+'</p>':''));filt(HQ)}
 function expExtra(){var a=G2('amt'),v=G2('bv');if(!a||!v)return;
