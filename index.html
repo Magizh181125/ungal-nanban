@@ -223,7 +223,7 @@ if(ps.length){h+=quick?'<button '+LNK+' onclick="lgMode(\'o\')">'+L('வேற�
 if(!r)h+='<button '+LNK+' onclick="lgMode(\'r\')">'+L('புதிய கணக்கு','Register','रजिस्टर')+'</button><button '+LNK+' onclick="lgMode(\'f\')">'+L('PIN / கடவுச்சொல் மறந்துவிட்டதா?','Forgot PIN / password?','PIN / पासवर्ड भूल गए?')+'</button>'}
 return h+'<p class="mu">'+L('விவரங்கள் இந்த போனில் மட்டும் சேமிக்கப்படும்.','Details stay on this phone only.','जानकारी सिर्फ़ इसी फ़ोन में रहेगी।')+'</p></form>'}
 function lgErr(m){G2('lerr').textContent=lt(m);var w=G2('lw');if(w)w.value=''}
-function lgIn(n,p){USR={n:n,p:p};LGM='l';try{localStorage.setItem('un_user',JSON.stringify(USR));localStorage.setItem('un_last',p)}catch(x){}if(!RS.n)resSet('n',n);if(!RS.p)resSet('p',p);gp(function(){},function(){toast(lt(['GPS / Location அனுமதி கொடுங்கள்','Please allow GPS / Location','GPS / लोकेशन की अनुमति दें']))});go('home')}
+function lgIn(n,p){USR={n:n,p:p};LGM='l';try{localStorage.setItem('un_user',JSON.stringify(USR));localStorage.setItem('un_last',p)}catch(x){}if(!RS.n)resSet('n',n);if(!RS.p)resSet('p',p);gp(function(){},function(){toast(lt(['GPS / Location அனுமதி கொடுங்கள்','Please allow GPS / Location','GPS / लोकेशन की अनुमति दें']))});go('home');licLoad();lifeChk()}
 var BUSY=false;
 async function doLogin(e){e.preventDefault();if(BUSY)return false;BUSY=true;try{await doLogin2()}finally{BUSY=false}return false}
 async function doLogin2(){var A=acc(),r=!!G2('ln'),n=r?G2('ln').value.trim():'',p=G2('lp').value.replace(/\D/g,''),w=G2('lw').value,wb=!!(G2('lb')&&G2('lb').checked),a,s;
@@ -731,8 +731,15 @@ card(lt(['கவனிக்க','Please note','ध्यान दें']),[lt
 A3('sub',['சந்தா','Subscription','सब्सक्रिप्शन']);
 var SUB={upi:'8610618661@ybl',payee:'Ungal Nanban',wa:'918610618661',pub:{"kty":"EC","crv":"P-256","x":"JFB5YIPLTYE3NI5dwg5gmtM35MMimQM3glzM6lz1S9E","y":"-dfP8nDEtLSETibBerNoNEvGJ_82-G92BhFvRjOp6Vw"},plans:{t:[1,1],m:[30,30],q:[91,90],h:[183,180],l:[36500,250]},free:['exp','cal','sos','near','gov','bill','eb','gas','bnk','rat']};
 var PRO=0;
-function proTxt(){return PRO>Date.now()+3650*864e5?lt(['வாழ்நாள் சந்தா','Lifetime','आजीवन']):lt(['செல்லுபடி: ','Valid till ','वैध: '])+new Date(PRO).toLocaleDateString(cLoc())}
-function isPro(){return PRO>Date.now()}
+function proTxt(){return isLife()||PRO>Date.now()+3650*864e5?lt(['வாழ்நாள் சந்தா','Lifetime','आजीवन']):lt(['செல்லுபடி: ','Valid till ','वैध: '])+new Date(PRO).toLocaleDateString(cLoc())}
+/* வாழ்நாள் சந்தா கொடுத்த எண்கள். இங்கே சேர்க்கவும், உதாரணம்: var LIFE=['9876543210','9123456780'];
+   எண்ணை மறைக்க அதன் SHA-256 ('UNL|'+எண்) கூட போடலாம். */
+var LIFE=[];
+var LIFEOK='';
+function isLife(){return !!(USR&&LIFEOK===USR.p)}
+function lifeChk(){if(!USR)return;var p=USR.p;Promise.resolve(hsh('UNL|'+p)).then(function(k){if(USR&&USR.p===p&&(LIFE.indexOf(p)>=0||LIFE.indexOf(k)>=0)){LIFEOK=p;render()}})}
+setTimeout(lifeChk,0);
+function isPro(){return isLife()||PRO>Date.now()}
 function allowed(v){return isPro()||['home','sub','abt','loc'].concat(SUB.free).indexOf(v)>=0}
 function tl(x){var lk=!allowed(x[0]);return '<button class="tile" onclick="go(\''+x[0]+'\')"'+(lk?' style="opacity:.8"':'')+'><span class="ic">'+x[1]+'</span>'+x[2]+(lk?' 🔒':'')+'</button>'}
 function subBanner(){var L=function(a,b,c){return lt([a,b,c])};if(isPro())return '<div class="row" style="margin-top:12px"><span style="font-size:1.4rem">⭐</span><div class="m"><b>Pro</b><span>'+proTxt()+'</span></div></div>';
@@ -747,7 +754,9 @@ function devId(){var d='';try{d=localStorage.getItem('un_id')||''}catch(e){}if(!
 async function licChk(code){var m=/^([tmqhl])(\d+)\.([A-Za-z0-9_-]{86})$/.exec(code||'');if(!m)return 0;var end=+m[2]*36e5;if(end<=Date.now())return 0;
 try{var key=await crypto.subtle.importKey('jwk',SUB.pub,{name:'ECDSA',namedCurve:'P-256'},false,['verify']),sig=Uint8Array.from(atob(m[3].replace(/-/g,'+').replace(/_/g,'/')+'=='),function(x){return x.charCodeAt(0)});
 return await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,sig,new TextEncoder().encode('UN1|'+devId()+'|'+m[1]+'|'+m[2]))?end:0}catch(e){return 0}}
-setTimeout(function(){var c='';try{c=localStorage.getItem('un_lic')||''}catch(e){}licChk(c).then(function(t){if(t){PRO=t;render()}})},0);
+/* இந்த போனில் சேமித்த சந்தாவை மீண்டும் படிக்கும் (திறக்கும்போதும் login-லும்) */
+function licLoad(){var c='';try{c=localStorage.getItem('un_lic')||''}catch(e){}licChk(c).then(function(t){if(t){PRO=t;render()}})}
+setTimeout(licLoad,0);
 async function subUnlock(){var c=G2('sc2').value.replace(/\s/g,''),t;
 if(!c){toast(lt(['குறியீட்டை உள்ளிடவும்','Enter the code','कोड डालें']));return}
 if(!(window.crypto&&crypto.subtle)){toast(lt(['பாதுகாப்பான (https) பக்கத்தில் திறக்கவும்','Open this on a secure (https) page','सुरक्षित (https) पेज पर खोलें']));return}
@@ -968,10 +977,10 @@ document.documentElement.lang=lang;render();if(USR)gp(function(){if(view==='near
 /* ===== Plan countdown + auto cut ===== */
 function cdTxt(){var s=Math.max(0,Math.floor((PRO-Date.now())/1000)),d=Math.floor(s/86400),p=function(n){return ('0'+n).slice(-2)};
 return lt(['மீதம்: ','Time left: ','बाकी: '])+d+lt([' நாள் ',' days ',' दिन '])+p(Math.floor(s%86400/3600))+':'+p(Math.floor(s%3600/60))+':'+p(s%60)}
-proTxt=function(){if(PRO>Date.now()+3650*864e5)return lt(['வாழ்நாள் சந்தா','Lifetime','आजीवन']);
+proTxt=function(){if(isLife()||PRO>Date.now()+3650*864e5)return lt(['வாழ்நாள் சந்தா','Lifetime','आजीवन']);
 return '<span class="cd">'+cdTxt()+'</span><br>'+lt(['முடிவு: ','Ends: ','समाप्त: '])+new Date(PRO).toLocaleString(cLoc())};
 setInterval(function(){if(!PRO)return;
-if(PRO<=Date.now()){PRO=0;try{localStorage.removeItem('un_lic')}catch(e){}if(!allowed(view))view='sub';render();toast(lt(['உங்கள் பிளான் முடிந்தது','Your plan has ended','आपका प्लान खत्म हुआ']));return}
+if(PRO<=Date.now()){PRO=0;try{localStorage.removeItem('un_lic')}catch(e){}if(!allowed(view))view='sub';render();if(!isLife())toast(lt(['உங்கள் பிளான் முடிந்தது','Your plan has ended','आपका प्लान खत्म हुआ']));return}
 document.querySelectorAll('.cd').forEach(function(e){e.textContent=cdTxt()})},1000);
 
 /* ===== Bill for all shops ===== */
