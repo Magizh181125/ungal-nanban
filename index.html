@@ -244,7 +244,7 @@ var t=T[lang],u=U[lang],h="";
 if(!USR){document.getElementById('app').innerHTML=head(t)+loginV()+'<p class="ft">'+t.by+'</p>';return}
 if(view==="home"){
 h=head(t)+homeDist()+'<p style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 4px 0;font-weight:600"><span>👋 '+esc(USR.n)+'</span><button class="del" onclick="logout()">'+lt(['வெளியேறு','Logout','लॉगआउट'])+'</button></p>'+subBanner()+'<div class="grid"><button class="tile main" onclick="go(\'exp\')"><span class="ic">💰</span>'+t.exp+'</button>'+
-[["cal","📅",u.cal],["bill","🧾",u.bill],["sqft","📐",u.sqft],["land","🌾",u.land],["eb","💡",u.eb],["int","🏦",u.int],["tips","🍳",u.tips],["sos","🚑",u.sos],["near","📍",u.near],["trv","🚌",u.trv],["gas","🔥",u.gas],["bnk","💳",u.bnk],["rat","🪪",u.rat],["scan","📷",u.scan],["pass","🛂",u.pass],["sig","✍️",u.sig],["trd","🛠️",u.trd],["agr","🌱",u.agr],["liv","🐐",u.liv],["tlr","🧵",u.tlr],["mth","🧮",u.mth],["drv","🚗",u.drv],["jwl","💎",u.jwl],["dic","📖",u.dic],["kid","🧒",u.kid],["hom","🏠",u.hom],["cur","💱",u.cur]].concat([["rem","⏰",u.rem],["med","💊",u.med],["kdn","📒",u.kdn],["talk","🗣️",t.talk],["gov","🏛️",t.gov],["res","📄",t.res]]).sort(function(a,b){return !allowed(a[0])-!allowed(b[0])}).map(tl).join("")+'</div>';
+[["cal","📅",u.cal],["bill","🧾",u.bill],["sqft","📐",u.sqft],["land","🌾",u.land],["eb","💡",u.eb],["int","🏦",u.int],["tips","🍳",u.tips],["sos","🚑",u.sos],["near","📍",u.near],["trv","🚌",u.trv],["gas","🔥",u.gas],["bnk","💳",u.bnk],["rat","🪪",u.rat],["scan","📷",u.scan],["pass","🛂",u.pass],["sig","✍️",u.sig],["trd","🛠️",u.trd],["agr","🌱",u.agr],["liv","🐐",u.liv],["tlr","🧵",u.tlr],["mth","🧮",u.mth],["drv","🚗",u.drv],["jwl","💎",u.jwl],["dic","📖",u.dic],["kid","🧒",u.kid],["hom","🏠",u.hom],["cur","💱",u.cur]].concat([["rem","⏰",u.rem],["med","💊",u.med],["kdn","📒",u.kdn],["pay","💸",u.pay],["talk","🗣️",t.talk],["gov","🏛️",t.gov],["res","📄",t.res]]).sort(function(a,b){return !allowed(a[0])-!allowed(b[0])}).map(tl).join("")+'</div>';
 }else if(view!=="exp"){h=tool(view,t,u)}else{
 var mi=monthItems(),sum=mi.reduce(function(a,i){return a+i.a},0),cats={};
 mi.forEach(function(i){cats[i.c]=(cats[i.c]||0)+i.a});
@@ -1174,6 +1174,17 @@ l.forEach(function(i){line(i.d+'  '+cnm(i.c)+(i.n?' - '+i.n:''),money(i.a))});
 var name='kanakku-'+mo+'.pdf',blob=pdfFrom(pages),file=null;try{file=new File([blob],name,{type:'application/pdf'})}catch(e){}
 function dl(){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
 if(file&&navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(function(e){if(e.name!=='AbortError')dl()});else dl()}
+
+/* bill payment: official sites */
+A3('pay',['பில் கட்டணம்','Pay bills','बिल भुगतान']);
+NV.pay=function(){var L=[['💡',T3('மின் கட்டணம் (EB)','Electricity (EB)','बिजली बिल'),'TNPDCL','https://www.tnebnet.org/awp/login?locale=en'],
+['🏙️',T3('நகராட்சி / பேரூராட்சி வரி, குடிநீர்','Town tax and water','शहर टैक्स व पानी'),T3('சென்னை தவிர','Outside Chennai','चेन्नई के बाहर'),'https://tnurbanepay.tn.gov.in/'],
+['🌾',T3('ஊராட்சி வீட்டு வரி, குடிநீர்','Village house tax and water','गाँव टैक्स व पानी'),'VP Tax','https://vptax.tnrd.tn.gov.in/'],
+['🏢',T3('சென்னை சொத்து வரி','Chennai property tax','चेन्नई प्रॉपर्टी टैक्स'),'GCC','https://chennaicorporation.gov.in/gcc/online-payment/property-tax/property-tax-online-payment/'],
+['🚰',T3('சென்னை குடிநீர் வரி','Chennai water tax','चेन्नई जल कर'),'CMWSSB','https://cmwssb.tn.gov.in/'],
+['🚦',T3('போக்குவரத்து அபராதம்','Traffic fine','ट्रैफ़िक चालान'),'e-Challan','https://echallan.parivahan.gov.in/']];
+return L.map(function(x){return '<a class="row" style="color:inherit;text-decoration:none" target="_blank" rel="noopener" href="'+x[3]+'"><span style="font-size:1.6rem">'+x[0]+'</span><div class="m"><b>'+x[1]+'</b><span>'+x[2]+'</span></div><span class="a">↗</span></a>'}).join('')+
+'<p class="mu2">'+T3('பணம் அந்த அரசு தளத்திலேயே கட்டப்படும். இந்த ஆப் பணம் வாங்காது, கட்டண விவரம் சேமிக்காது.','You pay on the government site itself. This app does not take money or store payment details.','भुगतान सरकारी साइट पर होता है। यह ऐप पैसे नहीं लेता।')+'</p>'};
 
 /* search + favourites */
 var HQ='',FAVEDIT=false;
