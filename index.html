@@ -1058,7 +1058,8 @@ return b('shApp()','📤 '+T3('ஆப் பகிர்','Share app','ऐप �
 function appLink(){return APP_URL||(location.protocol.indexOf('http')===0?location.href.split('#')[0]:'')}
 function waOwn(m){window.open('https://wa.me/'+SUB.wa+'?text='+encodeURIComponent(m),'_blank','noopener')}
 function shApp(){MNU=false;var u=appLink(),t=T3('தினசரி வாழ்க்கைக்கு உதவும் ஆப்','a daily-life helper app','रोज़मर्रा का सहायक ऐप'),m='Ungal Nanban: '+t+(u?' '+u:'');render();
-if(navigator.share)navigator.share({title:'Ungal Nanban',text:t,url:u}).catch(function(){});else window.open('https://wa.me/?text='+encodeURIComponent(m),'_blank','noopener')}
+var fb=function(){window.open('https://wa.me/?text='+encodeURIComponent(m),'_blank','noopener')};
+if(navigator.share)navigator.share({title:'Ungal Nanban',text:t,url:u}).catch(function(e){if(!e||e.name!=='AbortError')fb()});else fb()}
 function upd(){MNU=false;render();var u=appLink();toast('Version '+APP_VER);if(u&&location.protocol.indexOf('http')===0)setTimeout(function(){location.replace(u.split('?')[0]+'?v='+Date.now())},900);else setTimeout(function(){waOwn('Ungal Nanban v'+APP_VER+': '+T3('புதிய பதிப்பு உள்ளதா?','Is there a newer version?','क्या नया वर्शन है?'))},900)}
 var STAR=5;function star(n){STAR=n;render()}
 NV.fb=function(){var h='';for(var i=1;i<=5;i++)h+='<button type="button" class="back" style="font-size:1.8rem" aria-label="'+i+' star" onclick="star('+i+')">'+(i<=STAR?'★':'☆')+'</button>';
