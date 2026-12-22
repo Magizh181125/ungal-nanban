@@ -1128,15 +1128,15 @@ return '<a class="chp" target="_blank" rel="noopener" style="color:#14213D;text-
 
 /* reminders */
 function remAdd(){var n=G2('rn').value.trim(),d=G2('rd').value,a=jg('un_rem');if(!n||!d){toast(T3('பெயர், தேதி உள்ளிடவும்','Enter name and date','नाम और तारीख डालें'));return false}
-a.push({i:newId(),n:n,d:d,day:+d.slice(8),r:G2('rr').value});if(js('un_rem',a))render();return false}
+a.push({i:newId(),n:n,d:d,day:+d.slice(8),r:G2('rr').value,t:G2('rt').value||'09:00'});if(js('un_rem',a))render();return false}
 function nextDate(x){var y=+x.d.slice(0,4),m=+x.d.slice(5,7)-1;if(x.r==='y')y++;else m++;y+=Math.floor(m/12);m%=12;return cIso(y,m,Math.min(x.day,new Date(y,m+1,0).getDate()))}
 function remDone(id){var a=jg('un_rem');a=a.filter(function(x){if(x.i!==id)return true;if(!x.r)return false;x.d=nextDate(x);return true});js('un_rem',a);render()}
 function remDel(id){if(!confirm(T3('நீக்கவா?','Delete?','हटाएँ?')))return;js('un_rem',jg('un_rem').filter(function(x){return x.i!==id}));render()}
 function remSet(n){G2('rn').value=n}
 NV.rem=function(){var a=jg('un_rem').sort(function(x,y){return x.d<y.d?-1:1});
-return '<div>'+[T3('EB பில்','EB bill','बिजली बिल'),T3('கேஸ் புக்கிங்','Gas booking','गैस बुकिंग'),'EMI',T3('ரேஷன்','Ration','राशन')].map(function(n){return '<button type="button" class="chp" onclick="remSet(\''+n+'\')">'+n+'</button>'}).join('')+'</div><form onsubmit="return remAdd()">'+inpX('rn','text',T3('எதை நினைவூட்ட வேண்டும்?','Remind me about','क्या याद दिलाएँ?'),'maxlength="60"')+inpX('rd','date',T3('தேதி','Date','तारीख'),'value="'+today()+'"')+
+return '<div>'+[T3('EB பில்','EB bill','बिजली बिल'),T3('கேஸ் புக்கிங்','Gas booking','गैस बुकिंग'),'EMI',T3('ரேஷன்','Ration','राशन')].map(function(n){return '<button type="button" class="chp" onclick="remSet(\''+n+'\')">'+n+'</button>'}).join('')+'</div><form onsubmit="return remAdd()">'+inpX('rn','text',T3('எதை நினைவூட்ட வேண்டும்?','Remind me about','क्या याद दिलाएँ?'),'maxlength="60"')+inpX('rd','date',T3('தேதி','Date','तारीख'),'value="'+today()+'"')+inpX('rt','time',T3('நேரம்','Time','समय'),'value="09:00"')+
 s2('rr',[['',T3('ஒரு முறை','Once','एक बार')],['m',T3('மாதம்தோறும்','Monthly','हर महीने')],['y',T3('ஆண்டுதோறும்','Yearly','हर साल')]],'')+'<button class="add" type="submit">'+T3('சேர்','Add','जोड़ें')+'</button></form>'+
-a.map(function(x){return '<div class="row"><div class="m"><b>'+esc(x.n)+'</b><span>'+x.d+'</span><div>'+gcal(x.n,x.d,'',x.r==='m'?'FREQ=MONTHLY':x.r==='y'?'FREQ=YEARLY':'')+'</div></div>'+btn('remDone('+x.i+')','✅')+btn('remDel('+x.i+')','✕')+'</div>'}).join('')+
+a.map(function(x){return '<div class="row"><div class="m"><b>'+esc(x.n)+'</b><span>'+x.d+' ⏰ '+(x.t||'09:00')+'</span><div>'+gcal(x.n,x.d,x.t||'09:00',x.r==='m'?'FREQ=MONTHLY':x.r==='y'?'FREQ=YEARLY':'')+'</div></div>'+btn('selfWa('+x.i+')','💬')+btn('remDone('+x.i+')','✅')+btn('remDel('+x.i+')','✕')+'</div>'}).join('')+
 '<p class="mu2">'+T3('ஆப் மூடியிருக்கும்போது அலாரம் வர, Calendar-ல் சேர்க்கவும்.','To be alerted while the app is closed, add it to your calendar.','ऐप बंद होने पर अलर्ट के लिए कैलेंडर में जोड़ें।')+'</p>'};
 
 /* medicine */
@@ -1152,13 +1152,38 @@ jg('un_med').map(function(x){var live=medLive(x);return '<div class="row"><div c
 
 /* debt book */
 function kdAdd(){var n=G2('kn').value.trim(),v=parseFloat(G2('ka').value),a=jg('un_kdn');if(!n||!(v>0)){toast(T3('பெயர், தொகை உள்ளிடவும்','Enter name and amount','नाम और राशि डालें'));return false}
-a.push({i:newId(),n:n,p:G2('kp').value.replace(/\D/g,'').slice(-10),a:v,k:G2('kk').value,o:G2('ko').value.trim(),d:today()});if(js('un_kdn',a))render();return false}
+a.push({i:newId(),n:n,p:G2('kp').value.replace(/\D/g,'').slice(-10),a:v,k:G2('kk').value,o:G2('ko').value.trim(),d:today(),due:G2('kdu').value,t:G2('kt').value||'09:00'});if(js('un_kdn',a))render();return false}
 function kdDone(id){if(!confirm(T3('கணக்கு முடிந்ததா? நீக்கப்படும்.','Settled? This removes the entry.','हिसाब पूरा? एंट्री हट जाएगी।')))return;js('un_kdn',jg('un_kdn').filter(function(x){return x.i!==id}));render()}
 function kdWa(id){var x=jg('un_kdn').filter(function(y){return y.i===id})[0];if(!x)return;var m=T3('வணக்கம் ','Hello ','नमस्ते ')+x.n+', '+money(x.a)+T3(' நிலுவையில் உள்ளது (',' is pending (',' बाकी है (')+x.d+'). '+T3('நன்றி.','Thank you.','धन्यवाद।');window.open('https://wa.me/'+(x.p.length===10?'91'+x.p:'')+'?text='+encodeURIComponent(m),'_blank','noopener')}
 NV.kdn=function(){var a=jg('un_kdn'),get=0,give=0;a.forEach(function(x){if(x.k==='g')get+=x.a;else give+=x.a});
 return '<div class="total"><small>'+T3('எனக்கு வர வேண்டியது','To receive','मुझे मिलना है')+'</small><div class="amt">'+money(get)+'</div><small>'+T3('நான் தர வேண்டியது: ','I owe: ','मुझे देना है: ')+money(give)+'</small></div><form onsubmit="return kdAdd()">'+inpX('kn','text',T3('பெயர்','Name','नाम'),'maxlength="40"')+inpX('kp','tel',T3('மொபைல் (விருப்பம்)','Mobile (optional)','मोबाइल (वैकल्पिक)'),'maxlength="10"')+inpX('ka','number',T3('தொகை ₹','Amount ₹','राशि ₹'),'min="1" step="any"')+
-s2('kk',[['g',T3('அவர் எனக்கு தர வேண்டும்','They owe me','उन्हें मुझे देना है')],['o',T3('நான் அவருக்கு தர வேண்டும்','I owe them','मुझे उन्हें देना है')]],'')+inpX('ko','text',T3('குறிப்பு','Note','नोट'),'maxlength="60"')+'<button class="add" type="submit">'+T3('சேர்','Add','जोड़ें')+'</button></form>'+
-a.slice().reverse().map(function(x){return '<div class="row"><div class="m"><b>'+esc(x.n)+'</b><span>'+x.d+(x.o?' · '+esc(x.o):'')+'</span></div><span class="a" style="color:var(--'+(x.k==='g'?'good':'bad')+')">'+money(x.a)+'</span>'+(x.k==='g'?btn('kdWa('+x.i+')','💬'):'')+btn('kdDone('+x.i+')','✅')+'</div>'}).join('')};
+s2('kk',[['g',T3('அவர் எனக்கு தர வேண்டும்','They owe me','उन्हें मुझे देना है')],['o',T3('நான் அவருக்கு தர வேண்டும்','I owe them','मुझे उन्हें देना है')]],'')+inpX('ko','text',T3('குறிப்பு','Note','नोट'),'maxlength="60"')+'<label class="mu2" for="kdu">'+T3('திருப்பி தர வேண்டிய தேதி (அலாரம்)','Due date (alarm)','देय तारीख (अलार्म)')+'</label>'+inpX('kdu','date',T3('தேதி','Date','तारीख'))+inpX('kt','time',T3('நேரம்','Time','समय'),'value="09:00"')+'<button class="add" type="submit">'+T3('சேர்','Add','जोड़ें')+'</button></form>'+
+a.slice().reverse().map(function(x){return '<div class="row"><div class="m"><b>'+esc(x.n)+'</b><span>'+x.d+(x.o?' · '+esc(x.o):'')+'</span>'+(x.due?'<div>⏰ '+x.due+' '+gcal((x.k==='g'?'💰 ':'💸 ')+x.n+' '+money(x.a),x.due,x.t,'')+'</div>':'')+'</div><span class="a" style="color:var(--'+(x.k==='g'?'good':'bad')+')">'+money(x.a)+'</span>'+(x.k==='g'?btn('kdWa('+x.i+')','💬'):'')+btn('kdDone('+x.i+')','✅')+'</div>'}).join('')};
+
+/* அலாரம்: ஆப் திறந்திருக்கும்போது ஒலிக்கும் */
+var AC=null,ALT=null,ALQ=[];
+document.addEventListener('pointerdown',function(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}});
+function beep(){try{if(navigator.vibrate)navigator.vibrate([400,200,400]);if(!AC)return;[0,.25,.5].forEach(function(w){var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+w;o.type='square';o.frequency.value=880;g.gain.value=.3;o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.18)})}catch(e){}}
+function hm(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function mins(t){return +t.slice(0,2)*60+ +t.slice(3)}
+function alDue(){var d=today(),n=hm(),o=[];
+jg('un_rem').forEach(function(x){var t=x.t||'09:00';if(x.d<d||(x.d===d&&t<=n))o.push({k:'r'+x.i+'|'+x.d+'|'+d,s:'⏰ '+x.n})});
+jg('un_med').forEach(function(x){if(!medLive(x))return;x.t.forEach(function(t){var late=mins(n)-mins(t);if(late>=0&&late<=60&&(x.got[d]||[]).indexOf(t)<0)o.push({k:'m'+x.i+'|'+t+'|'+d,s:'💊 '+x.n+' — '+t})})});
+jg('un_kdn').forEach(function(x){var t=x.t||'09:00';if(x.due&&(x.due<d||(x.due===d&&t<=n)))o.push({k:'k'+x.i+'|'+d,s:(x.k==='g'?'💰 ':'💸 ')+x.n+' — '+money(x.a),id:x.k==='g'?x.i:0})});
+return o}
+function alTick(){if(!USR||G2('alm')||!allowed('rem'))return;var rung=jg('un_rung'),q=alDue().filter(function(x){return rung.indexOf(x.k)<0});if(!q.length)return;
+ALQ=q;js('un_rung',rung.concat(q.map(function(x){return x.k})).slice(-300));
+var v=document.createElement('div');v.id='alm';v.setAttribute('role','alertdialog');v.style.cssText='position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:16px';
+v.innerHTML='<div style="background:var(--card);color:var(--ink);border-radius:16px;padding:20px;width:100%;max-width:400px;max-height:90vh;overflow:auto;text-align:center"><div style="font-size:3rem">⏰</div>'+q.map(function(x){return '<p><b>'+esc(x.s)+'</b></p>'+(x.id?btn('kdWa('+x.id+')','💬 '+esc(T3('அவருக்கு WhatsApp','WhatsApp them','उन्हें WhatsApp')),'add'):'')}).join('')+
+'<p>'+btn('alWa()','💬 '+T3('எனக்கு WhatsApp','WhatsApp me','मुझे WhatsApp'),'add')+' '+btn('alStop()',T3('நிறுத்து','Stop','बंद करें'),'add')+'</p></div>';
+document.body.appendChild(v);var c=0;beep();ALT=setInterval(function(){if(++c>40)clearInterval(ALT);else beep()},1500);
+try{if(window.Notification&&Notification.permission==='granted')new Notification('Ungal Nanban',{body:q.map(function(x){return x.s}).join(', ')})}catch(e){}}
+function alStop(){clearInterval(ALT);var v=G2('alm');if(v)v.remove();if(USR)render()}
+function waSelf(m){if(USR)window.open('https://wa.me/91'+USR.p+'?text='+encodeURIComponent(m),'_blank','noopener')}
+function alWa(){waSelf('Ungal Nanban ⏰\n'+ALQ.map(function(x){return x.s}).join('\n'))}
+function selfWa(id){var x=jg('un_rem').filter(function(y){return y.i===id})[0];if(x)waSelf('Ungal Nanban ⏰\n'+x.n+' — '+x.d+' '+(x.t||'09:00'))}
+document.addEventListener('click',function(){try{if(window.Notification&&Notification.permission==='default'&&['rem','med','kdn'].indexOf(view)>=0)Notification.requestPermission()}catch(e){}});
+setInterval(alTick,10000);setTimeout(alTick,1500);
 
 /* monthly PDF */
 function pdfFrom(pages){var enc=new TextEncoder(),parts=[],len=0,off=[];
