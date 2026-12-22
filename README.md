@@ -8,6 +8,7 @@ A self-contained single-file daily-life helper web app in **Tamil**, **English**
 ## Download Android APK
 - **Direct APK Download:** https://magizh181125.github.io/ungal-nanban/Ungal_Nanban.apk (Android 7.0+, ~285 KB, works offline)
 - Tap the downloaded `Ungal_Nanban.apk` on your phone to install (allow **Install unknown apps** if prompted).
+- *Upgrading from v1.0.0:* Uninstall the older v1.0.0 app first before installing v1.1.0 (re-signed with a new key).
 
 ## Included Features
 - **Finance & Planning**: Expense tracker, bill maker, EMI & interest calculators, calendar, driver & jewellery calculators
