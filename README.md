@@ -6,7 +6,7 @@ A self-contained single-file daily-life helper web app in **Tamil**, **English**
 - **Web App:** https://magizh181125.github.io/ungal-nanban/
 
 ## Download Android APK
-- **Direct APK Download:** https://magizh181125.github.io/ungal-nanban/Ungal_Nanban.apk (Android 7.0+, ~277 KB, works offline)
+- **Direct APK Download:** https://magizh181125.github.io/ungal-nanban/Ungal_Nanban.apk (Android 7.0+, ~285 KB, works offline)
 - Tap the downloaded `Ungal_Nanban.apk` on your phone to install (allow **Install unknown apps** if prompted).
 
 ## Included Features
@@ -19,4 +19,4 @@ A self-contained single-file daily-life helper web app in **Tamil**, **English**
 ## Files
 - [`index.html`](./index.html) — Live web entry point for GitHub Pages
 - [`Ungal_Nanban.html`](./Ungal_Nanban.html) — Original single-file HTML app
-- [`Ungal_Nanban.apk`](./Ungal_Nanban.apk) — Signed Android APK (`com.ungalnanban.app`, v1.0.0)
+- [`Ungal_Nanban.apk`](./Ungal_Nanban.apk) — Signed Android APK (`com.ungalnanban.app`, v1.1.0)
