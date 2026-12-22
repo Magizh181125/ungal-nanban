@@ -89,6 +89,37 @@ textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .lgf .lnk{background:none;border:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;padding:6px}.lgf .chk{display:flex;gap:8px;justify-content:center;align-items:center}.lgf .chk input{width:auto}
 .lgf .accs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.lgf .accs button{font:inherit;border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;background:var(--card);color:var(--ink)}.lgf .accs button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
 .tile{position:relative}.star{position:absolute;top:6px;right:8px}.due{display:block;width:100%;margin-top:8px;padding:10px 12px;text-align:left;border:1.5px solid var(--accent);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:600}.mu2{color:var(--mute);font-size:.85rem}.chp[aria-pressed=true]{outline:2px solid var(--good)}
+
+/* UNGAL NANBAN survey / calculator visual theme */
+.land-entry,.land-report,.square-panel{background:#fff;border:1px solid #c8d8f2;border-radius:18px;padding:14px;margin:12px 0;box-shadow:0 3px 12px rgba(15,55,110,.08)}
+.land-banner{background:linear-gradient(110deg,#064a9c,#1269c7);color:#fff;border-radius:14px;padding:13px 16px;font-weight:800;font-size:1.12rem;margin-bottom:12px}
+.land-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.land-fields label{background:#f2f6ff;border:1px solid #d6e1f5;border-radius:10px;padding:9px;color:#152544}
+.land-fields input{background:#fff!important;border:1px solid #c8d6eb!important;margin-top:6px!important}
+.land-action{display:block;width:100%;max-width:260px;margin:12px auto;background:linear-gradient(90deg,#078b48,#12a65c)!important;color:#fff!important;border:0!important;border-radius:30px!important;font-weight:800!important;padding:13px!important}
+.land-result-card{background:linear-gradient(145deg,#e8f7ed,#d7f2e1);border:2px solid #39a66b;border-radius:14px;padding:12px;margin-top:12px}
+.land-result-card .big-area{font-size:1.8rem;font-weight:900;text-align:center;color:#073e2a;padding:6px}
+.land-result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+.land-result-grid>div{background:#fff9;border-radius:9px;padding:8px 4px;font-weight:700}
+.land-result-grid small{display:block;font-size:.76rem;font-weight:600}
+.land-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.land-toolbar button{flex:1;min-width:95px;background:#0754a6!important;color:#fff!important;border:0!important;border-radius:9px!important;padding:11px!important;font-weight:700!important}
+.survey-drawing{background:#fff;border:2px solid #4b9be0;border-radius:14px;padding:8px;margin-top:12px}
+.survey-drawing h3{text-align:center;background:#0754a6;color:#fff;border-radius:24px;padding:7px;margin:0 0 8px}
+.survey-details{background:#f3f7ff;border:1px solid #cbdcf3;border-radius:12px;padding:10px;margin-top:10px}
+.survey-details>div{border-bottom:1px solid #dce6f5;padding:6px 2px}
+.survey-details>div:last-child{border-bottom:0}
+.square-panel{border-top:7px solid #0754a6}
+.square-panel h3{background:#0754a6;color:white;padding:12px;border-radius:10px;margin:0 0 12px}
+@media(max-width:560px){.land-fields{grid-template-columns:1fr 1fr}.land-entry,.land-report,.square-panel{padding:10px}.land-result-grid{font-size:.9rem}.land-result-card .big-area{font-size:1.5rem}}
+@media print{
+ body.land-printing *{visibility:hidden!important}
+ body.land-printing #sres,body.land-printing #sres *{visibility:visible!important}
+ body.land-printing #sres{position:absolute!important;left:0!important;top:0!important;width:100%!important;margin:0!important;padding:10px!important;background:#fff!important}
+ body.land-printing #sres .land-toolbar{display:none!important}
+ body.land-printing #sres svg{max-height:68vh!important}
+}
+
 </style>
 
 <script async src="https://docs.opencv.org/4.x/opencv.js"></script>
@@ -353,19 +384,89 @@ if(v==="talk")return h+talkV(u);
 if(v==="gov")return h+govV(u);
 if(v==="res")return h+resV(u);
 if(v==="pct")b=inp("a","A")+inp("b","B");
-else if(v==="sqft")b=inp("a",u.len)+sel("c",UL())+inp("b",u.wid)+sel("e",UL());
+else if(v==="sqft")b='<div class="grid2">'+inp("a",u.len)+sel("c",UL())+inp("b",u.wid)+sel("e",UL())+'</div><div class="grid2" style="margin-top:8px">'+inp("q",T3("ஒரே அளவுள்ள இடங்களின் எண்ணிக்கை","Number of identical areas","समान आकार वाले स्थानों की संख्या"))+inp("waste",T3("கூடுதல் வீணாகும் அளவு (%)","Wastage allowance (%)","अतिरिक्त बर्बादी (%)"))+'</div>';
 else if(v==="land")b=inp("a",u.val)+sel("c",Object.keys(UNIT).map(function(k){return [k,u.un[k]]}));
 else if(v==="eb")b=inp("a",u.ebu);
 else if(v==="int")b=IT()+inp("a",u.ip)+inp("b",u.ir)+sel("c",[["y",u.ipy],["m",u.ipm]])+s2("tm",[["ym",lt(['ஆண்டு + மாதம்','Years + months','साल + महीने'])],["y",lt(['ஆண்டு மட்டும்','Years only','सिर्फ़ साल'])]],"tmC()")+inp("d",u.ity)+inp("e",u.itm);
 if(v==="land")return h+'<form onsubmit="return false">'+b+'</form><div class="total" id="res" aria-live="polite"></div>'+landV();
+if(v==="sqft")return h+squareV(u);
 if(b)return h+'<form onsubmit="return false">'+b+'</form><div class="total" id="res" aria-live="polite"></div>'+(v==="eb"?'<p class="empty">'+u.ebn+'</p>':'');
 return h+u.tl.map(function(x){return '<div class="row"><div class="m">'+x+'</div></div>'}).join("")+rec(u);
 }
+function squareV(u){
+var title=T3('செவ்வக / சதுர அளவீடு','Rectangle / square calculator','आयत / वर्ग कैलकुलेटर');
+return '<section class="square-panel"><h3>🧮 '+title+'</h3><p class="empty">'+T3('நீளம் மற்றும் அகலத்தை உள்ளிடுங்கள். ஒவ்வொன்றிற்கும் தனித்தனியாக அலகைத் தேர்வு செய்யுங்கள்.','Enter length and width. Choose a unit separately for each value.','लंबाई और चौड़ाई दर्ज करें। हर मान के लिए अलग इकाई चुनें।')+'</p>'+
+'<div class="grid2"><label><b>'+T3('நீளம்','Length','लंबाई')+'</b>'+inp('a',T3('நீளம் உள்ளிடவும்','Enter length','लंबाई दर्ज करें'))+'</label><label><b>'+T3('நீள அலகு','Length unit','लंबाई इकाई')+'</b>'+sel('c',UL())+'</label>'+
+'<label><b>'+T3('அகலம்','Width','चौड़ाई')+'</b>'+inp('b',T3('அகலம் உள்ளிடவும்','Enter width','चौड़ाई दर्ज करें'))+'</label><label><b>'+T3('அகல அலகு','Width unit','चौड़ाई इकाई')+'</b>'+sel('e',UL())+'</label></div>'+
+'<div class="grid2" style="margin-top:10px"><label><b>'+T3('ஒரே மாதிரி இடங்களின் எண்ணிக்கை','Number of identical spaces','एक जैसे स्थानों की संख्या')+'</b><input id="q" type="number" min="1" step="1" value="1" inputmode="numeric" oninput="calc()"></label>'+
+'<label><b>'+T3('கூடுதல் அளவு (%) – விருப்பம்','Extra allowance (%) – optional','अतिरिक्त मात्रा (%) – वैकल्पिक')+'</b><input id="waste" type="number" min="0" step="0.1" value="0" inputmode="decimal" oninput="calc()"></label></div>'+
+'<div id="sqPreview" style="margin-top:12px"></div><div class="total" id="res" aria-live="polite">'+T3('கணக்கிட நீளம் மற்றும் அகலத்தை உள்ளிடுங்கள்.','Enter length and width to calculate.','गणना के लिए लंबाई और चौड़ाई दर्ज करें।')+'</div>'+
+'<p class="empty">'+T3('உதாரணம்: 40 அடி × 30 அடி = 1,200 சதுர அடி. 435.6 சதுர அடி = 1 சென்ட்.','Example: 40 ft × 30 ft = 1,200 sq ft. 435.6 sq ft = 1 cent.','उदाहरण: 40 फुट × 30 फुट = 1,200 वर्ग फुट। 435.6 वर्ग फुट = 1 सेंट।')+'</p></section>';
+}
+function squareDrawing(L,W){
+var scale=Math.min(200/Math.max(L,W),1),rw=L*scale,rh=W*scale,x=(260-rw)/2,y=(190-rh)/2;
+return '<svg viewBox="0 0 260 190" style="width:100%;max-width:420px;background:#fff;border:1px solid #aab4c2;border-radius:8px" role="img" aria-label="Rectangle measurement diagram"><defs><pattern id="sqGrid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#e5eaf0" stroke-width=".6"/></pattern></defs><rect width="260" height="190" fill="url(#sqGrid)"/><rect x="'+x+'" y="'+y+'" width="'+rw+'" height="'+rh+'" fill="#dcefe4" stroke="#14213d" stroke-width="2.5"/><text x="130" y="'+Math.max(14,y-8)+'" text-anchor="middle" font-size="11" font-weight="bold" fill="#14213d">L = '+f4(L)+' ft</text><text x="'+(x+rw/2)+'" y="'+(y+rh/2+4)+'" text-anchor="middle" font-size="11" font-weight="bold" fill="#14213d">'+f4(L)+' × '+f4(W)+'</text><text x="'+Math.min(252,x+rw+7)+'" y="'+(y+rh/2)+'" font-size="10" font-weight="bold" fill="#14213d">W '+f4(W)+' ft</text></svg>';
+}
 function g(id){var e=document.getElementById(id);return e?parseFloat(e.value):NaN}
-function landV(){var o='<h2>'+T3('4 பக்க அளவில் நிலப் பரப்பு','Area from 4 sides','4 भुजाओं से क्षेत्रफल')+'</h2><form onsubmit="return false">';
-[T3('வடக்கு','North side','उत्तर भुजा'),T3('தெற்கு','South side','दक्षिण भुजा'),T3('கிழக்கு','East side','पूर्व भुजा'),T3('மேற்கு','West side','पश्चिम भुजा')].forEach(function(t,i){o+=ni('s'+i,t+' ('+T3('அடி','feet','फुट')+')','sides()')});
-return o+'</form><div class="total" id="sres" style="display:none" aria-live="polite"></div>'+nt('* '+T3('குழி, மா, வேலி அளவுகள் ஊருக்கு ஊர் மாறும். இங்கே 1 குழி = 144 சதுர அடி, 1 மா = 100 குழி, 1 வேலி = 20 மா.','Kuzhi, maa and veli differ by area. Here 1 kuzhi = 144 sq ft, 1 maa = 100 kuzhi, 1 veli = 20 maa.','कुझी, मा और वेलि जगह के अनुसार बदलते हैं। यहाँ 1 कुझी = 144 वर्ग फुट, 1 मा = 100 कुझी, 1 वेलि = 20 मा।')+' '+T3('4 பக்க கணக்கு தோராயமானது; பத்திரப் பதிவுக்கு சர்வேயர் அளவு தேவை.','The 4-side result is approximate; use a surveyor for registration.','4 भुजाओं का हिसाब अनुमानित है; रजिस्ट्री के लिए सर्वेयर से नपवाएँ।'))}
-function sides(){var e=G2('sres'),a=g('s0'),b=g('s1'),c=g('s2'),d=g('s3');if(!(a>0&&b>0&&c>0&&d>0)){e.style.display='none';return}var q=(a+b)/2*(c+d)/2;e.style.display='';e.innerHTML=Object.keys(UNIT).map(function(k){return ln(U[lang].un[k],f4(q/UNIT[k]))}).join('')}
+function landV(){
+var o='<section class="land-entry"><div class="land-banner">📍 '+T3('அரசு சர்வே மாதிரி நில அளவீடு','ADVANCED LAND MEASUREMENT','उन्नत भूमि माप')+'</div>';
+o+='<p class="empty">'+T3('நான்கு பக்க அளவுகளையும், A–C குறுக்கு அளவையும் அடி (ft) அளவில் உள்ளிடவும்.','Enter the four boundary lengths and A–C diagonal in feet.','चारों सीमाओं और A–C विकर्ण को फुट में दर्ज करें।')+'</p>';
+o+='<form onsubmit="return false" class="land-fields">';
+[[0,'வடக்கு (A–B)','North (A–B)'],[1,'தெற்கு (C–D)','South (C–D)'],[2,'கிழக்கு (B–C)','East (B–C)'],[3,'மேற்கு (D–A)','West (D–A)'],[4,'மூலைவிட்டம் (A–C)','Diagonal (A–C)']].forEach(function(x){
+o+='<label>'+T3(x[1],x[2])+' (ft)<input id="s'+x[0]+'" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" oninput="sides()" style="width:100%;box-sizing:border-box"></label>';
+});
+o+='</form><button type="button" class="land-action" onclick="sides()">📐 '+T3('நில அளவைக் கணக்கிடு','CALCULATE LAND AREA','भूमि क्षेत्रफल निकालें')+'</button></section><div id="sres" aria-live="polite"><p class="empty">'+T3('அளவுகளை உள்ளிட்டதும் வரைபடமும் கணக்கும் இங்கே தோன்றும்.','Your drawing and calculation will appear here after entering measurements.','माप भरने के बाद नक्शा और गणना यहाँ दिखेगी।')+'</p></div>';
+o+='<p class="empty">'+T3('குறிப்பு: இது உள்ளிட்ட அளவுகளின் அடிப்படையிலான கணக்கீடு. அரசு FMB / சட்டப்பூர்வ சர்வேக்கு மாற்றாகாது.','Note: This calculation is based on entered dimensions and is not an official FMB/legal survey.','नोट: यह दर्ज माप पर आधारित गणना है, आधिकारिक FMB सर्वे नहीं।')+'</p>';
+return o
+}
+function sides(){
+var e=G2('sres');if(!e)return;
+var n=g('s0'),so=g('s1'),east=g('s2'),w=g('s3'),d=g('s4');
+if(!(n>0&&so>0&&east>0&&w>0&&d>0)){
+e.innerHTML='<p class="empty">'+T3('ஐந்து அளவுகளையும் உள்ளிடும்போது வரைபடம் தோன்றும்.','Enter all five measurements to show the drawing.','ड्राइंग देखने के लिए पाँचों माप दर्ज करें।')+'</p>';return
+}
+function valid(a,b,c){return a+b>c&&a+c>b&&b+c>a}
+if(!valid(n,east,d)||!valid(w,so,d)){
+e.innerHTML='<p class="err">'+T3('அளவுகள் பொருந்தவில்லை. குறுக்கு அளவு மற்றும் பக்க அளவுகளைச் சரிபார்க்கவும்.','Measurements are inconsistent. Check the diagonal and side lengths.','माप मेल नहीं खाते। विकर्ण और भुजाओं की जाँच करें।')+'</p>';return
+}
+function tri(a,b,c){var z=(a+b+c)/2;return Math.sqrt(Math.max(0,z*(z-a)*(z-b)*(z-c)))}
+var area=tri(n,east,d)+tri(w,so,d);
+if(!isFinite(area)||area<=0){e.innerHTML='<p class="err">Invalid measurements</p>';return}
+function pt(a,b,c,sign){var x=(a*a+d*d-b*b)/(2*d),y2=a*a-x*x;if(y2<-.01)return null;return [x,sign*Math.sqrt(Math.max(0,y2))]}
+var ne=pt(n,east,d,-1),sw=pt(w,so,d,1);
+if(!ne||!sw){e.innerHTML='<p class="err">Invalid geometry</p>';return}
+var pts=[[0,0],ne,[d,0],sw],minX=Math.min.apply(null,pts.map(function(p){return p[0]})),maxX=Math.max.apply(null,pts.map(function(p){return p[0]})),minY=Math.min.apply(null,pts.map(function(p){return p[1]})),maxY=Math.max.apply(null,pts.map(function(p){return p[1]}));
+var W=320,H=250,pad=42,scale=Math.min((W-2*pad)/Math.max(1,maxX-minX),(H-2*pad)/Math.max(1,maxY-minY));
+function xy(p){return [pad+(p[0]-minX)*scale,H-pad-(p[1]-minY)*scale]}
+var q=pts.map(xy),poly=q.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ');
+var svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Land survey drawing" style="width:100%;height:auto;background:#fff;border:1px solid #9aa7b8;border-radius:10px">';
+svg+='<defs><pattern id="surveyGrid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#e7edf4" stroke-width=".6"/></pattern></defs><rect width="100%" height="100%" fill="url(#surveyGrid)"/>';
+svg+='<polygon points="'+poly+'" fill="#dcefe4" fill-opacity=".75" stroke="#14213d" stroke-width="2.4"/>';
+svg+='<line x1="'+q[0][0]+'" y1="'+q[0][1]+'" x2="'+q[2][0]+'" y2="'+q[2][1]+'" stroke="#c0392b" stroke-width="1.8" stroke-dasharray="5 3"/>';
+q.forEach(function(p,i){svg+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="#14213d"/><text x="'+(p[0]+(i===1||i===2?7:-16))+'" y="'+(p[1]+(i>=2?16:-8))+'" font-size="10" font-weight="bold" fill="#14213d">'+['A','B','C','D'][i]+'</text>'});
+function label(i,j,t,dx,dy){var x=(q[i][0]+q[j][0])/2+dx,y=(q[i][1]+q[j][1])/2+dy;svg+='<rect x="'+(x-30)+'" y="'+(y-10)+'" width="60" height="18" rx="4" fill="white" stroke="#aab4c2"/><text x="'+x+'" y="'+(y+3)+'" text-anchor="middle" font-size="10" font-weight="bold" fill="#14213d">'+t+' ft</text>'}
+label(0,1,f4(n),0,-12);label(1,2,f4(east),24,0);label(2,3,f4(so),0,18);label(3,0,f4(w),-22,0);label(0,2,'D '+f4(d),0,-3);
+svg+='<text x="12" y="18" font-size="10" fill="#14213d">N ↑</text><text x="12" y="238" font-size="8" fill="#5b6783">NOT TO LEGAL SCALE</text></svg>';
+var details=Object.keys(UNIT).map(function(k){return ln(U[lang].un[k],f4(area/UNIT[k]))}).join('');details+=ln(T3('வடக்கு பக்கம் (A–B)','North boundary (A–B)','उत्तर सीमा (A–B)'),f4(n)+' ft');
+details+=ln(T3('கிழக்கு பக்கம் (B–C)','East boundary (B–C)','पूर्व सीमा (B–C)'),f4(east)+' ft');
+details+=ln(T3('தெற்கு பக்கம் (C–D)','South boundary (C–D)','दक्षिण सीमा (C–D)'),f4(so)+' ft');
+details+=ln(T3('மேற்கு பக்கம் (D–A)','West boundary (D–A)','पश्चिम सीमा (D–A)'),f4(w)+' ft');
+details+=ln(T3('குறுக்கு அளவு (A–C)','Diagonal (A–C)','विकर्ण (A–C)'),f4(d)+' ft');
+e.innerHTML='<div class="land-report"><div class="land-banner">🧭 '+T3('நில வரைபடம் – சர்வே அறிக்கை','LAND SURVEY DRAWING & REPORT','भूमि सर्वे नक्शा और रिपोर्ट')+'</div><div class="survey-drawing"><h3>'+T3('நில வரைபடம் (Survey Drawing)','LAND PLAN (Survey Drawing)','भूमि नक्शा')+'</h3>'+svg+'</div><div class="land-result-card"><div style="text-align:center;font-weight:800">✅ '+T3('மொத்த நிலப்பரப்பு','TOTAL LAND AREA','कुल भूमि क्षेत्रफल')+'</div><div class="big-area">'+f4(area)+' sq ft</div><div class="land-result-grid"><div>'+f4(area/435.6)+'<small>'+T3('சென்ட்','Cent','सेंट')+'</small></div><div>'+f4(area/2400)+'<small>'+T3('கிரவுண்டு','Ground','ग्राउंड')+'</small></div><div>'+f4(area/43560)+'<small>'+T3('ஏக்கர்','Acre','एकड़')+'</small></div></div></div><div class="survey-details">'+details+'</div><p class="empty">'+T3('கணக்கீடு: குறுக்கு அளவால் பிரிக்கப்பட்ட இரண்டு முக்கோணங்களின் ஹெரான் சூத்திரப் பரப்பளவுகளின் கூட்டுத்தொகை.','Calculation: sum of the two triangle areas using Heron’s formula along the entered diagonal.','गणना: विकर्ण के आधार पर बने दो त्रिभुजों के क्षेत्रफलों का योग।')+'</p><div class="land-toolbar"><button type="button" onclick="printLandReport()">🖨️ '+T3('Print','Print','प्रिंट')+'</button><button type="button" onclick="printLandReport()">📄 PDF</button><button type="button" onclick="shareLandReport('+f4(area)+','+f4(n)+','+f4(east)+','+f4(so)+','+f4(w)+','+f4(d)+')">↗ '+T3('Share','Share','शेयर')+'</button></div></div>'
+}
+function printLandReport(){
+document.body.classList.add('land-printing');
+var clean=function(){document.body.classList.remove('land-printing');window.removeEventListener('afterprint',clean)};
+window.addEventListener('afterprint',clean);
+window.print();
+setTimeout(clean,1800);
+}
+function shareLandReport(area,n,east,so,w,d){
+var msg='UNGAL NANBAN – LAND SURVEY REPORT\nNorth: '+n+' ft\nEast: '+east+' ft\nSouth: '+so+' ft\nWest: '+w+' ft\nDiagonal: '+d+' ft\nArea: '+area+' sq ft\nCent: '+(area/435.6).toFixed(4)+'\nGround: '+(area/2400).toFixed(4)+'\nAcre: '+(area/43560).toFixed(5);
+if(navigator.share)navigator.share({title:'UNGAL NANBAN Land Survey',text:msg}).catch(function(){});
+else if(navigator.clipboard)navigator.clipboard.writeText(msg).then(function(){toast('Report copied')}).catch(function(){toast(msg)});
+else toast(msg);
+}
 function f4(n){return Number(n.toFixed(4)).toLocaleString('en-IN',{maximumFractionDigits:4})}
 function f(n){return Number(n.toFixed(2)).toLocaleString("en-IN")}
 function ln(l,x){return '<div style="display:flex;justify-content:space-between;gap:12px;padding:3px 0"><span>'+l+'</span><b>'+x+'</b></div>'}
@@ -373,7 +474,25 @@ function ebBill(n){var R=n>500?[[100,0],[400,4.7],[500,6.3],[600,8.4],[800,9.45]
 function calc(){
 var u=U[lang],a=g("a"),b=g("b"),o="",s;
 if(view==="pct"){if(a>=0&&b>0)o=ln(u.p1,f(a*b/100))+ln(u.p2,f(a/b*100)+"%")}
-else if(view==="sqft"){if(a>0&&b>0){s=a*UF[document.getElementById("c").value]*b*UF[document.getElementById("e").value];o=ln(u.sf,f(s))+ln(u.sm,f(s/10.7639))+ln(u.ce,f(s/435.6))}}
+else if(view==="sqft"){
+ if(a>0&&b>0){
+  var lf=UF[document.getElementById("c").value],wf=UF[document.getElementById("e").value];
+  var L=a*lf,W=b*wf,one=L*W,qty=Math.max(1,Math.floor(g("q")||1)),waste=Math.max(0,g("waste")||0);
+  var total=one*qty,needed=total*(1+waste/100),perimeter=2*(L+W),diagonal=Math.sqrt(L*L+W*W);
+  o=ln(T3("ஒரு இடத்தின் பரப்பளவு","Area of one space","एक स्थान का क्षेत्रफल"),f4(one)+" sq ft")
+   +ln(T3("இடங்களின் எண்ணிக்கை","Number of spaces","स्थानों की संख्या"),qty)
+   +ln(T3("மொத்த பரப்பளவு","Total area","कुल क्षेत्रफल"),f4(total)+" sq ft")
+   +ln(T3("சதுர மீட்டர்","Square metres","वर्ग मीटर"),f4(total/10.7639104167)+" m²")
+   +ln(T3("சதுர கஜம்","Square yards","वर्ग गज"),f4(total/9)+" yd²")
+   +ln(T3("சென்ட்","Cent","सेंट"),f4(total/435.6))
+   +ln(T3("கிரவுண்டு","Ground","ग्राउंड"),f4(total/2400))
+   +ln(T3("ஏக்கர்","Acre","एकड़"),f4(total/43560))
+   +ln(T3("சுற்றளவு","Perimeter","परिमाप"),f4(perimeter)+" ft")
+   +ln(T3("மூலைவிட்டம்","Diagonal","विकर्ण"),f4(diagonal)+" ft")
+   +ln(T3("கூடுதல் அளவுடன்","Including extra allowance","अतिरिक्त मात्रा सहित"),f4(needed)+" sq ft");
+  var pv=document.getElementById("sqPreview");if(pv)pv.innerHTML=squareDrawing(L,W);
+ }else{var pv0=document.getElementById("sqPreview");if(pv0)pv0.innerHTML="";o='<p class="empty">'+T3("நீளம் மற்றும் அகலம் இரண்டையும் பூஜ்ஜியத்தை விட அதிகமாக உள்ளிடுங்கள்.","Enter both length and width greater than zero.","लंबाई और चौड़ाई दोनों शून्य से अधिक दर्ज करें।")+'</p>';}
+}
 else if(view==="land"){if(a>0){s=a*UNIT[document.getElementById("c").value];o=Object.keys(UNIT).map(function(k){return ln(u.un[k],f4(s/UNIT[k]))}).join("")}}
 else if(view==="eb"){if(a>=0)o=ln(u.ebr,"₹"+f(ebBill(a)))}
 else if(view==="int"){var tt=(g("d")||0)+(document.getElementById("tm").value==="ym"?(g("e")||0):0)/12;if(a>0&&b>=0&&tt>0){var R=document.getElementById("c").value==="m"?b*12:b,Y=tt,si=a*R*Y/100,ci=a*(Math.pow(1+R/100,Y)-1);o=IM==="e"?emiL(a,R,Y):IM==="c"?ln(u.ict,"₹"+f(ci))+ln(u.tot,"₹"+f(a+ci)):ln(u.isi,"₹"+f(si))+ln(u.tot,"₹"+f(a+si))}}
@@ -389,7 +508,7 @@ A3('gas',['கேஸ் புக்கிங்','Gas booking','गैस ब�
 A3('bnk',['வங்கி இருப்பு எண்','Bank balance numbers','बैंक बैलेंस नंबर']);
 A3('rat',['ரேஷன் கார்டு','Ration card','राशन कार्ड']);
 A('ta',{len:'நீளம்',wid:'அகலம்'});A('en',{len:'Length',wid:'Width'});A('hi',{len:'लंबाई',wid:'चौड़ाई'});
-var UF={ft:1,m:3.28084,cm:0.0328084,'in':1/12};
+var UF={ft:1,m:3.280839895,cm:0.03280839895,'in':1/12};
 function UL(){return [['ft',lt(['அடி','Feet','फ़ुट'])],['m',lt(['மீட்டர்','Metre','मीटर'])],['cm',lt(['செ.மீ','cm','सेमी'])],['in',lt(['அங்குலம்','Inch','इंच'])]]}
 HL.push([['தீயணைப்பு','Fire','अग्निशमन'],'101','101'],[['தமிழ்நாடு சுகாதார உதவி','TN health helpline','TN स्वास्थ्य हेल्पलाइन'],'104','104'],[['நெடுஞ்சாலை உதவி','Highway helpline','हाईवे हेल्पलाइन'],'1033','1033'],[['பேரிடர் (மாநிலம்)','Disaster (state)','आपदा (राज्य)'],'1070','1070'],[['பேரிடர் (மாவட்டம்)','Disaster (district)','आपदा (ज़िला)'],'1077','1077'],[['வாக்காளர் உதவி','Voter helpline','वोटर हेल्पलाइन'],'1950','1950'],[['ரேஷன் உதவி','Ration helpline','राशन हेल्पलाइन'],'1967','1967'],[['எரிவாயு கசிவு (LPG)','LPG gas leak','LPG गैस रिसाव'],'1906','1906']);
 function R(l,d,n){return '<a class="row" href="tel:'+n+'" style="text-decoration:none;color:inherit"><div class="m"><b>'+l+'</b></div><span class="a">📞 '+d+'</span></a>'}
@@ -1746,28 +1865,6 @@ window.unRecipeFilter=function(){var q=document.getElementById('unRecipeSearch')
 
 </script>
 
-<script>
-/* Parking saved-state display and shared GPS integration */
-(function(){
-  var _go0=window.go;
-  if(typeof _go0==='function')window.go=function(v){
-    _go0(v);
-    if(v==='park'){
-      setTimeout(function(){
-        var out=document.getElementById('unParkResult'),box=document.getElementById('unParkPermission');
-        try{
-          var z=JSON.parse(localStorage.getItem('un_saved_parking')||'null');
-          if(z&&out)out.textContent='முன்பு சேமித்த இடம்: '+(z.date||'')+' | '+(z.note||'')+' | '+Number(z.lat).toFixed(6)+', '+Number(z.lon).toFixed(6);
-          if(z&&box)box.textContent='முன்பு சேமித்த Parking Location உள்ளது.';
-        }catch(e){}
-      },0);
-    }
-  };
-  if(typeof window.gp==='function'){
-    var _gp0=window.gp;
-    window.gp=function(ok,bad){return window.unGetGPS(function(c){ok&&ok({coords:{latitude:c.lat,longitude:c.lon,accuracy:c.accuracy}})},bad)};
-  }
-})();
-</script>
+
 </body>
 </html>
