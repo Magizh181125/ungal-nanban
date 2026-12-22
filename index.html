@@ -83,6 +83,10 @@ textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media print{.noprint,form,.back,h2{display:none!important}body{background:#fff}}
 .wrap{padding-bottom:60px}.ft{position:fixed;left:0;right:0;bottom:0;margin:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line);z-index:5;font-size:.8rem;color:var(--mute);text-align:center}@media print{.ft{background:#fff;color:#333}}
 .rhd{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#14213D;color:#fff;margin:-18px -18px 8px;padding:18px;border-radius:14px 14px 0 0}.rhd h1{color:#fff}.rti{color:#F2A900;font-weight:700}.rhd .rc{color:#DCE3F0}.rph{width:84px;height:104px;object-fit:cover;border-radius:8px;border:2px solid #F2A900;flex:none}.chp{display:inline-block;background:#FFF6DB;border:1px solid #F2A900;border-radius:99px;padding:2px 10px;margin:2px 4px 2px 0;font-size:.85rem}.rs table{width:100%;border-collapse:collapse;font-size:.9rem}.rs td{padding:3px 4px;vertical-align:top}.rs td:first-child{color:#5B6783;width:38%}
+.lgf{text-align:center}.lgf .av{width:72px;height:72px;margin:0 auto;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800}
+.lgf h2,.lgf .mu{margin:0}.lgf .mu{color:var(--mute);font-size:.85rem}.lgf input.pin{text-align:center;font-size:1.4rem;letter-spacing:.3em}.lgf input.pin::placeholder{font-size:1rem;letter-spacing:0}
+.lgf .lnk{background:none;border:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;padding:6px}.lgf .chk{display:flex;gap:8px;justify-content:center;align-items:center}.lgf .chk input{width:auto}
+.lgf .accs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.lgf .accs button{font:inherit;border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;background:var(--card);color:var(--ink)}.lgf .accs button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
 </style>
 </head>
 <body>
@@ -173,50 +177,72 @@ var LGM='l',CAP='',LK={n:0,t:0};
 function acc(){try{var a=JSON.parse(localStorage.getItem('un_acc')||'{}');return a&&typeof a==='object'?a:{}}catch(e){return{}}}
 function hsh(s){var b=new TextEncoder().encode(s);if(window.crypto&&crypto.subtle)return crypto.subtle.digest('SHA-256',b).then(function(d){return Array.from(new Uint8Array(d)).map(function(x){return ('0'+x.toString(16)).slice(-2)}).join('')});var h=5381,i;for(i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return Promise.resolve('f'+h)}
 function rnd(n){if(window.crypto&&crypto.getRandomValues)return crypto.getRandomValues(new Uint32Array(1))[0]%n;return Math.floor(Math.random()*n)}
-function capNew(){var c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',i;CAP='';for(i=0;i<5;i++)CAP+=c[rnd(c.length)];capDraw()}
-function capDraw(){var c=G2('cap');if(!c)return;var x=c.getContext('2d'),i;x.fillStyle='#EEF2FA';x.fillRect(0,0,c.width,c.height);for(i=0;i<6;i++){x.strokeStyle='hsl('+Math.random()*360+',50%,45%)';x.lineWidth=1.5;x.beginPath();x.moveTo(Math.random()*c.width,Math.random()*c.height);x.lineTo(Math.random()*c.width,Math.random()*c.height);x.stroke()}for(i=0;i<CAP.length;i++){x.save();x.translate(14+i*26,34);x.rotate((Math.random()-.5)*.6);x.font='700 '+(24+Math.random()*7|0)+'px sans-serif';x.fillStyle='#14213D';x.fillText(CAP[i],0,0);x.restore()}for(i=0;i<50;i++){x.fillStyle='rgba(20,33,61,.35)';x.fillRect(Math.random()*c.width,Math.random()*c.height,2,2)}}
 function lgMode(m){LGM=m;render()}
-function forgotV(){var L=function(a,b,c){return lt([a,b,c])},A=acc(),ps=Object.keys(A),f=function(id,ty,ph,ex){return '<input id="'+id+'" type="'+ty+'" placeholder="'+ph+'" aria-label="'+ph+'" '+ex+'>'};
-return '<form onsubmit="return doForgot(event)"><h2>'+L('பெயர் / கடவுச்சொல் மறந்துவிட்டதா?','Forgot username / password?','नाम / पासवर्ड भूल गए?')+'</h2>'+
-(ps.length?'<p>'+L('இந்த போனில் உள்ள கணக்குகள்:','Accounts on this phone:','इस फ़ोन के अकाउंट:')+'<br>'+ps.map(function(p){return '<b>'+esc(A[p].n)+'</b> — '+p.slice(0,2)+'******'+p.slice(-2)}).join('<br>')+'</p>':'<p>'+L('இந்த போனில் கணக்கு இல்லை. புதிய கணக்கு உருவாக்கவும்.','No account on this phone. Please register.','इस फ़ोन में अकाउंट नहीं है। रजिस्टर करें।')+'</p>')+
-f('fp','tel',L('மொபைல் எண் (10 இலக்கம்)','Mobile number (10 digits)','मोबाइल नंबर (10 अंक)'),'inputmode="numeric" maxlength="10"')+f('fn','text',L('பதிவு செய்த பெயர்','Registered name','रजिस्टर नाम'),'maxlength="40"')+f('fw','password',L('புதிய கடவுச்சொல் (குறைந்தது 6)','New password (at least 6)','नया पासवर्ड (कम से कम 6)'),'maxlength="64" autocomplete="new-password"')+
-'<p class="err" id="lerr" role="alert"></p><button class="add" type="submit">'+L('கடவுச்சொல் மாற்று','Reset password','पासवर्ड बदलें')+'</button><button type="button" class="add" onclick="lgMode(\'l\')">← '+L('உள்நுழை','Login','लॉगिन')+'</button></form>'}
-async function doForgot(e){e.preventDefault();var p=G2('fp').value.replace(/\D/g,''),n=G2('fn').value.trim().toLowerCase(),w=G2('fw').value,A=acc(),a=A[p],er=function(m){G2('lerr').textContent=lt(m)};
-if(!a||a.n.trim().toLowerCase()!==n){er(['எண் அல்லது பெயர் பொருந்தவில்லை','Number or name does not match','नंबर या नाम मेल नहीं खाता']);return false}
-if(w.length<6){er(['கடவுச்சொல் குறைந்தது 6 எழுத்து இருக்க வேண்டும்','Password must be at least 6 characters','पासवर्ड कम से कम 6 अक्षर का हो']);return false}
-a.s=String(rnd(1e9))+String(Date.now());a.h=await hsh(a.s+w);try{localStorage.setItem('un_acc',JSON.stringify(A))}catch(x){er(['சேமிக்க முடியவில்லை','Could not save','सेव नहीं हुआ']);return false}
-toast(lt(['கடவுச்சொல் மாற்றப்பட்டது. உள்நுழையவும்.','Password changed. Please login.','पासवर्ड बदल गया। लॉगिन करें।']));lgMode('l');return false}
-function loginV(){if(LGM==='f')return forgotV();var L=function(a,b,c){return lt([a,b,c])},r=LGM==='r',fld=function(id,ty,ph,ex){return '<input id="'+id+'" type="'+ty+'" placeholder="'+ph+'" aria-label="'+ph+'" '+ex+'>'},
-tab=function(m,t){return '<button type="button" aria-pressed="'+(LGM===m)+'" onclick="lgMode(\''+m+'\')" style="flex:1;border:1.5px solid var(--line);border-radius:12px;padding:10px 4px;font:inherit;font-weight:700;cursor:pointer;background:'+(LGM===m?'var(--accent);color:var(--accent-ink)':'var(--card);color:var(--ink)')+'">'+t+'</button>'};
-setTimeout(capNew,0);
-return '<form onsubmit="return doLogin(event)" autocomplete="on"><div style="display:flex;gap:8px">'+tab('l',L('உள்நுழை','Login','लॉगिन'))+tab('r',L('புதிய கணக்கு','Register','रजिस्टर'))+'</div>'+
-(r?fld('ln','text',L('உங்கள் பெயர்','Your name','आपका नाम'),'maxlength="40" autocomplete="name"'):'')+
-fld('lp','tel',L('மொபைல் எண் (10 இலக்கம்)','Mobile number (10 digits)','मोबाइल नंबर (10 अंक)'),'inputmode="numeric" maxlength="10" autocomplete="tel"')+
-fld('lw','password',r?L('கடவுச்சொல் (குறைந்தது 6)','Password (at least 6)','पासवर्ड (कम से कम 6)'):L('கடவுச்சொல்','Password','पासवर्ड'),'maxlength="64" autocomplete="'+(r?'new-password':'current-password')+'"')+
-'<div style="display:flex;gap:8px;align-items:center"><canvas id="cap" width="150" height="48" role="img" aria-label="Captcha" style="border:1.5px solid var(--line);border-radius:10px;flex:none"></canvas><button type="button" class="add" style="flex:none;padding:12px 14px" onclick="capNew()" aria-label="Refresh captcha">🔄</button></div>'+
-fld('lc','text',L('மேலே உள்ள எழுத்துகளை உள்ளிடவும்','Type the characters shown above','ऊपर दिखे अक्षर लिखें'),'maxlength="5" autocomplete="off" autocapitalize="characters"')+
-'<button type="button" onclick="lgMode(\'f\')" style="background:none;border:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer">'+L('பெயர் / கடவுச்சொல் மறந்துவிட்டதா?','Forgot username / password?','नाम / पासवर्ड भूल गए?')+'</button>'+
-'<p class="err" id="lerr" role="alert"></p><button class="add" type="submit">'+(r?L('கணக்கு உருவாக்கு','Create account','अकाउंट बनाएँ'):L('உள்நுழை','Login','लॉगिन'))+'</button><p style="margin:0;color:var(--mute);font-size:.85rem">'+L('விவரங்கள் இந்த போனில் மட்டும் சேமிக்கப்படும். கடவுச்சொல் மறைக்கப்பட்டு (hash) சேமிக்கப்படும்.','Details stay on this phone only. The password is stored as a hash.','जानकारी सिर्फ़ इसी फ़ोन में रहेगी। पासवर्ड हैश करके रखा जाता है।')+'</p></form>'}
-function lgErr(m){G2('lerr').textContent=lt(m);capNew();G2('lc').value=''}
-function lgIn(n,p){USR={n:n,p:p};try{localStorage.setItem('un_user',JSON.stringify(USR))}catch(x){}if(!RS.n)resSet('n',n);if(!RS.p)resSet('p',p);gp(function(){},function(){toast(lt(['GPS / Location அனுமதி கொடுங்கள்','Please allow GPS / Location','GPS / लोकेशन की अनुमति दें']))});go('home')}
-async function doLogin(e){e.preventDefault();var r=LGM==='r',n=r?G2('ln').value.trim():'',p=G2('lp').value.replace(/\D/g,''),w=G2('lw').value,cp=G2('lc').value.trim().toUpperCase(),A=acc(),now=Date.now(),h,s,a;
-if(now<LK.t){lgErr(['சில நொடிகள் கழித்து மீண்டும் முயலுங்கள்','Too many attempts. Try again in a few seconds.','कुछ सेकंड बाद फिर कोशिश करें']);return false}
-if(cp!==CAP){lgErr(['Captcha தவறு. மீண்டும் முயலுங்கள்','Wrong captcha. Try again.','कैप्चा गलत है। फिर कोशिश करें']);return false}
-if(r&&!n){lgErr(['பெயரை உள்ளிடவும்','Enter your name','नाम डालें']);return false}
-if(!/^[6-9]\d{9}$/.test(p)){lgErr(['சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்','Enter a valid 10-digit mobile number','सही 10 अंक का मोबाइल नंबर डालें']);return false}
-if(r){if(w.length<6){lgErr(['கடவுச்சொல் குறைந்தது 6 எழுத்து இருக்க வேண்டும்','Password must be at least 6 characters','पासवर्ड कम से कम 6 अक्षर का हो']);return false}
-if(A[p]){lgErr(['இந்த எண் ஏற்கனவே பதிவு செய்யப்பட்டது. உள்நுழையவும்.','This number is already registered. Please login.','यह नंबर पहले से रजिस्टर है। लॉगिन करें।']);return false}
-s=String(rnd(1e9))+String(Date.now());h=await hsh(s+w);A[p]={n:n,s:s,h:h};try{localStorage.setItem('un_acc',JSON.stringify(A))}catch(x){lgErr(['சேமிக்க முடியவில்லை','Could not save','सेव नहीं हुआ']);return false}lgIn(n,p);return false}
-a=A[p];if(!a){lgErr(['இந்த எண்ணில் கணக்கு இல்லை. புதிய கணக்கு உருவாக்கவும்.','No account for this number. Please register.','इस नंबर का अकाउंट नहीं है। रजिस्टर करें।']);return false}
-h=await hsh(a.s+w);if(h!==a.h){LK.n++;if(LK.n>=5){LK.n=0;LK.t=Date.now()+30000}lgErr(['கடவுச்சொல் தவறு','Wrong password','पासवर्ड गलत है']);return false}
-LK.n=0;lgIn(a.n,p);return false}
+var SEL='';
+function lgL(a,b,c){return lt([a,b,c])}
+function fld(id,ty,ph,ex){return '<input id="'+id+'" type="'+ty+'" placeholder="'+ph+'" aria-label="'+ph+'" '+ex+'>'}
+function canBio(){return !!(window.isSecureContext&&window.PublicKeyCredential&&navigator.credentials)}
+function b64(b){return btoa(String.fromCharCode.apply(null,new Uint8Array(b)))}
+function unb64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+function chal(){return crypto.getRandomValues(new Uint8Array(32))}
+function saveAcc(A){try{localStorage.setItem('un_acc',JSON.stringify(A));return true}catch(x){return false}}
+function lastNum(){try{return localStorage.getItem('un_last')||''}catch(e){return ''}}
+var PINX='inputmode="numeric" pattern="[0-9]{4}" maxlength="4" class="pin"';
+var LNK='type="button" class="lnk"';
+function pickAcc(p){SEL=p;render()}
+async function bioAdd(p,n){try{var c=await navigator.credentials.create({publicKey:{challenge:chal(),rp:{name:'App login'},user:{id:new TextEncoder().encode(p),name:p,displayName:n},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});return b64(c.rawId)}catch(e){return ''}}
+async function bioLogin(p){var a=acc()[p];if(!a||!a.f)return;try{await navigator.credentials.get({publicKey:{challenge:chal(),allowCredentials:[{type:'public-key',id:unb64(a.f)}],userVerification:'required',timeout:60000}});lgIn(a.n,p)}catch(e){lgErr(['கைரேகை உள்நுழைவு ஆகவில்லை. PIN / கடவுச்சொல் பயன்படுத்தவும்.','Fingerprint failed. Use PIN / password.','फ़िंगरप्रिंट नहीं हुआ। PIN / पासवर्ड डालें।'])}}
+function forgotV(){var L=lgL,A=acc(),ps=Object.keys(A);
+return '<form onsubmit="return doForgot(event)"><h2>'+L('PIN மறந்துவிட்டதா?','Forgot PIN?','PIN भूल गए?')+'</h2>'+
+(ps.length?'<p>'+L('இந்த போனில் உள்ள கணக்குகள்:','Accounts on this phone:','इस फ़ोन के अकाउंट:')+'<br>'+ps.map(function(p){return '<b>'+esc(A[p].n)+'</b> — '+p.slice(0,2)+'******'+p.slice(-2)}).join('<br>')+'</p>':'')+
+fld('fp','tel',L('மொபைல் எண் (10 இலக்கம்)','Mobile number (10 digits)','मोबाइल नंबर (10 अंक)'),'inputmode="numeric" maxlength="10"')+fld('fn','text',L('பதிவு செய்த பெயர்','Registered name','रजिस्टर नाम'),'maxlength="40"')+fld('fw','password',L('புதிய 4 இலக்க PIN','New 4-digit PIN','नया 4 अंक का PIN'),PINX+' autocomplete="new-password"')+
+'<p class="err" id="lerr" role="alert"></p><button class="add" type="submit">'+L('PIN மாற்று','Reset PIN','PIN बदलें')+'</button><button '+LNK+' onclick="lgMode(\'l\')">← '+L('உள்நுழை','Login','लॉगिन')+'</button></form>'}
+async function doForgot(e){e.preventDefault();var p=G2('fp').value.replace(/\D/g,''),n=G2('fn').value.trim().toLowerCase(),w=G2('fw').value,A=acc(),a=A[p];
+if(!a||a.n.trim().toLowerCase()!==n){lgErr(['எண் அல்லது பெயர் பொருந்தவில்லை','Number or name does not match','नंबर या नाम मेल नहीं खाता']);return false}
+if(!/^\d{4}$/.test(w)){lgErr(['4 இலக்க PIN உள்ளிடவும்','Enter a 4-digit PIN','4 अंक का PIN डालें']);return false}
+a.s=String(rnd(1e9))+String(Date.now());a.h=await hsh(a.s+w);a.k='pin';delete a.f;if(!saveAcc(A)){lgErr(['சேமிக்க முடியவில்லை','Could not save','सेव नहीं हुआ']);return false}
+SEL=p;toast(lt(['PIN மாற்றப்பட்டது','PIN changed','PIN बदल गया']));lgMode('l');return false}
+function loginV(){if(LGM==='f')return forgotV();var L=lgL,A=acc(),ps=Object.keys(A),r=LGM==='r'||!ps.length,quick=!r&&LGM!=='o';
+if(quick){if(!A[SEL])SEL=A[lastNum()]?lastNum():ps[0]}
+var a=quick?A[SEL]:null,pin=a&&a.k==='pin',h='<form class="lgf" onsubmit="return doLogin(event)" autocomplete="on">';
+var bio=canBio()?'<label class="chk"><input type="checkbox" id="lb"> 👆 '+L('அடுத்த முறை கைரேகை மூலம் நுழை','Use fingerprint next time','अगली बार फ़िंगरप्रिंट से लॉगिन')+'</label>':'';
+if(quick){
+if(ps.length>1)h+='<div class="accs">'+ps.map(function(p){return '<button type="button" aria-pressed="'+(p===SEL)+'" onclick="pickAcc(\''+esc(p)+'\')">'+esc(A[p].n)+'</button>'}).join('')+'</div>';
+h+='<div class="av">'+esc(a.n.trim().charAt(0).toUpperCase())+'</div><h2>'+L('வணக்கம்','Welcome back','नमस्ते')+', '+esc(a.n)+'</h2><p class="mu">'+SEL.slice(0,2)+'******'+SEL.slice(-2)+'</p>'+
+'<input type="tel" id="lp" value="'+esc(SEL)+'" autocomplete="username" hidden>';
+if(a.f&&canBio())h+='<button type="button" class="add" onclick="bioLogin(SEL)">👆 '+L('கைரேகை மூலம் நுழை','Login with fingerprint','फ़िंगरप्रिंट से लॉगिन')+'</button>';
+h+=fld('lw','password',pin?L('4 இலக்க PIN','4-digit PIN','4 अंक का PIN'):L('கடவுச்சொல்','Password','पासवर्ड'),(pin?PINX+' oninput="if(this.value.length===4)this.form.requestSubmit()"':'maxlength="64"')+' autocomplete="current-password"')+(a.f?'':bio)}
+else{
+if(r)h+='<h2>'+L('புதிய கணக்கு (ஒரு முறை மட்டும்)','Create account (one time only)','नया अकाउंट (सिर्फ़ एक बार)')+'</h2>'+fld('ln','text',L('உங்கள் பெயர்','Your name','आपका नाम'),'maxlength="40" autocomplete="name"');
+h+=fld('lp','tel',L('மொபைல் எண் (10 இலக்கம்)','Mobile number (10 digits)','मोबाइल नंबर (10 अंक)'),'inputmode="numeric" maxlength="10" autocomplete="username"')+
+fld('lw','password',r?L('4 இலக்க PIN உருவாக்கவும்','Create a 4-digit PIN','4 अंक का PIN बनाएँ'):L('PIN / கடவுச்சொல்','PIN / password','PIN / पासवर्ड'),r?PINX+' autocomplete="new-password"':'maxlength="64" autocomplete="current-password"')+bio}
+h+='<p class="err" id="lerr" role="alert"></p><button class="add" type="submit">'+(r?L('தொடங்கு','Get started','शुरू करें'):L('உள்நுழை','Login','लॉगिन'))+'</button>';
+if(ps.length){h+=quick?'<button '+LNK+' onclick="lgMode(\'o\')">'+L('வேறு எண்','Use another number','दूसरा नंबर')+'</button>':'<button '+LNK+' onclick="lgMode(\'l\')">← '+L('சேமித்த கணக்கு','Saved account','सेव अकाउंट')+'</button>';
+if(!r)h+='<button '+LNK+' onclick="lgMode(\'r\')">'+L('புதிய கணக்கு','Register','रजिस्टर')+'</button><button '+LNK+' onclick="lgMode(\'f\')">'+L('PIN / கடவுச்சொல் மறந்துவிட்டதா?','Forgot PIN / password?','PIN / पासवर्ड भूल गए?')+'</button>'}
+return h+'<p class="mu">'+L('விவரங்கள் இந்த போனில் மட்டும் சேமிக்கப்படும்.','Details stay on this phone only.','जानकारी सिर्फ़ इसी फ़ोन में रहेगी।')+'</p></form>'}
+function lgErr(m){G2('lerr').textContent=lt(m);var w=G2('lw');if(w)w.value=''}
+function lgIn(n,p){USR={n:n,p:p};LGM='l';try{localStorage.setItem('un_user',JSON.stringify(USR));localStorage.setItem('un_last',p)}catch(x){}if(!RS.n)resSet('n',n);if(!RS.p)resSet('p',p);gp(function(){},function(){toast(lt(['GPS / Location அனுமதி கொடுங்கள்','Please allow GPS / Location','GPS / लोकेशन की अनुमति दें']))});go('home')}
+var BUSY=false;
+async function doLogin(e){e.preventDefault();if(BUSY)return false;BUSY=true;try{await doLogin2()}finally{BUSY=false}return false}
+async function doLogin2(){var A=acc(),r=!!G2('ln'),n=r?G2('ln').value.trim():'',p=G2('lp').value.replace(/\D/g,''),w=G2('lw').value,wb=!!(G2('lb')&&G2('lb').checked),a,s;
+if(Date.now()<LK.t){lgErr(['30 நொடிகள் கழித்து முயலுங்கள்','Too many attempts. Try again in 30 seconds.','30 सेकंड बाद कोशिश करें']);return}
+if(r&&!n){G2('lerr').textContent=lt(['பெயரை உள்ளிடவும்','Enter your name','नाम डालें']);return}
+if(!/^[6-9]\d{9}$/.test(p)){G2('lerr').textContent=lt(['சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்','Enter a valid 10-digit mobile number','सही 10 अंक का मोबाइल नंबर डालें']);return}
+if(r){if(!/^\d{4}$/.test(w)){lgErr(['4 இலக்க PIN உள்ளிடவும்','Enter a 4-digit PIN','4 अंक का PIN डालें']);return}
+if(A[p]){lgErr(['இந்த எண் ஏற்கனவே பதிவு செய்யப்பட்டது. உள்நுழையவும்.','This number is already registered. Please login.','यह नंबर पहले से रजिस्टर है। लॉगिन करें।']);return}
+s=String(rnd(1e9))+String(Date.now());a=A[p]={n:n,s:s,h:await hsh(s+w),k:'pin'}}
+else{a=A[p];if(!a){lgErr(['இந்த எண்ணில் கணக்கு இல்லை','No account for this number','इस नंबर का अकाउंट नहीं है']);return}
+if(await hsh(a.s+w)!==a.h){LK.n++;if(LK.n>=5){LK.n=0;LK.t=Date.now()+30000}lgErr(['PIN / கடவுச்சொல் தவறு','Wrong PIN / password','PIN / पासवर्ड गलत है']);return}}
+LK.n=0;if(wb){var f=await bioAdd(p,a.n);if(f)a.f=f}
+if((r||wb)&&!saveAcc(A)){lgErr(['சேமிக்க முடியவில்லை','Could not save','सेव नहीं हुआ']);return}
+lgIn(a.n,p)}
 function logout(){MNU=false;USR=null;try{localStorage.removeItem('un_user')}catch(e){}view='home';render()}
 function render(){
 var t=T[lang],u=U[lang],h="";
 if(!USR){document.getElementById('app').innerHTML=head(t)+loginV()+'<p class="ft">'+t.by+'</p>';return}
 if(view==="home"){
 h=head(t)+homeDist()+'<p style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 4px 0;font-weight:600"><span>👋 '+esc(USR.n)+'</span><button class="del" onclick="logout()">'+lt(['வெளியேறு','Logout','लॉगआउट'])+'</button></p>'+subBanner()+'<div class="grid"><button class="tile main" onclick="go(\'exp\')"><span class="ic">💰</span>'+t.exp+'</button>'+
-[["cal","📅",u.cal],["bill","🧾",u.bill],["sqft","📐",u.sqft],["land","🌾",u.land],["eb","💡",u.eb],["int","🏦",u.int],["tips","🍳",u.tips],["sos","🚑",u.sos],["near","📍",u.near],["trv","🚌",u.trv],["gas","🔥",u.gas],["bnk","💳",u.bnk],["rat","🪪",u.rat],["scan","📷",u.scan],["pass","🛂",u.pass],["sig","✍️",u.sig],["trd","🛠️",u.trd],["agr","🌱",u.agr],["liv","🐐",u.liv],["tlr","🧵",u.tlr],["mth","🧮",u.mth],["drv","🚗",u.drv],["jwl","💎",u.jwl],["dic","📖",u.dic],["kid","🧒",u.kid],["hom","🏠",u.hom],["cur","💱",u.cur]].map(tl).join("")+[["talk","🗣️",t.talk],["gov","🏛️",t.gov],["res","📄",t.res]].map(tl).join("")+'</div>';
+[["cal","📅",u.cal],["bill","🧾",u.bill],["sqft","📐",u.sqft],["land","🌾",u.land],["eb","💡",u.eb],["int","🏦",u.int],["tips","🍳",u.tips],["sos","🚑",u.sos],["near","📍",u.near],["trv","🚌",u.trv],["gas","🔥",u.gas],["bnk","💳",u.bnk],["rat","🪪",u.rat],["scan","📷",u.scan],["pass","🛂",u.pass],["sig","✍️",u.sig],["trd","🛠️",u.trd],["agr","🌱",u.agr],["liv","🐐",u.liv],["tlr","🧵",u.tlr],["mth","🧮",u.mth],["drv","🚗",u.drv],["jwl","💎",u.jwl],["dic","📖",u.dic],["kid","🧒",u.kid],["hom","🏠",u.hom],["cur","💱",u.cur]].concat([["talk","🗣️",t.talk],["gov","🏛️",t.gov],["res","📄",t.res]]).sort(function(a,b){return !allowed(a[0])-!allowed(b[0])}).map(tl).join("")+'</div>';
 }else if(view!=="exp"){h=tool(view,t,u)}else{
 var mi=monthItems(),sum=mi.reduce(function(a,i){return a+i.a},0),cats={};
 mi.forEach(function(i){cats[i.c]=(cats[i.c]||0)+i.a});
@@ -701,7 +727,7 @@ card(lt(['கவனிக்க','Please note','ध्यान दें']),[lt
 
 /* ---- subscription ---- */
 A3('sub',['சந்தா','Subscription','सब्सक्रिप्शन']);
-var SUB={upi:'8610618661@ybl',payee:'Ungal Nanban',wa:'918610618661',pub:{"kty":"EC","crv":"P-256","x":"JFB5YIPLTYE3NI5dwg5gmtM35MMimQM3glzM6lz1S9E","y":"-dfP8nDEtLSETibBerNoNEvGJ_82-G92BhFvRjOp6Vw"},plans:{t:[1,1],m:[30,30],q:[91,90],h:[183,180],l:[36500,250]},free:['exp','cal','sos','near','gov']};
+var SUB={upi:'8610618661@ybl',payee:'Ungal Nanban',wa:'918610618661',pub:{"kty":"EC","crv":"P-256","x":"JFB5YIPLTYE3NI5dwg5gmtM35MMimQM3glzM6lz1S9E","y":"-dfP8nDEtLSETibBerNoNEvGJ_82-G92BhFvRjOp6Vw"},plans:{t:[1,1],m:[30,30],q:[91,90],h:[183,180],l:[36500,250]},free:['exp','cal','sos','near','gov','bill','eb','gas','bnk','rat']};
 var PRO=0;
 function proTxt(){return PRO>Date.now()+3650*864e5?lt(['வாழ்நாள் சந்தா','Lifetime','आजीवन']):lt(['செல்லுபடி: ','Valid till ','वैध: '])+new Date(PRO).toLocaleDateString(cLoc())}
 function isPro(){return PRO>Date.now()}
@@ -1067,7 +1093,7 @@ var STAR=5;function star(n){STAR=n;render()}
 NV.fb=function(){var h='';for(var i=1;i<=5;i++)h+='<button type="button" class="back" style="font-size:1.8rem" aria-label="'+i+' star" onclick="star('+i+')">'+(i<=STAR?'★':'☆')+'</button>';
 return '<div style="display:flex;justify-content:center;gap:4px">'+h+'</div><form onsubmit="return false"><textarea id="fbt" aria-label="Feedback" placeholder="'+T3('உங்கள் கருத்து அல்லது பிரச்சனை','Your feedback or problem','आपका सुझाव या समस्या')+'"></textarea><button type="button" class="add" onclick="fbSend()">WhatsApp '+T3('மூலம் அனுப்பு','send','से भेजें')+'</button></form><a class="row" href="tel:+'+SUB.wa+'" style="text-decoration:none;color:inherit"><div class="m"><b>📞 '+T3('உதவி','Support','सहायता')+'</b><span>+'+SUB.wa+'</span></div></a>'};
 function fbSend(){waOwn('Ungal Nanban v'+APP_VER+'\nRating: '+STAR+'/5\n'+G2('fbt').value.trim())}
-var SKIP=['un_acc','un_user','un_lic','un_id'];
+var SKIP=['un_last','un_acc','un_user','un_lic','un_id'];
 function bkp(){var o={},i,k;try{for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k.indexOf('un_')===0&&SKIP.indexOf(k)<0)o[k]=localStorage.getItem(k)}}catch(e){}
 var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='ungal-nanban-backup.json';document.body.appendChild(a);a.click();a.remove();MNU=false;render()}
 function rstr(){var f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=function(){var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result),n=0;Object.keys(o).forEach(function(k){if(k.indexOf('un_')===0&&SKIP.indexOf(k)<0){localStorage.setItem(k,String(o[k]));n++}});if(!n)throw 0;location.reload()}catch(e){toast(T3('தவறான பேக்கப் கோப்பு','Invalid backup file','गलत बैकअप फ़ाइल'))}};r.readAsText(f.files[0])};f.click()}
