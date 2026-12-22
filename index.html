@@ -980,10 +980,10 @@ document.documentElement.lang=lang;render();if(USR)gp(function(){if(view==='near
 function cdTxt(){var s=Math.max(0,Math.floor((PRO-Date.now())/1000)),d=Math.floor(s/86400),p=function(n){return ('0'+n).slice(-2)};
 return lt(['மீதம்: ','Time left: ','बाकी: '])+d+lt([' நாள் ',' days ',' दिन '])+p(Math.floor(s%86400/3600))+':'+p(Math.floor(s%3600/60))+':'+p(s%60)}
 proTxt=function(){if(isLife()||PRO>Date.now()+3650*864e5)return lt(['வாழ்நாள் சந்தா','Lifetime','आजीवन']);
-return '<span class="cd">'+cdTxt()+'</span><br>'+lt(['முடிவு: ','Ends: ','समाप्त: '])+new Date(PRO).toLocaleString(cLoc())};
+return '<span class="pcd">'+cdTxt()+'</span><br>'+lt(['முடிவு: ','Ends: ','समाप्त: '])+new Date(PRO).toLocaleString(cLoc())};
 setInterval(function(){if(!PRO)return;
 if(PRO<=Date.now()){PRO=0;try{localStorage.removeItem('un_lic')}catch(e){}if(!allowed(view))view='sub';render();if(!isLife())toast(lt(['உங்கள் பிளான் முடிந்தது','Your plan has ended','आपका प्लान खत्म हुआ']));return}
-document.querySelectorAll('.cd').forEach(function(e){e.textContent=cdTxt()})},1000);
+document.querySelectorAll('.pcd').forEach(function(e){e.textContent=cdTxt()})},1000);
 
 /* ===== Bill for all shops ===== */
 Object.assign(BU,{pl:['பிளேட்','plate','प्लेट'],pk:['பாக்கெட்','packet','पैकेट'],box:['பெட்டி','box','डिब्बा'],m:['மீட்டர்','metre','मीटर'],ft:['அடி','feet','फ़ुट'],set:['செட்','set','सेट'],hr:['மணி','hour','घंटा'],sv:['சேவை','service','सेवा']});
@@ -1266,6 +1266,73 @@ function instApp(){MNU=false;if(IP){IP.prompt();IP=null}else alert(T3('Browser m
 var _mx=mx;mx=function(){return '<button type="button" role="menuitem" onclick="instApp()">📲 '+T3('ஆப் நிறுவு','Install app','ऐप इंस्टॉल करें')+'</button>'+_mx()};
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
 render();
+</script>
+<script>
+(function(){
+var sb=subBanner,ev=expV;
+subBanner=function(){var h=sb(),left=PRO-Date.now();
+if(!isLife()&&left>0&&left<=3*864e5)h+='<div class="total" role="alert">⏰ '+lt(['உங்கள் பிளான் விரைவில் முடியப் போகிறது','Your plan ends soon','आपका प्लान जल्द खत्म होगा'])+' ('+Math.ceil(left/864e5)+' '+lt(['நாள்','day(s)','दिन'])+')<br><button type="button" class="add" onclick="go(\'sub\')">'+lt(['புதுப்பிக்கவும்','Renew','रिन्यू करें'])+'</button></div>';
+return h};
+function mSum(){return items.filter(function(i){return i.d.slice(0,7)===XM}).reduce(function(s,i){return s+i.a},0)}
+function bud(){try{return +localStorage.getItem('un_budget')||0}catch(e){return 0}}
+window.budSet=function(v){try{localStorage.setItem('un_budget',Math.max(0,+v||0))}catch(e){}render()};
+window.expShare=function(){var c={};items.forEach(function(i){if(i.d.slice(0,7)===XM)c[i.c]=(c[i.c]||0)+i.a});
+var m=lt(['செலவு கணக்கு','Expenses','खर्च'])+' '+XM+'\n'+Object.keys(c).map(function(k){return cnm(k)+': '+money(c[k])}).join('\n')+'\n'+lt(['மொத்தம்','Total','कुल'])+': '+money(mSum());
+window.open('https://wa.me/?text='+encodeURIComponent(m),'_blank','noopener')};
+expV=function(){var b=bud(),s=mSum(),p=b?Math.round(s/b*100):0;
+var w=!b?'':p>=100?'🔴 '+lt(['பட்ஜெட் தீர்ந்தது','Budget used up','बजट खत्म']):p>=80?'🟠 '+lt(['பட்ஜெட்டில் 80% தாண்டியது','Over 80% of budget','बजट का 80% पार']):'🟢';
+return '<div class="total"><label>'+lt(['மாத பட்ஜெட் ₹','Monthly budget ₹','मासिक बजट ₹'])+' <input type="number" inputmode="numeric" min="0" value="'+(b||'')+'" onchange="budSet(this.value)"></label>'+(b?'<div role="status">'+w+' '+money(s)+' / '+money(b)+' ('+p+'%)</div>':'')+'<button type="button" class="add" onclick="expShare()">WhatsApp</button></div>'+ev.apply(this,arguments)};
+render();
+})();
+</script>
+<script>
+(function(){
+function g(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+function s(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var L=function(a,b,c){return lt([a,b,c])},sb=subBanner,ev=expV,bk=bkp;
+SKIP.push('un_pin','un_bkat');
+bkp=function(){s('un_bkat',String(Date.now()));bk.apply(this,arguments)};
+function big(){document.documentElement.style.fontSize=g('un_big')?'119%':''}
+window.bigTog=function(){s('un_big',g('un_big')?'':'1');big();render()};
+window.pinSet=function(){if(g('un_pin')){s('un_pin','');toast(L('பூட்டு நீக்கப்பட்டது','Lock removed','लॉक हटाया गया'));render();return}
+lock(true)};
+function lock(isNew){if(document.getElementById('pl'))return;var d=document.createElement('div');d.id='pl';
+d.style.cssText='position:fixed;inset:0;z-index:9999;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center';
+d.innerHTML='<b>🔒 '+(isNew?L('புதிய 4 இலக்க PIN','New 4-digit PIN','नया 4 अंकों का PIN'):L('PIN உள்ளிடவும்','Enter PIN','PIN डालें'))+'</b><input type="password" inputmode="numeric" maxlength="4" aria-label="PIN" style="font-size:1.5rem;text-align:center;width:8ch"><button type="button" class="add">OK</button>'+(isNew?'<button type="button" class="add">✕</button>':USR?'<button type="button" class="add">'+L('PIN மறந்துவிட்டதா?','Forgot PIN?','PIN भूल गए?')+'</button>':'');
+document.body.appendChild(d);var i=d.querySelector('input'),b=d.querySelectorAll('button');
+b[0].onclick=function(){var v=i.value;if(i.type==='tel'){b[1].onclick();return}if(!/^\d{4}$/.test(v)){toast('4 '+L('இலக்கம்','digits','अंक'));return}
+if(isNew)s('un_pin',v);else if(v!==g('un_pin')){i.value='';toast(L('தவறான PIN','Wrong PIN','गलत PIN'));return}d.remove();render()};
+if(b[1])b[1].onclick=function(){if(isNew){d.remove();return}if(i.maxLength<10){i.maxLength=10;i.type='tel';i.value='';i.placeholder=L('போன் எண்','Phone number','फ़ोन नंबर')}else if(i.value===USR.p){s('un_pin','');d.remove();render()}else toast(L('தவறான எண்','Wrong number','गलत नंबर'))}}
+document.addEventListener('visibilitychange',function(){if(document.hidden&&g('un_pin'))lock(false)});
+subBanner=function(){var h=sb(),t=+g('un_bkat');
+if(items.length&&Date.now()-t>30*864e5)h+='<div class="total" role="alert">💾 '+L('Backup எடுத்து வையுங்கள்','Please take a backup','बैकअप लें')+' <button type="button" class="add" onclick="bkp()">Backup</button></div>';
+return h+'<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="add" onclick="bigTog()">🔠 '+(g('un_big')?L('சாதா எழுத்து','Normal text','सामान्य अक्षर'):L('பெரிய எழுத்து','Large text','बड़े अक्षर'))+'</button><button type="button" class="add" onclick="pinSet()">🔒 '+(g('un_pin')?L('பூட்டு நீக்கு','Remove lock','लॉक हटाएँ'):L('PIN பூட்டு','PIN lock','PIN लॉक'))+'</button></div>'};
+expV=function(){var c={},m=0;items.forEach(function(x){if(x.d.slice(0,7)===XM){c[x.c]=(c[x.c]||0)+x.a;m=Math.max(m,c[x.c])}});
+var h=Object.keys(c).sort(function(a,b){return c[b]-c[a]}).map(function(k){return '<div style="text-align:left;margin:6px 0"><small>'+esc(cnm(k))+' · '+money(c[k])+'</small><div style="height:10px;border-radius:5px;background:var(--accent);width:'+(c[k]/m*100)+'%"></div></div>'}).join('');
+return ev.apply(this,arguments)+(h?'<div class="total">'+h+'</div>':'')};
+big();render();if(g('un_pin'))lock(false);
+})();
+</script>
+<script>
+(function(){
+var L=function(a,b,c){return lt([a,b,c])},ev=expV,sv=save;
+function who(){try{return localStorage.getItem('un_mem')||''}catch(e){return ''}}
+window.memSet=function(v){try{localStorage.setItem('un_mem',v.trim())}catch(e){}};
+save=function(){var w=who();items.forEach(function(i){if(w&&i.m===undefined&&Date.now()-i.id<2000)i.m=w});return sv.apply(this,arguments)};
+function mine(){return items.filter(function(i){return i.d.slice(0,7)===XM})}
+function byMem(){var c={};mine().forEach(function(i){var k=i.m||L('பெயர் இல்லை','No name','नाम नहीं');c[k]=(c[k]||0)+i.a});
+return Object.keys(c).map(function(k){return '<div>'+esc(k)+': <b>'+money(c[k])+'</b></div>'}).join('')}
+window.expPdf=async function(){var a=mine();if(!a.length){toast(L('செலவு இல்லை','No expenses','कोई खर्च नहीं'));return}
+var el=document.createElement('div'),sum=0;el.style.cssText='position:fixed;left:-9999px;top:0;width:595px;padding:24px;background:#fff;color:#000';
+el.innerHTML='<h2>'+L('செலவு அறிக்கை','Expense report','खर्च रिपोर्ट')+' '+XM+'</h2>'+a.map(function(i){sum+=i.a;return '<div style="padding:4px 0">'+i.d+' · '+esc(cnm(i.c))+(i.m?' · '+esc(i.m):'')+' · <b>'+money(i.a)+'</b></div>'}).join('')+'<h3>'+L('மொத்தம்','Total','कुल')+': '+money(sum)+'</h3>'+byMem();
+document.body.appendChild(el);
+try{await h2c();var cv=await html2canvas(el,{scale:2,backgroundColor:'#ffffff'}),pw=cv.width,ph=Math.floor(pw*842/595),ps=[],y,c,b;
+for(y=0;y<cv.height;y+=ph){c=cvs(pw,Math.min(ph,cv.height-y));c.getContext('2d').drawImage(cv,0,y,pw,c.height,0,0,pw,c.height);b=await toB(c,.92);ps.push({w:c.width,h:c.height,bytes:new Uint8Array(await b.arrayBuffer())})}
+outUI('xro',mkPdf(ps,0,1),'expenses-'+XM+'.pdf')}catch(e){toast(L('PDF உருவாக்க முடியவில்லை','Could not make PDF','PDF नहीं बना'))}
+el.remove()};
+expV=function(){var h=byMem();return '<div class="total"><label>'+L('செலவு செய்பவர் பெயர்','Who is spending','खर्च करने वाला')+' <input value="'+esc(who())+'" onchange="memSet(this.value)"></label>'+h+'<button type="button" class="add" onclick="expPdf()">PDF</button><div id="xro"></div></div>'+ev.apply(this,arguments)};
+render();
+})();
 </script>
 </body>
 </html>
