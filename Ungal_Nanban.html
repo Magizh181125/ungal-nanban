@@ -1052,13 +1052,13 @@ render();
 <style>.mnu{max-height:70vh;overflow:auto}</style>
 <script>
 /* ===== 3-dot menu extras ===== */
-var APP_VER='1.1',APP_URL=''; /* APP_URL: app-ai host seidha link-ai inge podavum */
+var APP_VER='1.1',APP_URL='https://magizh181125.github.io/ungal-nanban/';
 function mx(){var b=function(fn,t){return '<button type="button" role="menuitem" onclick="'+fn+'">'+t+'</button>'};
 return b('shApp()','📤 '+T3('ஆப் பகிர்','Share app','ऐप शेयर करें'))+b("go('fb')",'⭐ '+T3('மதிப்பிடு / கருத்து','Rate us, support & feedback','रेटिंग व सहायता'))+b('upd()','🔄 '+T3('புதுப்பிப்பு பார்','Check for updates','अपडेट जाँचें'))+b('bkp()','💾 '+T3('தரவு பேக்கப்','Backup data','डेटा बैकअप'))+b('rstr()','📂 '+T3('பேக்கப் மீட்டெடு','Restore backup','बैकअप लौटाएँ'))+b("go('prv')",'🔒 '+T3('தனியுரிமை','Privacy','गोपनीयता'))+(USR?b('logout()','🚪 '+T3('வெளியேறு','Logout','लॉगआउट')):'')}
 function appLink(){return APP_URL||(location.protocol.indexOf('http')===0?location.href.split('#')[0]:'')}
 function waOwn(m){window.open('https://wa.me/'+SUB.wa+'?text='+encodeURIComponent(m),'_blank','noopener')}
-function shApp(){MNU=false;var u=appLink(),m='Ungal Nanban: '+T3('தினசரி வாழ்க்கைக்கு உதவும் ஆப்','a daily-life helper app','रोज़मर्रा का सहायक ऐप')+(u?' '+u:'');render();
-if(navigator.share)navigator.share({text:m}).catch(function(){});else window.open('https://wa.me/?text='+encodeURIComponent(m),'_blank','noopener')}
+function shApp(){MNU=false;var u=appLink(),t=T3('தினசரி வாழ்க்கைக்கு உதவும் ஆப்','a daily-life helper app','रोज़मर्रा का सहायक ऐप'),m='Ungal Nanban: '+t+(u?' '+u:'');render();
+if(navigator.share)navigator.share({title:'Ungal Nanban',text:t,url:u}).catch(function(){});else window.open('https://wa.me/?text='+encodeURIComponent(m),'_blank','noopener')}
 function upd(){MNU=false;render();var u=appLink();toast('Version '+APP_VER);if(u&&location.protocol.indexOf('http')===0)setTimeout(function(){location.replace(u.split('?')[0]+'?v='+Date.now())},900);else setTimeout(function(){waOwn('Ungal Nanban v'+APP_VER+': '+T3('புதிய பதிப்பு உள்ளதா?','Is there a newer version?','क्या नया वर्शन है?'))},900)}
 var STAR=5;function star(n){STAR=n;render()}
 NV.fb=function(){var h='';for(var i=1;i<=5;i++)h+='<button type="button" class="back" style="font-size:1.8rem" aria-label="'+i+' star" onclick="star('+i+')">'+(i<=STAR?'★':'☆')+'</button>';
