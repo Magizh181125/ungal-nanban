@@ -90,6 +90,8 @@ textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .lgf .accs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.lgf .accs button{font:inherit;border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;background:var(--card);color:var(--ink)}.lgf .accs button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
 .tile{position:relative}.star{position:absolute;top:6px;right:8px}.due{display:block;width:100%;margin-top:8px;padding:10px 12px;text-align:left;border:1.5px solid var(--accent);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:600}.mu2{color:var(--mute);font-size:.85rem}.chp[aria-pressed=true]{outline:2px solid var(--good)}
 </style>
+
+<script async src="https://docs.opencv.org/4.x/opencv.js"></script>
 </head>
 <body>
 <div class="wrap" id="app"></div>
@@ -244,7 +246,7 @@ var t=T[lang],u=U[lang],h="";
 if(!USR){document.getElementById('app').innerHTML=head(t)+loginV()+'<p class="ft">'+t.by+'</p>';return}
 if(view==="home"){
 h=head(t)+homeDist()+'<p style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 4px 0;font-weight:600"><span>👋 '+esc(USR.n)+'</span><button class="del" onclick="logout()">'+lt(['வெளியேறு','Logout','लॉगआउट'])+'</button></p>'+subBanner()+'<div class="grid"><button class="tile main" onclick="go(\'exp\')"><span class="ic">💰</span>'+t.exp+'</button>'+
-[["cal","📅",u.cal],["bill","🧾",u.bill],["sqft","📐",u.sqft],["land","🌾",u.land],["eb","💡",u.eb],["int","🏦",u.int],["tips","🍳",u.tips],["sos","🚑",u.sos],["near","📍",u.near],["trv","🚌",u.trv],["gas","🔥",u.gas],["bnk","💳",u.bnk],["rat","🪪",u.rat],["scan","📷",u.scan],["pass","🛂",u.pass],["sig","✍️",u.sig],["trd","🛠️",u.trd],["agr","🌱",u.agr],["liv","🐐",u.liv],["tlr","🧵",u.tlr],["mth","🧮",u.mth],["drv","🚗",u.drv],["jwl","💎",u.jwl],["dic","📖",u.dic],["kid","🧒",u.kid],["hom","🏠",u.hom],["cur","💱",u.cur]].concat([["rem","⏰",u.rem],["med","💊",u.med],["kdn","📒",u.kdn],["pay","💸",u.pay],["talk","🗣️",t.talk],["gov","🏛️",t.gov],["res","📄",t.res]]).sort(function(a,b){return !allowed(a[0])-!allowed(b[0])}).map(tl).join("")+'</div>';
+[["cal","📅",u.cal],["bill","🧾",u.bill],["sqft","📐",u.sqft],["land","🌾",u.land],["eb","💡",u.eb],["int","🏦",u.int],["tips","🍳",u.tips],["sos","🚑",u.sos],["near","📍",u.near],["trv","🚌",u.trv],["gas","🔥",u.gas],["bnk","💳",u.bnk],["rat","🪪",u.rat],["scan","📷",u.scan],["pass","🛂",u.pass],["sig","✍️",u.sig],["trd","🛠️",u.trd],["agr","🌱",u.agr],["liv","🐐",u.liv],["tlr","🧵",u.tlr],["mth","🧮",u.mth],["drv","🚗",u.drv],["jwl","💎",u.jwl],["dic","📖",u.dic],["kid","🧒",u.kid],["hom","🏠",u.hom],["cur","💱",u.cur]].concat([["rem","⏰",u.rem],["med","💊",u.med],["kdn","📒",u.kdn],["pay","💸",u.pay],["pdfx","📑",T3("PDF கருவிகள்","PDF Tools","PDF टूल्स")],["ocrx","🔤",T3("படத்திலிருந்து எழுத்து","Image to Text","इमेज से टेक्स्ट")],["qrx","🔳",T3("QR Scanner / Generator","QR Scanner / Generator","QR स्कैनर / जनरेटर")],["lockx","🔐",T3("ஆவணப் பாதுகாப்பகம்","Document Locker","डॉक्यूमेंट लॉकर")],["wx","🌦️",T3("வானிலை & செய்திகள்","Weather & News","मौसम और समाचार")],["aix","🤖",T3("AI உதவியாளர்","AI Assistant","AI सहायक")],["talk","🗣️",t.talk],["gov","🏛️",t.gov],["res","📄",t.res]]).sort(function(a,b){return !allowed(a[0])-!allowed(b[0])}).map(tl).join("")+'</div>';
 }else if(view!=="exp"){h=tool(view,t,u)}else{
 var mi=monthItems(),sum=mi.reduce(function(a,i){return a+i.a},0),cats={};
 mi.forEach(function(i){cats[i.c]=(cats[i.c]||0)+i.a});
@@ -689,10 +691,69 @@ obj(b+1,'<</Length '+c.length+'>>\nstream\n'+c+'\nendstream');
 xr[b+2]=off;add((b+2)+' 0 obj\n<</Type/XObject/Subtype/Image/Width '+p.w+'/Height '+p.h+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+p.bytes.length+'>>\nstream\n');add(p.bytes);add('\nendstream\nendobj\n')});
 xo=off;add('xref\n0 '+tot+'\n0000000000 65535 f \n');for(i=1;i<tot;i++)add(('0000000000'+xr[i]).slice(-10)+' 00000 n \n');
 add('trailer\n<</Size '+tot+'/Root 1 0 R>>\nstartxref\n'+xo+'\n%%EOF');return new Blob(parts,{type:'application/pdf'})}
-function pgV(m){var cam=m==='scan';return '<form onsubmit="return false">'+(cam?pick('📷 '+T3('கேமரா','Camera','कैमरा'),'accept="image/*" capture="environment"','pgAdd(\''+m+'\',this)'):'')+pick('🖼️ '+T3('கேலரி','Gallery','गैलरी'),'accept="image/*" multiple','pgAdd(\''+m+'\',this)')+(cam?s2('pf',[['b',T3('கருப்பு-வெள்ளை (நிழல் நீக்கம்)','B&W (remove shadows)','ब्लैक एंड व्हाइट')],['d',T3('டாகுமெண்ட் (தெளிவு)','Document (clear)','दस्तावेज़ (साफ़)')],['g',T3('சாம்பல்','Gray','ग्रे')],['o',T3('அசல்','Original','ओरिजिनल')]],''):'')+s2('pq',[['h',T3('உயர் தரம்','High quality','हाई क्वालिटी')],['m',T3('நடுத்தரம் (சிறிய கோப்பு)','Medium (smaller file)','मीडियम (छोटी फ़ाइल)')],['l',T3('குறைந்த (மிகச் சிறிய கோப்பு)','Low (smallest file)','लो (सबसे छोटी फ़ाइल)')]],'')+'</form><div id="pl" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0"></div><button type="button" class="add" style="width:100%" onclick="pgPdf(\''+m+'\')">📄 '+T3('PDF உருவாக்கு','Create PDF','PDF बनाएँ')+'</button><div id="po"></div>'}
+function pgV(m){var cam=m==='scan';return '<form onsubmit="return false">'+(cam?pick('📷 '+T3('கேமரா','Camera','कैमरा'),'accept="image/*" capture="environment"','pgAdd(\''+m+'\',this)'):'')+pick('🖼️ '+T3('கேலரி','Gallery','गैलरी'),'accept="image/*" multiple','pgAdd(\''+m+'\',this)')+s2('pq',[['h',T3('உயர் தரம்','High quality','हाई क्वालिटी')],['m',T3('நடுத்தரம் (சிறிய கோப்பு)','Medium (smaller file)','मीडियम (छोटी फ़ाइल)')],['l',T3('குறைந்த (மிகச் சிறிய கோப்பு)','Low (smallest file)','लो (सबसे छोटी फ़ाइल)')]],'')+'</form><div id="pl" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0"></div><button type="button" class="add" style="width:100%" onclick="pgPdf(\''+m+'\')">📄 '+T3('PDF உருவாக்கு','Create PDF','PDF बनाएँ')+'</button><div id="po"></div>'}
 NV.scan=function(){setTimeout(function(){pgList('scan')},0);return pgV('scan')};
 function flt(c,t){if(t==='b')return bw(c);var x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height),a=d.data,i,v;for(i=0;i<a.length;i+=4){v=a[i]*.3+a[i+1]*.59+a[i+2]*.11;if(t==='d')v=Math.max(0,Math.min(255,(v-70)*2.2));a[i]=a[i+1]=a[i+2]=v}x.putImageData(d,0,0)}
-async function pgAdd(m,inp){var fs=[].slice.call(inp.files),q=Q[G2('pq').value],ft=m==='scan'?G2('pf').value:'o',i,c,b;inp.value='';for(i=0;i<fs.length;i++){try{c=fitC(await ldI(fs[i]),q[0]);if(ft!=='o')flt(c,ft);b=await toB(c,q[1]);PG[m].push({b:b,w:c.width,h:c.height,u:URL.createObjectURL(b)})}catch(e){}}pgList(m)}
+
+async function waitForCV(){
+  for(var n=0;n<100;n++){
+    if(window.cv && cv.Mat && cv.findContours) return true;
+    await new Promise(function(resolve){setTimeout(resolve,200)});
+  }
+  return false;
+}
+function autoDocumentPerspective(src){
+  if(!window.cv || !cv.Mat) return src;
+  var srcMat=null,gray=null,blur=null,edges=null,contours=null,hierarchy=null,
+      best=null,approx=null,warped=null,M=null;
+  try{
+    srcMat=cv.imread(src);
+    gray=new cv.Mat(); blur=new cv.Mat(); edges=new cv.Mat();
+    cv.cvtColor(srcMat,gray,cv.COLOR_RGBA2GRAY);
+    cv.GaussianBlur(gray,blur,new cv.Size(5,5),0,0,cv.BORDER_DEFAULT);
+    cv.Canny(blur,edges,45,140);
+    contours=new cv.MatVector(); hierarchy=new cv.Mat();
+    cv.findContours(edges,contours,hierarchy,cv.RETR_LIST,cv.CHAIN_APPROX_SIMPLE);
+    var maxArea=0,quad=null;
+    for(var i=0;i<contours.size();i++){
+      var cnt=contours.get(i), peri=cv.arcLength(cnt,true), ap=new cv.Mat();
+      cv.approxPolyDP(cnt,ap,0.02*peri,true);
+      var area=Math.abs(cv.contourArea(ap));
+      if(ap.rows===4 && area>maxArea && area>srcMat.rows*srcMat.cols*0.12 && cv.isContourConvex(ap)){
+        maxArea=area;
+        if(quad) quad.delete();
+        quad=ap;
+      }else ap.delete();
+      cnt.delete();
+    }
+    if(!quad) return src;
+    var pts=[];
+    for(var j=0;j<4;j++) pts.push({x:quad.data32S[j*2],y:quad.data32S[j*2+1]});
+    // Stable top-left, top-right, bottom-right, bottom-left ordering.
+    var sum=pts.map(p=>p.x+p.y), diff=pts.map(p=>p.x-p.y);
+    var tl=pts[sum.indexOf(Math.min.apply(null,sum))];
+    var br=pts[sum.indexOf(Math.max.apply(null,sum))];
+    var tr=pts[diff.indexOf(Math.max.apply(null,diff))];
+    var bl=pts[diff.indexOf(Math.min.apply(null,diff))];
+    var width=Math.max(Math.hypot(br.x-bl.x,br.y-bl.y),Math.hypot(tr.x-tl.x,tr.y-tl.y));
+    var height=Math.max(Math.hypot(tr.x-br.x,tr.y-br.y),Math.hypot(tl.x-bl.x,tl.y-bl.y));
+    if(width<80 || height<80) return src;
+    var from=cv.matFromArray(4,1,cv.CV_32FC2,[tl.x,tl.y,tr.x,tr.y,br.x,br.y,bl.x,bl.y]);
+    var to=cv.matFromArray(4,1,cv.CV_32FC2,[0,0,width-1,0,width-1,height-1,0,height-1]);
+    M=cv.getPerspectiveTransform(from,to);
+    warped=new cv.Mat();
+    cv.warpPerspective(srcMat,warped,M,new cv.Size(Math.round(width),Math.round(height)),cv.INTER_LINEAR,cv.BORDER_CONSTANT,new cv.Scalar());
+    var out=document.createElement('canvas');
+    cv.imshow(out,warped);
+    from.delete();to.delete();quad.delete();
+    return out;
+  }catch(err){return src}
+  finally{
+    [srcMat,gray,blur,edges,contours,hierarchy,M,warped].forEach(function(x){if(x && !x.isDeleted())x.delete()});
+  }
+}
+
+async function pgAdd(m,inp){var fs=[].slice.call(inp.files),q=Q[G2('pq').value],i,c,b;inp.value='';for(i=0;i<fs.length;i++){try{c=fitC(await ldI(fs[i]),q[0]);if(m==='scan' && await waitForCV())c=autoDocumentPerspective(c);b=await toB(c,q[1]);PG[m].push({b:b,w:c.width,h:c.height,u:URL.createObjectURL(b)})}catch(e){}}pgList(m)}
 function pgList(m){var e=G2('pl');if(e)e.innerHTML=PG[m].map(function(p,i){return '<div style="position:relative"><img src="'+p.u+'" alt="" style="width:100%;border-radius:8px;border:1px solid var(--line)"><button type="button" class="del" style="position:absolute;top:2px;right:2px;background:var(--card);border-radius:50%" onclick="pgDel(\''+m+'\','+i+')">✕</button></div>'}).join('')}
 function pgDel(m,i){PG[m].splice(i,1);pgList(m)}
 async function pgPdf(m){var L=PG[m],ps=[],i;if(!L.length){toast(T3('முதலில் படம் சேர்க்கவும்','Add images first','पहले इमेज जोड़ें'));return}for(i=0;i<L.length;i++)ps.push({w:L[i].w,h:L[i].h,bytes:new Uint8Array(await L[i].b.arrayBuffer())});outUI('po',mkPdf(ps,24,0),(m==='scan'?'scan-':'images-')+String(Date.now()).slice(-6)+'.pdf')}
@@ -1136,10 +1197,15 @@ function remDone(id){var a=jg('un_rem');a=a.filter(function(x){if(x.i!==id)retur
 function remDel(id){if(!confirm(T3('நீக்கவா?','Delete?','हटाएँ?')))return;js('un_rem',jg('un_rem').filter(function(x){return x.i!==id}));render()}
 function remSet(n){G2('rn').value=n}
 NV.rem=function(){var a=jg('un_rem').sort(function(x,y){return x.d<y.d?-1:1});
-return '<div>'+[T3('EB பில்','EB bill','बिजली बिल'),T3('கேஸ் புக்கிங்','Gas booking','गैस बुकिंग'),'EMI',T3('ரேஷன்','Ration','राशन')].map(function(n){return '<button type="button" class="chp" onclick="remSet(\''+n+'\')">'+n+'</button>'}).join('')+'</div><form onsubmit="return remAdd()">'+inpX('rn','text',T3('எதை நினைவூட்ட வேண்டும்?','Remind me about','क्या याद दिलाएँ?'),'maxlength="60"')+inpX('rd','date',T3('தேதி','Date','तारीख'),'value="'+today()+'"')+inpX('rt','time',T3('நேரம்','Time','समय'),'value="09:00"')+
+return '<div>'+[T3('EB பில்','EB bill','बिजली बिल'),T3('கேஸ் புக்கிங்','Gas booking','गैस बुकिंग'),'EMI',T3('ரேஷன்','Ration','राशन'),T3('வாகன இன்சூரன்ஸ்','Vehicle Insurance','वाहन बीमा'),T3('PUC Renewal','PUC Renewal','PUC नवीनीकरण'),T3('Driving Licence Renewal','Driving Licence Renewal','ड्राइविंग लाइसेंस नवीनीकरण'),T3('வாகன சர்வீஸ்','Vehicle Service','वाहन सर्विस')].map(function(n){return '<button type="button" class="chp" onclick="remSet(\''+n+'\')">'+n+'</button>'}).join('')+'</div><form onsubmit="return remAdd()">'+inpX('rn','text',T3('எதை நினைவூட்ட வேண்டும்?','Remind me about','क्या याद दिलाएँ?'),'maxlength="60"')+inpX('rd','date',T3('தேதி','Date','तारीख'),'value="'+today()+'"')+inpX('rt','time',T3('நேரம்','Time','समय'),'value="09:00"')+
 s2('rr',[['',T3('ஒரு முறை','Once','एक बार')],['m',T3('மாதம்தோறும்','Monthly','हर महीने')],['y',T3('ஆண்டுதோறும்','Yearly','हर साल')]],'')+'<button class="add" type="submit">'+T3('சேர்','Add','जोड़ें')+'</button></form>'+
 a.map(function(x){return '<div class="row"><div class="m"><b>'+esc(x.n)+'</b><span>'+x.d+' ⏰ '+(x.t||'09:00')+'</span><div>'+gcal(x.n,x.d,x.t||'09:00',x.r==='m'?'FREQ=MONTHLY':x.r==='y'?'FREQ=YEARLY':'')+'</div></div>'+btn('selfWa('+x.i+')','💬')+btn('remDone('+x.i+')','✅')+btn('remDel('+x.i+')','✕')+'</div>'}).join('')+
 '<p class="mu2">'+T3('ஆப் மூடியிருக்கும்போது அலாரம் வர, Calendar-ல் சேர்க்கவும்.','To be alerted while the app is closed, add it to your calendar.','ऐप बंद होने पर अलर्ट के लिए कैलेंडर में जोड़ें।')+'</p>'};
+
+/* Smart Government Form Filler, Weather & News, AI Assistant */
+NV.formx=function(){return '<p class="empty">'+T3('இந்த மாதிரி படிவத்தை நிரப்பி Print / Save as PDF செய்யலாம். அதிகாரப்பூர்வ விண்ணப்பத்தை சமர்ப்பிக்கும் முன் விவரங்களை சரிபார்க்கவும்.','Fill this draft and print / save as PDF. Verify details before submitting any official application.','इस नमूना फ़ॉर्म को भरकर PDF सेव करें। आधिकारिक आवेदन से पहले जानकारी जाँचें।')+'</p><form onsubmit="return false">'+inpX('fgname','text',T3('முழுப் பெயர்','Full name','पूरा नाम'))+inpX('fgdob','date',T3('பிறந்த தேதி','Date of birth','जन्म तिथि'))+inpX('fgfather','text',T3('தந்தை / கணவர் பெயர்','Father / Spouse name','पिता / पति का नाम'))+inpX('fgaddr','text',T3('முழு முகவரி','Full address','पूरा पता'))+inpX('fgphone','tel',T3('தொலைபேசி எண்','Phone number','फ़ोन नंबर'))+'<button class="add" type="button" onclick="window.print()">'+T3('Print / PDF சேமி','Print / Save PDF','प्रिंट / PDF सेव')+'</button></form><p class="mu2">'+T3('இது பொதுவான மாதிரி மட்டுமே; அரசு இணையதளத்துடன் தானியங்கி இணைப்பு இல்லை.','This is a general draft only; it is not connected to government portals.','यह केवल सामान्य नमूना है; सरकारी पोर्टल से जुड़ा नहीं है।')+'</p>'};
+NV.wx=function(){return '<div class="row"><div class="m"><b>🌦️ '+T3('வானிலை','Weather','मौसम')+'</b><span>'+T3('உங்கள் பகுதியின் நேரடி வானிலை பார்க்கவும்.','Check live weather for your area.','अपने क्षेत्र का मौसम देखें।')+'</span></div><a class="chp" target="_blank" rel="noopener" href="https://www.google.com/search?q=weather+near+me">'+T3('பார்க்க','Open','खोलें')+' ↗</a></div><div class="row"><div class="m"><b>📰 '+T3('தமிழ் செய்திகள்','Tamil News','तमिल समाचार')+'</b><span>'+T3('சமீபத்திய செய்திகளைப் படிக்கவும்.','Read the latest headlines.','ताज़ा समाचार पढ़ें।')+'</span></div><a class="chp" target="_blank" rel="noopener" href="https://news.google.com/topstories?hl=ta&gl=IN&ceid=IN:ta">'+T3('செய்திகள்','News','समाचार')+' ↗</a></div><p class="mu2">'+T3('நேரடி தகவல்களுக்கு இணைய இணைப்பு தேவை.','Internet connection is required for live updates.','लाइव अपडेट के लिए इंटरनेट ज़रूरी है।')+'</p>'};
+NV.aix=function(){return '<p class="empty">🤖 '+T3('AI உதவியாளர் இணைப்பைத் திறந்து தமிழில் கேள்விகள் கேட்கலாம். தனிப்பட்ட ஆவணங்கள் அல்லது ரகசிய எண்களை பகிர வேண்டாம்.','Open the AI assistant and ask questions. Do not share private documents or confidential numbers.','AI सहायक खोलकर सवाल पूछें। निजी दस्तावेज़ या गोपनीय नंबर साझा न करें।')+'</p><a class="add" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://gemini.google.com/">'+T3('AI உதவியாளரைத் திறக்க','Open AI Assistant','AI सहायक खोलें')+' ↗</a><p class="mu2">'+T3('இது வெளிப்புற சேவையைத் திறக்கும்; App-க்குள் AI API இன்னும் இணைக்கப்படவில்லை.','This opens an external service; an in-app AI API is not connected yet.','यह बाहरी सेवा खोलेगा; ऐप के अंदर AI API अभी जुड़ा नहीं है।')+'</p>'};
 
 /* medicine */
 function medAdd(){var n=G2('mn').value.trim(),t=['m1','m2','m3'].map(function(i){return G2(i).value}).filter(Boolean).sort(),k=parseInt(G2('md').value,10)||30,a=jg('un_med');
@@ -1377,5 +1443,159 @@ window.bPick=function(n){var i=G2('bi');i.value=n;if(window.bph)bph();var q=G2('
 render();
 })();
 </script>
+
+<script>
+(function(){
+function escX(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function say(a,b,c){return T3(a,b,c)}
+U.ta.pdfx='PDF கருவிகள்';U.en.pdfx='PDF Tools';U.hi.pdfx='PDF टूल्स';
+U.ta.ocrx='படத்திலிருந்து எழுத்து';U.en.ocrx='Image to Text';U.hi.ocrx='इमेज से टेक्स्ट';
+U.ta.qrx='QR Scanner / Generator';U.en.qrx='QR Scanner / Generator';U.hi.qrx='QR स्कैनर / जनरेटर';
+U.ta.lockx='ஆவணப் பாதுகாப்பகம்';U.en.lockx='Document Locker';U.hi.lockx='डॉक्यूमेंट लॉकर';
+function btn(text,fn){return '<button type="button" class="add" style="width:100%;margin:7px 0" onclick="'+fn+'">'+text+'</button>'}
+function loadScript(src, test){
+ if(test()) return Promise.resolve(true);
+ return new Promise(function(resolve){
+  var old=document.querySelector('script[data-lib="'+src+'"]');
+  if(old){old.addEventListener('load',function(){resolve(!!test())},{once:true});old.addEventListener('error',function(){resolve(false)},{once:true});return}
+  var sc=document.createElement('script');sc.src=src;sc.async=true;sc.dataset.lib=src;
+  sc.onload=function(){resolve(!!test())};sc.onerror=function(){resolve(false)};
+  document.head.appendChild(sc);
+ });
+}
+function fileInput(id,accept,multiple){return '<label class="add" style="display:block;text-align:center;margin:8px 0;cursor:pointer">📁 '+say('கோப்புகளைத் தேர்வு செய்யவும்','Choose files','फ़ाइलें चुनें')+'<input id="'+id+'" type="file" accept="'+accept+'" '+(multiple?'multiple':'')+' style="display:block;width:100%;margin-top:8px"></label>'}
+function output(id){return '<div id="'+id+'" class="total" style="margin-top:10px"></div>'}
+function readAsArray(f){return f.arrayBuffer()}
+function downloadBlob(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},30000)}
+function pdfLib(){return loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js',function(){return !!window.PDFLib})}
+NV.pdfx=function(){
+ return '<p class="empty">'+say('PDF-களை இணைக்க, பிரிக்க, அளவைக் குறைக்கலாம்.','Merge, split and compress PDF files.','PDF जोड़ें, विभाजित करें और संपीड़ित करें।')+'</p>'+
+ '<h3>1. '+say('PDF Merge','PDF Merge','PDF Merge')+'</h3>'+fileInput('pdfMergeFiles','.pdf,image/jpeg,image/png',true)+btn('📎 '+say('தேர்ந்த கோப்புகளை ஒரே PDF-ஆக இணைக்கவும்','Merge selected files into one PDF','चुनी फ़ाइलों को एक PDF में जोड़ें'),'pdfMergeRun()')+
+ '<h3>2. '+say('PDF Split','PDF Split','PDF Split')+'</h3>'+fileInput('pdfSplitFile','.pdf',false)+'<input id="pdfPages" placeholder="Pages e.g. 1-3,5" aria-label="Pages" style="width:100%;margin:6px 0">'+btn('✂️ '+say('தேர்ந்த பக்கங்களைப் பிரிக்கவும்','Extract selected pages','चुने हुए पेज अलग करें'),'pdfSplitRun()')+
+ '<h3>3. '+say('PDF Compress','PDF Compress','PDF Compress')+'</h3>'+fileInput('pdfCompressFile','.pdf',false)+btn('🗜️ '+say('PDF அளவைக் குறைக்கவும்','Compress PDF','PDF संपीड़ित करें'),'pdfCompressRun()')+output('pdfxOut');
+};
+window.pdfMergeRun=async function(){
+ var e=G2('pdfMergeFiles'),files=e&&e.files;if(!files||!files.length){toast(say('கோப்புகளைத் தேர்வு செய்யவும்','Choose files','फ़ाइलें चुनें'));return}
+ var box=G2('pdfxOut');box.textContent=say('செயலாக்கப்படுகிறது…','Processing…','प्रोसेस हो रहा है…');
+ if(!await pdfLib()){box.textContent=say('PDF Library இணையத்தில் இருந்து ஏற்றப்படவில்லை. இணையத்தைச் சரிபார்க்கவும்.','PDF library did not load. Check internet.','PDF लाइब्रेरी लोड नहीं हुई। इंटरनेट जांचें।');return}
+ try{
+  var dst=await PDFLib.PDFDocument.create();
+  for(var f of files){
+   var bytes=await readAsArray(f),type=f.type;
+   if(type==='application/pdf'||/\.pdf$/i.test(f.name)){
+    var src=await PDFLib.PDFDocument.load(bytes,{ignoreEncryption:false});
+    var pages=await dst.copyPages(src,src.getPageIndices());pages.forEach(function(pg){dst.addPage(pg)});
+   }else if(type==='image/jpeg'||type==='image/png'){
+    var im=type==='image/png'?await dst.embedPng(bytes):await dst.embedJpg(bytes);
+    var page=dst.addPage([595,842]),scale=Math.min(555/im.width,802/im.height);
+    page.drawImage(im,{x:(595-im.width*scale)/2,y:(842-im.height*scale)/2,width:im.width*scale,height:im.height*scale});
+   }
+  }
+  if(!dst.getPageCount())throw Error('No supported pages');
+  downloadBlob(new Blob([await dst.save()],{type:'application/pdf'}),'UngalNanban-Merged.pdf');
+  box.textContent=say('PDF இணைக்கப்பட்டது.','PDF merged successfully.','PDF सफलतापूर्वक जुड़ गया।');
+ }catch(err){box.textContent=say('இணைக்க முடியவில்லை. Password உள்ள PDF ஆதரிக்கப்படாது.','Could not merge. Password-protected PDFs are not supported.','मर्ज नहीं हुआ। पासवर्ड वाले PDF समर्थित नहीं हैं।')}
+};
+window.pdfSplitRun=async function(){
+ var f=G2('pdfSplitFile').files[0],range=G2('pdfPages').value.trim(),box=G2('pdfxOut');
+ if(!f||!range){toast(say('PDF மற்றும் பக்க எண்களைத் தேர்வு செய்யவும்','Choose a PDF and page range','PDF और पेज रेंज चुनें'));return}
+ box.textContent='Processing…';if(!await pdfLib()){box.textContent='PDF library load failed. Check internet.';return}
+ try{
+  var src=await PDFLib.PDFDocument.load(await f.arrayBuffer()),idx=[];
+  range.split(',').forEach(function(part){var m=part.trim().match(/^(\d+)(?:-(\d+))?$/);if(!m)throw Error('Invalid page range');var a=+m[1],b=+(m[2]||m[1]);if(a<1||b<a||b>src.getPageCount())throw Error('Out of range');for(var n=a;n<=b;n++)if(idx.indexOf(n-1)<0)idx.push(n-1)});
+  var dst=await PDFLib.PDFDocument.create(),pages=await dst.copyPages(src,idx);pages.forEach(function(pg){dst.addPage(pg)});
+  downloadBlob(new Blob([await dst.save()],{type:'application/pdf'}),'UngalNanban-Split.pdf');box.textContent='✓ '+idx.length+' pages exported.';
+ }catch(err){box.textContent=say('பக்க எண் தவறு அல்லது PDF திறக்க முடியவில்லை.','Invalid page range or unsupported PDF.','पेज रेंज गलत है या PDF समर्थित नहीं है।')}
+};
+window.pdfCompressRun=async function(){
+ var f=G2('pdfCompressFile').files[0],box=G2('pdfxOut');if(!f){toast('Choose a PDF');return}
+ box.textContent='Processing…';if(!await pdfLib()){box.textContent='PDF library load failed. Check internet.';return}
+ try{
+  var doc=await PDFLib.PDFDocument.load(await f.arrayBuffer()),bytes=await doc.save({useObjectStreams:true,addDefaultPage:false});
+  downloadBlob(new Blob([bytes],{type:'application/pdf'}),'UngalNanban-Compressed.pdf');
+  box.textContent=say('மீண்டும் சேமிக்கப்பட்டது. உண்மையான அளவு குறைவு PDF-ஐப் பொறுத்தது.','PDF re-saved; size reduction depends on the file.','PDF दोबारा सेव हुआ; आकार में कमी फ़ाइल पर निर्भर है।')+' ('+Math.round(f.size/1024)+' KB → '+Math.round(bytes.length/1024)+' KB)';
+ }catch(err){box.textContent='Could not process this PDF.'}
+};
+
+NV.ocrx=function(){
+ return '<p class="empty">'+say('படத்தில் உள்ள தமிழ் / ஆங்கில எழுத்துகளைப் பிரித்தெடுக்கவும். இணையம் தேவை.','Extract Tamil / English text from an image. Internet required.','छवि से तमिल / अंग्रेज़ी टेक्स्ट निकालें। इंटरनेट आवश्यक।')+'</p>'+
+ fileInput('ocrFile','image/*',false)+
+ '<label>'+say('மொழி','Language','भाषा')+'</label>'+s2('ocrLang',[['tam+eng','தமிழ் + English'],['tam','தமிழ்'],['eng','English']],'')+
+ btn('🔤 '+say('எழுத்துகளைப் படிக்கவும்','Recognize text','टेक्स्ट पहचानें'),'ocrRun()')+
+ '<textarea id="ocrResult" rows="8" placeholder="Recognized text..." style="width:100%;margin-top:10px"></textarea>'+
+ btn('📋 '+say('Text Copy','Copy text','टेक्स्ट कॉपी'),'ocrCopy()')+output('ocrStatus');
+};
+window.ocrRun=async function(){
+ var f=G2('ocrFile').files[0],box=G2('ocrStatus');if(!f){toast('Choose an image');return}
+ box.textContent=say('OCR ஏற்றப்படுகிறது…','Loading OCR…','OCR लोड हो रहा है…');
+ var ok=await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',function(){return !!window.Tesseract});
+ if(!ok){box.textContent='OCR library failed to load. Check internet.';return}
+ try{
+  var lang=G2('ocrLang').value,worker=await Tesseract.createWorker(lang,1,{logger:function(m){if(m.status)box.textContent=m.status+' '+Math.round((m.progress||0)*100)+'%'}});
+  var result=await worker.recognize(f);G2('ocrResult').value=result.data.text||'';await worker.terminate();box.textContent=say('முடிந்தது. எழுத்துகளைச் சரிபார்க்கவும்.','Done. Please review the recognized text.','हो गया। पहचाने गए टेक्स्ट की जांच करें।');
+ }catch(err){box.textContent='OCR failed. Try a clearer image.'}
+};
+window.ocrCopy=function(){var e=G2('ocrResult');if(e&&navigator.clipboard)navigator.clipboard.writeText(e.value).then(function(){toast('Copied')});else if(e){e.select();document.execCommand('copy')}};
+
+NV.qrx=function(){
+ return '<p class="empty">'+say('QR Code உருவாக்கவும் அல்லது Camera மூலம் Scan செய்யவும்.','Generate a QR code or scan with camera.','QR कोड बनाएं या कैमरे से स्कैन करें।')+'</p>'+
+ '<h3>QR Generator</h3><textarea id="qrText" rows="3" placeholder="Enter text or URL" style="width:100%"></textarea>'+
+ btn('✨ '+say('QR உருவாக்கு','Generate QR','QR बनाएं'),'qrMake()')+output('qrGenerated')+
+ '<h3>QR Scanner</h3>'+btn('📷 '+say('Camera Scan தொடங்கு','Start camera scan','कैमरा स्कैन शुरू करें'),'qrStart()')+
+ '<video id="qrVideo" playsinline style="width:100%;max-height:260px;background:#111;border-radius:10px;display:none"></video>'+output('qrResult');
+};
+window.qrMake=async function(){
+ var text=G2('qrText').value.trim(),box=G2('qrGenerated');if(!text){toast('Enter text first');return}
+ var ok=await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',function(){return !!window.QRCode});
+ if(!ok){box.textContent='QR library failed to load. Check internet.';return}
+ box.innerHTML='';new QRCode(box,{text:text,width:220,height:220,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+};
+var qrStream=null,qrTimer=null;
+window.qrStart=async function(){
+ var video=G2('qrVideo'),box=G2('qrResult');
+ if(!('BarcodeDetector' in window)){box.textContent=say('இந்த browser-ல் QR camera scan ஆதரவு இல்லை. Chrome-ல் முயற்சிக்கவும்.','QR camera scanning is not supported in this browser. Try Chrome.','इस ब्राउज़र में QR स्कैन समर्थित नहीं है। Chrome आज़माएं।');return}
+ try{
+  var detector=new BarcodeDetector({formats:['qr_code']});qrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  video.srcObject=qrStream;video.style.display='block';await video.play();
+  async function tick(){if(!qrStream)return;try{var codes=await detector.detect(video);if(codes.length){box.textContent=codes[0].rawValue;qrStop();return}}catch(e){}qrTimer=setTimeout(tick,300)}
+  tick();
+ }catch(e){box.textContent=say('Camera அனுமதி தேவை.','Camera permission required.','कैमरा अनुमति आवश्यक है।')}
+};
+window.qrStop=function(){if(qrTimer)clearTimeout(qrTimer);qrTimer=null;if(qrStream){qrStream.getTracks().forEach(function(t){t.stop()});qrStream=null}var v=G2('qrVideo');if(v){v.pause();v.srcObject=null;v.style.display='none'}};
+NV.lockx=function(){
+ return '<p class="empty">'+say('உங்கள் ஆவணங்களை Password மூலம் குறியாக்கம் செய்து இந்த சாதனத்தில் சேமிக்கவும். Password-ஐ மறந்தால் மீட்டெடுக்க முடியாது.','Encrypt documents with a password and store them on this device. If you forget the password, they cannot be recovered.','पासवर्ड से दस्तावेज़ एन्क्रिप्ट करके इसी डिवाइस पर रखें। पासवर्ड भूलने पर वापस नहीं मिलेंगे।')+'</p>'+
+ '<input id="lockerPass" type="password" autocomplete="new-password" placeholder="'+say('குறைந்தது 8 எழுத்து Password','Password (8+ characters)','पासवर्ड (8+ अक्षर)')+'" style="width:100%;margin:8px 0">'+
+ fileInput('lockerFile','image/*,.pdf,.doc,.docx,.txt',false)+
+ btn('🔒 '+say('பாதுகாப்பாக சேமி','Encrypt & Save','एन्क्रिप्ट करके सेव करें'),'lockerSave()')+
+ '<h3>'+say('சேமித்த ஆவணங்கள்','Saved documents','सहेजे गए दस्तावेज़')+'</h3>'+output('lockerList');
+};
+function lockerItems(){try{return JSON.parse(localStorage.getItem('un_locked_docs')||'[]')}catch(e){return []}}
+function bytes64(buf){var a=new Uint8Array(buf),s='';for(var i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s)}
+function from64(s){var x=atob(s),a=new Uint8Array(x.length);for(var i=0;i<x.length;i++)a[i]=x.charCodeAt(i);return a}
+async function lockKey(pass,salt){var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:180000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+window.lockerSave=async function(){
+ var pass=G2('lockerPass').value,f=G2('lockerFile').files[0];if(pass.length<8||!f){toast(say('8+ எழுத்து Password மற்றும் கோப்பைத் தேர்வு செய்யவும்','Enter an 8+ character password and choose a file','8+ अक्षर पासवर्ड और फ़ाइल चुनें'));return}
+ if(!crypto.subtle){toast('Secure encryption requires HTTPS');return}
+ try{
+  var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await lockKey(pass,salt),data=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,await f.arrayBuffer());
+  var arr=lockerItems();arr.push({id:Date.now(),name:f.name,type:f.type||'application/octet-stream',salt:bytes64(salt),iv:bytes64(iv),data:bytes64(data)});
+  localStorage.setItem('un_locked_docs',JSON.stringify(arr));G2('lockerPass').value='';G2('lockerFile').value='';lockerRender();toast(say('குறியாக்கம் செய்து சேமிக்கப்பட்டது','Encrypted and saved','एन्क्रिप्ट करके सेव किया गया'));
+ }catch(e){toast(say('சேமிக்க முடியவில்லை. Browser storage போதாமையாக இருக்கலாம்.','Could not save; browser storage may be full.','सेव नहीं हुआ; ब्राउज़र स्टोरेज भर सकता है।'))}
+};
+window.lockerRender=function(){
+ var box=G2('lockerList');if(!box)return;var arr=lockerItems();
+ box.innerHTML=arr.length?arr.map(function(x){return '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><span>🔐 '+escX(x.name)+'</span><span><button class="add" type="button" onclick="lockerOpen('+x.id+')">🔓</button> <button class="del" type="button" onclick="lockerDelete('+x.id+')">✕</button></span></div>'}).join(''):say('இன்னும் ஆவணங்கள் இல்லை','No documents yet','अभी कोई दस्तावेज़ नहीं');
+};
+window.lockerOpen=async function(id){
+ var x=lockerItems().find(function(z){return z.id===id});if(!x)return;var pass=prompt(say('இந்த ஆவணத்தின் Password உள்ளிடவும்','Enter this document password','इस दस्तावेज़ का पासवर्ड दर्ज करें'));if(pass===null)return;
+ try{var key=await lockKey(pass,from64(x.salt)),plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:from64(x.iv)},key,from64(x.data));downloadBlob(new Blob([plain],{type:x.type}),x.name)}
+ catch(e){toast(say('Password தவறு அல்லது ஆவணம் சேதமடைந்துள்ளது','Wrong password or damaged document','गलत पासवर्ड या दस्तावेज़ खराब है'))}
+};
+window.lockerDelete=function(id){if(!confirm(say('இந்த ஆவணத்தை நீக்கவா?','Delete this document?','यह दस्तावेज़ हटाएं?')))return;localStorage.setItem('un_locked_docs',JSON.stringify(lockerItems().filter(function(x){return x.id!==id})));lockerRender()};
+var oldTool=tool;
+tool=function(v,t,u){var h='<button class="back" onclick="go(\'home\')">'+t.home+'</button><h2>'+u[v]+'</h2>';if(['pdfx','ocrx','qrx','lockx'].indexOf(v)>=0){var out=NV[v]();if(v==='lockx')setTimeout(lockerRender,0);return h+out}return oldTool(v,t,u)};
+})();
+</script>
+
 </body>
 </html>
