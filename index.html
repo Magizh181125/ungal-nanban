@@ -209,7 +209,7 @@ var MNU=false;function mnuT(){MNU=!MNU;render()}
 function head(t){return '<header>'+(true?'<button type="button" class="dots" onclick="mnuT()" aria-label="Menu" aria-haspopup="true" aria-expanded="'+MNU+'">⋮</button>'+(MNU?'<div class="mnu" role="menu"><button type="button" role="menuitem" onclick="go(\'abt\')">ℹ️ '+U[lang].abt+'</button><button type="button" role="menuitem" onclick="go(\'sub\')">⭐ '+U[lang].sub+'</button>'+mx()+'</div>':''):'')+'<h1>'+t.app+'</h1><p>'+t.tag+'</p><div class="lang">'+
 [["ta","தமிழ்"],["en","English"],["hi","हिन्दी"]].map(function(p){return '<button aria-pressed="'+(lang===p[0])+'" onclick="setLang(\''+p[0]+'\')">'+p[1]+'</button>'}).join("")+'</div></header>'}
 function monthItems(){var k=new Date().toISOString().slice(0,7);return items.filter(function(i){return i.d.slice(0,7)===k})}
-var USR=null;try{var _u=JSON.parse(localStorage.getItem('un_user')||'null');if(_u&&_u.n&&_u.p)USR={n:String(_u.n),p:String(_u.p)}}catch(e){}
+var USR=null;try{var _u=JSON.parse(localStorage.getItem('un_user')||'null');var _a=JSON.parse(localStorage.getItem('un_acc')||'{}')[_u&&_u.p];if(_u&&_u.n&&_u.p&&_a&&_a.k==='fb')USR={n:String(_u.n),p:String(_u.p)}}catch(e){}
 var LGM='l',CAP='',LK={n:0,t:0};
 function acc(){try{var a=JSON.parse(localStorage.getItem('un_acc')||'{}');return a&&typeof a==='object'?a:{}}catch(e){return{}}}
 function hsh(s){var b=new TextEncoder().encode(s);if(window.crypto&&crypto.subtle)return crypto.subtle.digest('SHA-256',b).then(function(d){return Array.from(new Uint8Array(d)).map(function(x){return ('0'+x.toString(16)).slice(-2)}).join('')});var h=5381,i;for(i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return Promise.resolve('f'+h)}
@@ -240,8 +240,8 @@ if(a.k==='fb'){lgErr(['இந்த கணக்கின் கடவுச்�
 if(!/^\d{4}$/.test(w)){lgErr(['4 இலக்க PIN உள்ளிடவும்','Enter a 4-digit PIN','4 अंक का PIN डालें']);return false}
 a.s=String(rnd(1e9))+String(Date.now());a.h=await hsh(a.s+w);a.k='pin';delete a.f;if(!saveAcc(A)){lgErr(['சேமிக்க முடியவில்லை','Could not save','सेव नहीं हुआ']);return false}
 SEL=p;toast(lt(['PIN மாற்றப்பட்டது','PIN changed','PIN बदल गया']));lgMode('l');return false}
-function loginV(){if(LGM==='f')return forgotV();var L=lgL,A=acc(),ps=Object.keys(A),r=LGM==='r'||(!ps.length&&LGM!=='o'),quick=!r&&LGM!=='o';
-if(quick){if(!A[SEL])SEL=A[lastNum()]?lastNum():ps[0]}
+function loginV(){if(LGM==='f')return forgotV();var L=lgL,A=acc(),ps=Object.keys(A).filter(function(k){return A[k].k==='fb'}),r=LGM==='r'||(!ps.length&&LGM!=='o'),quick=!r&&LGM!=='o';
+if(quick){if(ps.indexOf(SEL)<0)SEL=ps.indexOf(lastNum())>=0?lastNum():ps[0]}
 var a=quick?A[SEL]:null,pin=a&&a.k==='pin',h='<form class="lgf" onsubmit="return doLogin(event)" autocomplete="on">';
 var bio=canBio()?'<label class="chk"><input type="checkbox" id="lb"> 👆 '+L('அடுத்த முறை கைரேகை மூலம் நுழை','Use fingerprint next time','अगली बार फ़िंगरप्रिंट से लॉगिन')+'</label>':'';
 if(quick){
@@ -275,7 +275,7 @@ if(r&&!n){G2('lerr').textContent=lt(['பெயரை உள்ளிடவு�
 if(!/^[6-9]\d{9}$/.test(p)){G2('lerr').textContent=lt(['சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்','Enter a valid 10-digit mobile number','सही 10 अंक का मोबाइल नंबर डालें']);return}
 if(r&&w.length<6){lgErr(['குறைந்தது 6 எழுத்து / இலக்க கடவுச்சொல் உள்ளிடவும்','Password needs at least 6 characters','पासवर्ड कम से कम 6 अक्षर का हो']);return}
 a=A[p];
-if(!r&&a&&await hsh(a.s+w)===a.h){}
+if(!r&&a&&a.k==='fb'&&await hsh(a.s+w)===a.h){}
 else{var F=window.ungalNanbanFirebase;
 if(!F){lgErr(['இணையத்தை சரிபார்த்து மீண்டும் முயலுங்கள்','Check internet and try again','इंटरनेट जाँचकर फिर कोशिश करें']);return}
 var nm;try{nm=r?await F.register(p,w,n):await F.login(p,w)}catch(e){if(!r){LK.n++;if(LK.n>=5){LK.n=0;LK.t=Date.now()+30000}}lgErr(fbErr(e));return}
