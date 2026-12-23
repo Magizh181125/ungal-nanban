@@ -2442,7 +2442,7 @@ var go0=go;go=function(v){qrStop();go0(v)};
 (function(){
 var KEY='un_moi',TY='in',FN='',Qs='',SH='all';
 window.moiShow=function(x){SH=x;list()};
-function L(a,b){return T3(a,b,b)}
+function L(a,b){return T3(a,b,({"Could not save": "सेव नहीं हुआ", "They gave us more: ": "उन्होंने ज़्यादा दिया: ", "We gave them more: ": "हमने ज़्यादा दिया: ", "Even": "बराबर", "Received": "मिला", "Given": "दिया", "entries": "प्रविष्टियाँ", "entries not backed up yet": "प्रविष्टियों का बैकअप बाकी", "All": "सभी", "I gave": "मैंने दिया", "Yet to give": "देना बाकी", "I have not given yet": "मैंने अभी नहीं दिया", "Cancelled": "रद्द", "No entries": "कोई प्रविष्टि नहीं", "received": "मिला", "given": "दिया", "Name and amount needed": "नाम और राशि चाहिए", "Added": "जुड़ गया", "Restore this entry?": "वापस जोड़ें?", "Cancel this entry? It stays on record, struck through.": "रद्द करें? रिकॉर्ड कटा हुआ रहेगा।", "entries restored": "प्रविष्टियाँ लौटीं", "Not a valid backup file": "बैकअप फ़ाइल सही नहीं", "Function (e.g. wedding)": "समारोह (जैसे शादी)", "Name": "नाम", "Village": "गाँव", "Amount ₹": "राशि ₹", "Add": "जोड़ें", "🔍 Search name / village": "🔍 नाम / गाँव खोजें", "Moi note": "मोई नोट"})[b]||b)}
 function all(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
 function put(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){toast(L('சேமிக்க முடியவில்லை','Could not save'));return false}}
 function rs(n){return '₹'+n.toLocaleString('en-IN')}
@@ -2459,29 +2459,29 @@ function list(){
  var all_=people(a),cnt={all:all_.length,done:all_.filter(function(p){return p.o>0}).length,due:all_.filter(function(p){return p.i>0&&!p.o}).length};
  G2('moiTabs').innerHTML=[['all',L('எல்லாரும்','All')],['done',L('நான் செய்தவங்க','I gave')],['due',L('செய்ய வேண்டியவங்க','Yet to give')]].map(function(x){return '<button type="button" class="sw'+(SH===x[0]?' on':'')+'" onclick="moiShow(\''+x[0]+'\')">'+x[1]+' ('+cnt[x[0]]+')</button>'}).join('');
  var P=all_.filter(function(p){if(SH==='done'&&!p.o)return false;if(SH==='due'&&(p.o||!p.i))return false;return !q||norm(p.n+' '+p.v+' '+p.r.map(function(r){return r.e}).join(' ')).indexOf(q)>=0});
- box.innerHTML=P.length?P.map(function(p){return '<div class="pc"><p><b>'+esc(p.n)+(p.v?' <small>('+esc(p.v)+')</small>':'')+'</b></p>'+(p.o?'<p style="color:var(--good);font-weight:700">✅ '+L('நான் செய்தாச்சு','I gave')+' '+rs(p.o)+'</p>':p.i?'<p style="color:var(--bad);font-weight:700">⏳ '+L('நான் இன்னும் செய்யல','I have not given yet')+'</p>':'')+p.r.map(function(r){var c=r.x?' style="text-decoration:line-through;opacity:.55"':'';return '<p><span'+c+'>'+(r.t==='in'?'⬇️':'⬆️')+' '+esc(r.e||'-')+' <small>'+when(r)+'</small></span><span><b'+c+'>'+rs(r.a)+'</b> '+(r.x?'<small>'+L('ரத்து','Cancelled')+'</small> ':'')+'<button type="button" class="del" aria-label="'+(r.x?'Undo':'Cancel entry')+'" onclick="moiDel('+r.id+')">'+(r.x?'↩':'✕')+'</button></span></p>'}).join('')+'<p><small>'+diff(p)+'</small></p></div>'}).join(''):'<div class="empty">'+L('பதிவு இல்லை','No entries')+'</div>';
+ box.innerHTML=P.length?P.map(function(p){return '<div class="pc"><p><b>'+esc(p.n)+(p.v?' <small>('+esc(p.v)+')</small>':'')+'</b></p>'+(p.o?'<p style="color:var(--good);font-weight:700">✅ '+L('நான் செய்தாச்சு','I gave')+' '+rs(p.o)+'</p>':p.i?'<p style="color:var(--bad);font-weight:700">⏳ '+L('நான் இன்னும் செய்யல','I have not given yet')+'</p>':'')+p.r.map(function(r){var c=r.x?' style="text-decoration:line-through;opacity:.55"':'';return '<p><span'+c+'>'+(r.t==='in'?'⬇️':'⬆️')+' '+esc(r.e||'-')+(r.g?' 🎁 '+esc(r.g):'')+' <small>'+when(r)+'</small></span><span><b'+c+'>'+rs(r.a)+'</b> '+(r.x?'<small>'+L('ரத்து','Cancelled')+'</small> ':'')+'<button type="button" class="del" aria-label="'+(r.x?'Undo':'Cancel entry')+'" onclick="moiDel('+r.id+')">'+(r.x?'↩':'✕')+'</button></span></p>'}).join('')+'<p><small>'+diff(p)+'</small></p>'+moiBtns(p)+'</div>'}).join(''):'<div class="empty">'+L('பதிவு இல்லை','No entries')+'</div>';
 }
 window.moiType=function(t){TY=t;G2('moiIn').classList.toggle('on',t==='in');G2('moiOut').classList.toggle('on',t==='out')};
 window.moiFind=function(v){Qs=v;list()};
 window.moiHint=function(){var n=norm(G2('mn').value),h=G2('moiHint');if(!n){h.textContent='';return}
- h.innerHTML=people(all()).filter(function(p){return norm(p.n)===n}).map(function(p){return '💡 '+esc(p.n)+(p.v?' ('+esc(p.v)+')':'')+': '+L('வந்தது','received')+' '+rs(p.i)+', '+L('செய்தது','given')+' '+rs(p.o)}).join('<br>')};
-window.moiAdd=function(e){e.preventDefault();var n=G2('mn').value.trim(),amt=Math.round(parseFloat(G2('ma').value)*100)/100;if(!n||!(amt>0)){toast(L('பெயரும் தொகையும் தேவை','Name and amount needed'));return false}
- FN=G2('me').value.trim();var a=all();a.push({id:Date.now(),t:TY,e:FN,n:n,v:G2('mv').value.trim(),a:amt,d:G2('md').value||cIso(CT.getFullYear(),CT.getMonth(),CT.getDate())});
- if(put(a)){G2('mn').value=G2('mv').value=G2('ma').value='';G2('moiHint').textContent='';toast(L('சேர்த்தாச்சு','Added'));list();G2('mn').focus()}return false};
+ h.innerHTML=people(all()).filter(function(p){return norm(p.n)===n}).map(function(p){return '💡 '+esc(p.n)+(p.v?' ('+esc(p.v)+')':'')+': '+L('வந்தது','received')+' '+rs(p.i)+', '+L('செய்தது','given')+' '+rs(p.o)+(p.i>p.o?'<br><b>'+T3('நீங்கள் செய்ய: குறைந்தது ','To return: at least ','लौटाएँ: कम से कम ')+rs(p.i-p.o)+'</b>':'')+p.r.filter(function(r){return r.g&&!r.x}).map(function(r){return '<br>🎁 '+esc(r.g)}).join('')}).join('<br>')};
+window.moiAdd=function(e){e.preventDefault();var n=G2('mn').value.trim(),amt=Math.round(parseFloat(G2('ma').value)*100)/100;var g=G2('mg2').value.trim();if(!(amt>0))amt=0;if(!n||!(amt>0||g)){toast(L('பெயரும் தொகையும் தேவை','Name and amount needed'));return false}
+ FN=G2('me').value.trim();var a=all();a.push({id:Date.now(),t:TY,e:FN,n:n,v:G2('mv').value.trim(),a:amt,g:g,ph:G2('mph').value.replace(/\D/g,''),d:G2('md').value||cIso(CT.getFullYear(),CT.getMonth(),CT.getDate())});
+ if(put(a)){G2('mn').value=G2('ma').value=G2('mg2').value=G2('mph').value='';if(!G2('mfm').checked)G2('mv').value='';G2('moiHint').textContent='';toast(L('சேர்த்தாச்சு','Added'));list();G2('mn').focus()}return false};
 window.moiDel=function(id){var a=all(),r=a.filter(function(x){return x.id===id})[0];if(!r||!confirm(r.x?L('இந்தப் பதிவை மீண்டும் சேர்க்கவா?','Restore this entry?'):L('இந்தப் பதிவை ரத்து செய்யவா? பதிவு அழியாது, கோடு போட்டு இருக்கும்.','Cancel this entry? It stays on record, struck through.')))return;if(r.x)delete r.x;else r.x=Date.now();put(a);list()};
 function save(text,type,name){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
 window.moiExcel=function(){var c=function(x){x=String(x);if(/^[=+\-@]/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"'};
- save('\ufeff'+[['Date','Type','Function','Name','Village','Amount','Status']].concat(all().map(function(r){return [when(r),r.t==='in'?'Received':'Given',r.e,r.n,r.v,r.a,r.x?'Cancelled':'']})).map(function(x){return x.map(c).join(',')}).join('\r\n'),'text/csv;charset=utf-8','moi-note.csv')};
+ save('\ufeff'+[['Date','Type','Function','Name','Village','Amount','Item','Phone','Status']].concat(all().map(function(r){return [when(r),r.t==='in'?'Received':'Given',r.e,r.n,r.v,r.a,r.g||'',r.ph||'',r.x?'Cancelled':'']})).map(function(x){return x.map(c).join(',')}).join('\r\n'),'text/csv;charset=utf-8','moi-note.csv')};
 window.moiBackup=function(){try{localStorage.setItem('un_moi_bk',String(all().length))}catch(e){}setTimeout(list,0);save(JSON.stringify(all()),'application/json','moi-backup.json')};
 window.moiRestore=function(inp){var f=inp.files[0];inp.value='';if(!f)return;f.text().then(function(t){var x=JSON.parse(t),a=all(),have={},n=0;a.forEach(function(r){have[r.id]=1});
- x.forEach(function(r){if(r&&typeof r.id==='number'&&typeof r.n==='string'&&r.a>0&&!have[r.id]){a.push({id:r.id,t:r.t==='out'?'out':'in',e:String(r.e||''),n:r.n,v:String(r.v||''),a:+r.a,d:/^\d{4}-\d\d-\d\d$/.test(r.d)?r.d:'2000-01-01',x:+r.x||undefined});have[r.id]=1;n++}});
+ x.forEach(function(r){if(r&&typeof r.id==='number'&&typeof r.n==='string'&&(r.a>0||r.g)&&!have[r.id]){a.push({id:r.id,t:r.t==='out'?'out':'in',e:String(r.e||''),n:r.n,v:String(r.v||''),a:+r.a||0,g:String(r.g||''),ph:String(r.ph||'').replace(/\D/g,''),d:/^\d{4}-\d\d-\d\d$/.test(r.d)?r.d:'2000-01-01',x:+r.x||undefined});have[r.id]=1;n++}});
  if(put(a)){toast(n+' '+L('பதிவுகள் சேர்ந்தன','entries restored'));list()}}).catch(function(){toast(L('Backup கோப்பு சரியில்லை','Not a valid backup file'))})};
 function page(){
  var today=cIso(CT.getFullYear(),CT.getMonth(),CT.getDate()),b=function(fn,t){return '<button type="button" class="add" onclick="'+fn+'">'+t+'</button>'},inp=function(id,ph,x){return '<input id="'+id+'" placeholder="'+ph+'" aria-label="'+ph+'" '+(x||'')+'>'};
  setTimeout(list,0);
  return '<div class="moi"><div class="two"><button type="button" id="moiIn" class="sw'+(TY==='in'?' on':'')+'" onclick="moiType(\'in\')">⬇️ '+L('நமக்கு வந்தது','Received')+'</button><button type="button" id="moiOut" class="sw'+(TY==='out'?' on':'')+'" onclick="moiType(\'out\')">⬆️ '+L('நாம செய்தது','Given')+'</button></div>'+
- '<form onsubmit="return moiAdd(event)">'+inp('me',L('விசேஷம் (உதா. காதணி விழா)','Function (e.g. wedding)'),'value="'+esc(FN).replace(/"/g,'&quot;')+'"')+inp('mn',L('பெயர்','Name'),'oninput="moiHint()"')+inp('mv',L('ஊர்','Village'))+inp('ma',L('தொகை ₹','Amount ₹'),'type="number" inputmode="decimal" min="1" step="any"')+inp('md','Date','type="date" value="'+today+'"')+'<p class="empty" id="moiHint"></p><button type="submit" class="add" style="width:100%">➕ '+L('சேர்','Add')+'</button></form>'+
- '<p class="err" id="moiWarn"></p><div id="moiTot"></div><div id="moiFn"></div>'+inp('mq',L('🔍 பெயர் / ஊர் / விசேஷம் தேடு','🔍 Search name / village'),'type="search" value="'+esc(Qs).replace(/"/g,'&quot;')+'" oninput="moiFind(this.value)"')+'<div id="moiTabs" class="two"></div><div id="moiList"></div>'+
+ '<form onsubmit="return moiAdd(event)">'+inp('me',L('விசேஷம் (உதா. காதணி விழா)','Function (e.g. wedding)'),'value="'+esc(FN).replace(/"/g,'&quot;')+'"')+inp('mn',L('பெயர்','Name'),'oninput="moiHint()"')+inp('mv',L('ஊர்','Village'))+inp('ma',L('தொகை ₹','Amount ₹'),'type="number" inputmode="decimal" min="1" step="any"')+inp('md','Date','type="date" value="'+today+'"')+inp('mg2',T3('தங்கம் / பொருள் (விருப்பம்)','Gold / item (optional)','सोना / वस्तु (वैकल्पिक)'))+inp('mph',T3('போன் நம்பர் (விருப்பம்)','Phone (optional)','फ़ोन (वैकल्पिक)'),'type="tel"')+'<label><input type="checkbox" id="mfm" style="width:auto" '+(window.MFM?'checked':'')+' onchange="window.MFM=this.checked"> '+T3('விசேஷ வேகப் பதிவு (ஊர் அப்படியே இருக்கும்)','Function mode (keeps village)','समारोह मोड (गाँव बना रहे)')+'</label>'+'<p class="empty" id="moiHint"></p><button type="submit" class="add" style="width:100%">➕ '+L('சேர்','Add')+'</button></form>'+
+ '<button type="button" class="add" style="width:100%;margin-top:8px" onclick="moiPdf()">📄 '+T3('விசேஷ PDF / Print','Function PDF / Print','समारोह PDF')+'</button><p class="err" id="moiWarn"></p><div id="moiTot"></div><div id="moiFn"></div>'+inp('mq',L('🔍 பெயர் / ஊர் / விசேஷம் தேடு','🔍 Search name / village'),'type="search" value="'+esc(Qs).replace(/"/g,'&quot;')+'" oninput="moiFind(this.value)"')+'<div id="moiTabs" class="two"></div><div id="moiList"></div>'+
  '<div class="two">'+b('moiExcel()','📊 Excel')+b('moiBackup()','💾 Backup')+b("G2('moiFile').click()",'♻️ Restore')+'</div><input id="moiFile" type="file" accept=".json,application/json" style="display:none" onchange="moiRestore(this)"></div>'}
 var tl1=tool;tool=function(v,t,u){return v==='moi'?'<button class="back" onclick="go(\'home\')">'+t.home+'</button><h2>🎁 '+L('மொய் நோட்டு','Moi note')+'</h2>'+page():tl1(v,t,u)};
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
@@ -2753,8 +2753,8 @@ render();
   window.unVShareOld=function(){getPos(function(p){var txt='My vehicle location: '+maps(p);window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')})};window.unVSOS=function(){getPos(function(p){var txt='🚨 Vehicle emergency! My location: '+maps(p);window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')})};
   window.unFShare=function(){getPos(function(p){var n=(document.getElementById('unFName')||{}).value||'Family member',url=maps(p),e=document.getElementById('unFStatus');if(e)e.textContent='Location ready: '+p.lat.toFixed(6)+', '+p.lon.toFixed(6);var phone=(document.getElementById('unFPhone')||{}).value.replace(/\D/g,'');window.open(phone?'https://wa.me/'+phone+'?text='+encodeURIComponent(n+' live location: '+url):'https://wa.me/?text='+encodeURIComponent(n+' location: '+url),'_blank')})};
   window.unFSOS=function(){getPos(function(p){var n=(document.getElementById('unFName')||{}).value||'Family member',txt='🚨 EMERGENCY SOS from '+n+'. I need help. My location: '+maps(p);window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')})};
-  var oldTool=window.tool;window.tool=function(v,t,u){if(v==='vehicleSec')return vehiclePage(t);if(v==='familyTrack')return familyPage(t);return oldTool?oldTool(v,t,u):''};
-  var oldRender=window.render;window.render=function(){oldRender();if(!window.USR&&typeof USR==='undefined')return;if(view==='home'){var grid=document.querySelector('#app .grid');if(grid){[['vehicleSec','🛡️','Vehicle Security'],['familyTrack','👨‍👩‍👧‍👦','Family Live Tracking']].forEach(function(x){if(!grid.querySelector('[data-security-tile="'+x[0]+'"]')){var b=document.createElement('button');b.className='tile';b.setAttribute('data-security-tile',x[0]);b.innerHTML='<span class="ic">'+x[1]+'</span>'+x[2];b.onclick=function(){view=x[0];render()};grid.appendChild(b)}})}}else if(view==='vehicleSec'){unVRefresh();if(watchId!==null)document.getElementById('unVStatus').textContent='Security Mode: ON · GPS tracking active'}else if(view==='familyTrack')unFLoad();};
+  var oldTool=window.tool;window.tool=function(v,t,u){if(v==='vehicleSec')return vehiclePage(t);return oldTool?oldTool(v,t,u):''};
+  var oldRender=window.render;window.render=function(){oldRender();if(!window.USR&&typeof USR==='undefined')return;if(view==='home'){var grid=document.querySelector('#app .grid');if(grid){[['vehicleSec','🛡️','Vehicle Security']].forEach(function(x){if(!grid.querySelector('[data-security-tile="'+x[0]+'"]')){var b=document.createElement('button');b.className='tile';b.setAttribute('data-security-tile',x[0]);b.innerHTML='<span class="ic">'+x[1]+'</span>'+x[2];b.onclick=function(){view=x[0];render()};grid.appendChild(b)}})}}else if(view==='vehicleSec'){unVRefresh();if(watchId!==null)document.getElementById('unVStatus').textContent='Security Mode: ON · GPS tracking active'}else if(view==='familyTrack')unFLoad();};
   if(typeof render==='function')render();
 })();
 </script>
@@ -3076,5 +3076,48 @@ window.render();
 })();</script>
 <script>(function(){var base=window.render;window.render=function(){base.apply(this,arguments);
 if(view==='wx'||view==='aix'){var w=document.createTreeWalker(document.getElementById('app'),NodeFilter.SHOW_TEXT),n;while((n=w.nextNode()))if(n.nodeValue.trim()==='undefined'){n.nodeValue=view==='wx'?T3('வானிலை & செய்திகள்','Weather & News','मौसम और समाचार'):T3('AI உதவியாளர்','AI Assistant','AI सहायक')}}};})();</script>
+<style>#moiRpt{display:none}@media print{body.moi-print>*{display:none!important}body.moi-print>#moiRpt{display:block!important;color:#000}#moiRpt table{width:100%;border-collapse:collapse}#moiRpt td,#moiRpt th{border:1px solid #999;padding:4px;text-align:left}}</style>
+<script>(function(){
+function rd(k){try{var a=JSON.parse(localStorage.getItem(k));return Array.isArray(a)?a:[]}catch(e){return []}}
+function X(x){return esc(String(x||''))}
+function key(n,v){return encodeURIComponent(n+'|'+v).replace(/'/g,'%27')}
+window.moiBtns=function(p){
+ var ph=(p.r.filter(function(r){return r.ph}).pop()||{}).ph,k=key(p.n,p.v),rem=rd('un_moi_rem').filter(function(r){return r.k===k})[0],o='<p style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start">';
+ if(ph){var w=ph.length===10?'91'+ph:ph,msg=T3('வணக்கம், எங்கள் விசேஷத்திற்கு வந்ததற்கு மிக்க நன்றி.','Thank you for joining our function.','हमारे समारोह में आने के लिए धन्यवाद।');
+  o+='<a class="chp" href="tel:'+ph.replace(/\D/g,'')+'">📞</a><a class="chp" target="_blank" rel="noopener" href="https://wa.me/'+w.replace(/\D/g,'')+'?text='+encodeURIComponent(msg)+'">'+T3('நன்றி அனுப்பு','Send thanks','धन्यवाद भेजें')+'</a>'}
+ return o+'<label class="chp">🔔 '+T3('அவங்க விசேஷ தேதி','Their function date','उनके समारोह की तारीख')+' <input type="date" value="'+(rem?rem.d:'')+'" onchange="moiRem(\''+k+'\',this.value)"></label></p>'};
+window.moiRem=function(k,d){var a=rd('un_moi_rem').filter(function(r){return r.k!==k});if(d)a.push({k:k,d:d});try{localStorage.setItem('un_moi_rem',JSON.stringify(a));toast(T3('சேமிக்கப்பட்டது','Saved','सेव हो गया'))}catch(e){}};
+window.moiPdf=function(){
+ var all=rd('un_moi').filter(function(r){return !r.x}),fn=G2('me').value.trim();
+ var l=all.filter(function(r){return r.t==='in'&&(!fn||r.e===fn)});
+ if(!l.length){toast(T3('வந்த மொய் பதிவு இல்லை','No received entries','कोई प्रविष्टि नहीं'));return}
+ var d=document.getElementById('moiRpt')||document.body.appendChild(document.createElement('div'));d.id='moiRpt';
+ var sum=l.reduce(function(s,r){return s+r.a},0);
+ d.innerHTML='<h2>'+X(fn||T3('வந்த மொய்','Moi received','मिला हुआ मोई'))+'</h2><table><tr><th>#</th><th>'+T3('பெயர்','Name','नाम')+'</th><th>'+T3('ஊர்','Village','गाँव')+'</th><th>₹</th><th>'+T3('பொருள்','Item','वस्तु')+'</th></tr>'+l.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td>'+X(r.n)+'</td><td>'+X(r.v)+'</td><td>'+r.a.toLocaleString('en-IN')+'</td><td>'+X(r.g)+'</td></tr>'}).join('')+'</table><h3>'+T3('மொத்தம்','Total','कुल')+': ₹'+sum.toLocaleString('en-IN')+' ('+l.length+')</h3>';
+ document.body.classList.add('moi-print');window.print()};
+window.addEventListener('afterprint',function(){document.body.classList.remove('moi-print')});
+var base=window.render;
+window.render=function(){
+ base.apply(this,arguments);
+ var app=document.getElementById('app');if(!window.USR)return;
+ var on=document.querySelector('#unBottomNav button.active');
+ if(view==='home'&&on&&on.parentNode.firstChild===on){
+  var t=new Date().toLocaleDateString('en-CA'),end=new Date(Date.now()+7*864e5).toLocaleDateString('en-CA');
+  rd('un_moi_rem').filter(function(r){return r.d>=t&&r.d<=end}).forEach(function(r){var b=document.createElement('button');b.type='button';b.className='due';b.textContent='🔔 '+decodeURIComponent(r.k).split('|')[0]+' – '+r.d.split('-').reverse().join('-')+' '+T3('விசேஷம்','function','समारोह');b.onclick=function(){go('moi')};var ft=app.querySelector('header');if(ft)ft.after(b)})}
+ if(view==='familyTrack'){
+  var ps=app.querySelectorAll('p.empty');
+  if(ps[0])ps[0].textContent=T3('உங்கள் இப்போதைய இடத்தை WhatsApp-ல் குடும்பத்துக்கு அனுப்பலாம்.','Send your current location to family on WhatsApp.','अपनी अभी की लोकेशन WhatsApp पर परिवार को भेजें।');
+  if(ps[1])ps[1].textContent=T3('நீங்கள் அனுப்பினால் மட்டுமே இடம் பகிரப்படும்.','Location is shared only when you send it.','लोकेशन तभी जाती है जब आप भेजें।');
+  var f=document.getElementById('unFPhone');if(f){f.type='tel';f.placeholder=T3('குடும்பத்தினர் WhatsApp எண்','Family WhatsApp number','परिवार का WhatsApp नंबर')}
+  var n=document.getElementById('unFName');if(n)n.placeholder=T3('உங்கள் பெயர்','Your name','आपका नाम');
+  function set(fnm,text){var b=app.querySelector('button[onclick*="'+fnm+'"]');if(b)b.textContent=text;return b}
+  set('unFShare','📍 '+T3('என் இடத்தை அனுப்பு','Send my location','मेरी लोकेशन भेजें'));
+  var s=set('unFSOS','🚨 '+T3('அவசர உதவி SOS','Emergency SOS','आपातकालीन SOS'));if(s)s.style.cssText='width:100%;margin-top:10px;padding:14px;border:0;border-radius:12px;background:#c0392b;color:#fff;font-weight:800';
+  set('tel:112','📞 '+T3('112-க்கு அழை','Call 112','112 पर कॉल करें'));
+  var st=document.getElementById('unFStatus');if(st){st.textContent=T3('இன்னும் அனுப்பவில்லை','Not sent yet','अभी नहीं भेजा')}
+ }
+};
+window.render();
+})();</script>
 </body>
 </html>
