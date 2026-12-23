@@ -258,7 +258,7 @@ h+='<p class="err" id="lerr" role="alert"></p><button class="add" type="submit">
 if(ps.length){h+=quick?'<button '+LNK+' onclick="lgMode(\'o\')">'+L('வேறு எண்','Use another number','दूसरा नंबर')+'</button>':'<button '+LNK+' onclick="lgMode(\'l\')">← '+L('சேமித்த கணக்கு','Saved account','सेव अकाउंट')+'</button>';
 if(!r)h+='<button '+LNK+' onclick="lgMode(\'r\')">'+L('புதிய கணக்கு','Register','रजिस्टर')+'</button><button '+LNK+' onclick="lgMode(\'f\')">'+L('PIN / கடவுச்சொல் மறந்துவிட்டதா?','Forgot PIN / password?','PIN / पासवर्ड भूल गए?')+'</button>'}
 if(!ps.length)h+='<button '+LNK+' onclick="lgMode(\''+(r?'o':'r')+'\')">'+(r?L('ஏற்கனவே கணக்கு உள்ளதா? உள்நுழை','Have an account? Login','अकाउंट है? लॉगिन'):L('புதிய கணக்கு','Register','रजिस्टर'))+'</button>';
-return h+'<p class="mu">'+L('பெயர், எண் Firebase-ல் சேமிக்கப்படும். மற்ற விவரங்கள் இந்த போனில் மட்டும்.','Name and number are saved in Firebase. Other data stays on this phone.','नाम और नंबर Firebase में सेव होते हैं। बाकी जानकारी इसी फ़ोन में।')+'</p></form>'}
+return h+'<p class="mu">'+L('பெயர், எண், செலவு கணக்கு Firebase-ல் சேமிக்கப்படும். மற்ற விவரங்கள் இந்த போனில் மட்டும்.','Name, number and expenses are saved in Firebase. Other data stays on this phone.','नाम, नंबर और खर्च Firebase में सेव होते हैं। बाकी जानकारी इसी फ़ोन में।')+'</p></form>'}
 function lgErr(m){G2('lerr').textContent=lt(m);var w=G2('lw');if(w)w.value=''}
 function lgIn(n,p){USR={n:n,p:p};LGM='l';try{localStorage.setItem('un_user',JSON.stringify(USR));localStorage.setItem('un_last',p)}catch(x){}if(!RS.n)resSet('n',n);if(!RS.p)resSet('p',p);gp(function(){},function(){toast(lt(['GPS / Location அனுமதி கொடுங்கள்','Please allow GPS / Location','GPS / लोकेशन की अनुमति दें']))});go('home');licLoad();lifeChk()}
 var BUSY=false;
@@ -275,7 +275,7 @@ if(r&&!n){G2('lerr').textContent=lt(['பெயரை உள்ளிடவு�
 if(!/^[6-9]\d{9}$/.test(p)){G2('lerr').textContent=lt(['சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்','Enter a valid 10-digit mobile number','सही 10 अंक का मोबाइल नंबर डालें']);return}
 if(r&&w.length<6){lgErr(['குறைந்தது 6 எழுத்து / இலக்க கடவுச்சொல் உள்ளிடவும்','Password needs at least 6 characters','पासवर्ड कम से कम 6 अक्षर का हो']);return}
 a=A[p];
-if(!r&&a&&a.k==='fb'&&await hsh(a.s+w)===a.h){}
+if(!r&&a&&a.k==='fb'&&await hsh(a.s+w)===a.h){var G=window.ungalNanbanFirebase;if(G)G.login(p,w).catch(function(e){console.warn(e)})}
 else{var F=window.ungalNanbanFirebase;
 if(!F){lgErr(['இணையத்தை சரிபார்த்து மீண்டும் முயலுங்கள்','Check internet and try again','इंटरनेट जाँचकर फिर कोशिश करें']);return}
 var nm;try{nm=r?await F.register(p,w,n):await F.login(p,w)}catch(e){if(!r){LK.n++;if(LK.n>=5){LK.n=0;LK.t=Date.now()+30000}}lgErr(fbErr(e));return}
@@ -941,7 +941,7 @@ NV.abt=function(u){var P=function(a,b,c){return '<p style="margin:8px 0 0">'+lt(
 return '<div class="total"><div class="amt" style="font-size:1.6rem">'+T[lang].app+'</div><small>'+T[lang].tag+'</small></div>'+
 card(lt(['இந்த ஆப் என்ன?','What is this app?','यह ऐप क्या है?']),[lt(['உங்கள் நண்பன் தமிழ் பேசும் மக்களுக்கான எளிய தினசரி வாழ்க்கை உதவியாளர். பெரிய பட்டன்கள், தமிழ் / English / हिन्दी மூன்று மொழிகள்.','Ungal Nanban is a simple daily-life helper for Tamil speakers, with big tappable tiles in Tamil, English and Hindi.','उंगल नंबन तमिल भाषियों के लिए रोज़मर्रा की ज़िंदगी का सरल साथी है। बड़े बटन और तमिल / English / हिन्दी तीनों भाषाएँ।'])],true)+
 '<h2>'+lt(['என்னென்ன உள்ளன','What you can do','क्या-क्या कर सकते हैं'])+'</h2>'+fe.map(function(x){return '<div class="row"><span style="font-size:1.4rem">'+x[0]+'</span><div class="m">'+lt(x[1])+'</div></div>'}).join('')+
-card(lt(['உங்கள் தகவல்','Your privacy','आपकी गोपनीयता']),[lt(['செலவு, தொடர்பு, ரெஸ்யூம், கணக்கு விவரங்கள் இந்த போனில் மட்டும் சேமிக்கப்படும். எங்கள் சர்வருக்கு அனுப்பப்படாது.','Your expenses, resume and account details are saved on this phone only. Nothing is sent to our server.','आपके खर्च, रिज़्यूमे और अकाउंट की जानकारी सिर्फ़ इसी फ़ोन में रहती है। हमारे सर्वर पर कुछ नहीं भेजा जाता।']),lt(['Maps, அரசு தளங்கள், பஸ் / ரயில் நேரம் இணையத்தில் திறக்கும். Location, கேமரா அனுமதி கேட்கும்.','Maps, government sites and timings open on the internet. The app asks permission for Location and Camera.','मैप, सरकारी साइट और समय इंटरनेट पर खुलते हैं। ऐप लोकेशन और कैमरा की अनुमति माँगता है।'])])+
+card(lt(['உங்கள் தகவல்','Your privacy','आपकी गोपनीयता']),[lt(['பெயர், எண், செலவு விவரங்கள் Firebase-ல் சேமிக்கப்படும். தொடர்பு, ரெஸ்யூம் இந்த போனில் மட்டும்.','Your name, number and expenses are saved in Firebase. Contacts and resume stay on this phone.','नाम, नंबर और खर्च Firebase में सेव होते हैं। संपर्क और रिज़्यूमे इसी फ़ोन में रहते हैं।']),lt(['Maps, அரசு தளங்கள், பஸ் / ரயில் நேரம் இணையத்தில் திறக்கும். Location, கேமரா அனுமதி கேட்கும்.','Maps, government sites and timings open on the internet. The app asks permission for Location and Camera.','मैप, सरकारी साइट और समय इंटरनेट पर खुलते हैं। ऐप लोकेशन और कैमरा की अनुमति माँगता है।'])])+
 card(lt(['கவனிக்க','Please note','ध्यान दें']),[lt(['கணக்குகள் தோராயமானவை (EB, கட்டுமானம், தையல், வட்டி). முக்கிய முடிவுக்கு முன் நிபுணர் அல்லது அதிகாரப்பூர்வ தளத்தில் உறுதி செய்யுங்கள். உதவி எண்கள் மாறலாம்.','Calculations are estimates (EB, construction, tailoring, interest). Confirm with an expert or an official site before big decisions. Helpline numbers can change.','हिसाब अनुमानित हैं (बिजली, निर्माण, सिलाई, ब्याज)। बड़े फ़ैसले से पहले विशेषज्ञ या आधिकारिक साइट से पुष्टि करें। हेल्पलाइन नंबर बदल सकते हैं।'])])+
 '<h2>'+lt(['உருவாக்கியவர்','Created by','निर्माता'])+'</h2><div class="row"><span style="font-size:1.4rem">👨‍💻</span><div class="m"><b>'+lt(['கோபிநாத் சாமிக்கண்ணு','Gobinath Samikannu','गोबिनाथ सामिक्कन्नु'])+'</b></div></div>'};
 
@@ -1329,7 +1329,7 @@ var SKIP=['un_last','un_acc','un_user','un_lic','un_id'];
 function bkp(){var o={},i,k;try{for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k.indexOf('un_')===0&&SKIP.indexOf(k)<0)o[k]=localStorage.getItem(k)}}catch(e){}
 var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='ungal-nanban-backup.json';document.body.appendChild(a);a.click();a.remove();MNU=false;render()}
 function rstr(){var f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=function(){var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result),n=0;Object.keys(o).forEach(function(k){if(k.indexOf('un_')===0&&SKIP.indexOf(k)<0){localStorage.setItem(k,String(o[k]));n++}});if(!n)throw 0;location.reload()}catch(e){toast(T3('தவறான பேக்கப் கோப்பு','Invalid backup file','गलत बैकअप फ़ाइल'))}};r.readAsText(f.files[0])};f.click()}
-NV.prv=function(){return '<p class="empty">'+T3('உங்கள் செலவு, பில் விவரங்கள் இந்த போனிலேயே சேமிக்கப்படும். Browser data அழித்தால் அவை போகும், அதனால் பேக்கப் எடுங்கள். மொழிபெயர்ப்பு, கரன்சி, வரைபடம், WhatsApp போன்றவை பயன்படுத்தும்போது வெளி சேவைகளுக்கு தகவல் செல்லும்.','Your expenses and bill details are saved on this phone. Clearing browser data deletes them, so keep a backup. Translate, currency, maps and WhatsApp send data to outside services when you use them.','आपका डेटा इसी फ़ोन में रहता है। ब्राउज़र डेटा मिटाने पर हट जाएगा, इसलिए बैकअप रखें। अनुवाद, करेंसी, मैप और WhatsApp बाहरी सेवाएँ इस्तेमाल करते हैं।')+'</p>'};
+NV.prv=function(){return '<p class="empty">'+T3('உங்கள் செலவு Firebase-லும், பில் விவரங்கள் இந்த போனிலும் சேமிக்கப்படும். Browser data அழித்தால் அவை போகும், அதனால் பேக்கப் எடுங்கள். மொழிபெயர்ப்பு, கரன்சி, வரைபடம், WhatsApp போன்றவை பயன்படுத்தும்போது வெளி சேவைகளுக்கு தகவல் செல்லும்.','Expenses are saved in Firebase; bill details stay on this phone. Clearing browser data deletes phone data, so keep a backup. Translate, currency, maps and WhatsApp send data to outside services when you use them.','खर्च Firebase में सेव होते हैं, बिल इसी फ़ोन में। ब्राउज़र डेटा मिटाने पर हट जाएगा, इसलिए बैकअप रखें। अनुवाद, करेंसी, मैप और WhatsApp बाहरी सेवाएँ इस्तेमाल करते हैं।')+'</p>'};
 A3('fb',['கருத்து & உதவி','Feedback & support','सुझाव व सहायता']);A3('prv',['தனியுரிமை','Privacy','गोपनीयता']);
 SUB.free.push('fb','prv');
 render();
@@ -3340,8 +3340,8 @@ render();})();</script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
   import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
-  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-  import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+  import { getDatabase, ref, get, update } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDArmkUCLiQsLR3eRzMZ06DeeVN2EjSI3s",
@@ -3359,7 +3359,7 @@ render();})();</script>
   const db = getDatabase(app);
   const mail = p => p + "@ungalnanban.app";
   // database save fail ஆனாலும் login நிற்காது
-  const saveUser = (u, name, phone) => set(ref(db, "users/" + u.uid), { name, phone }).catch(e => console.warn(e));
+  const saveUser = (u, name, phone) => update(ref(db, "users/" + u.uid), { name, phone }).catch(e => console.warn(e));
   window.ungalNanbanFirebase = {
     app,
     async register(phone, password, name) {
@@ -3376,6 +3376,76 @@ render();})();</script>
     },
     logout() { return signOut(auth); }
   };
+
+  // ===== செலவு கணக்கு cloud sync: users/{uid}/expenses/{id} =====
+  let busy = false, again = false, state = "";
+  const rd = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+  const wr = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  const note = () => {
+    const el = document.getElementById("expSync");
+    if (el) el.textContent = lt({
+      ok: ["☁️ Cloud-ல் சேமிக்கப்பட்டது", "☁️ Saved to cloud", "☁️ क्लाउड में सेव"],
+      fail: ["⚠️ Cloud sync ஆகவில்லை. இந்த போனில் சேமித்துள்ளது.", "⚠️ Not synced. Saved on this phone.", "⚠️ सिंक नहीं हुआ। फ़ोन में सेव है।"],
+      out: ["⚠️ Cloud sync-க்கு Logout செய்து மீண்டும் உள்நுழையவும்", "⚠️ Log out and log in again to sync", "⚠️ सिंक के लिए दोबारा लॉगिन करें"],
+      "": ["☁️ Sync ஆகிறது…", "☁️ Syncing…", "☁️ सिंक हो रहा है…"]
+    }[state]);
+  };
+  const show = () => { if (view === "exp") render(); };
+  async function expSync() {
+    const u = auth.currentUser;
+    if (!u || !USR || u.email !== mail(USR.p)) { state = "out"; note(); return; }
+    if (busy) { again = true; return; }
+    busy = true;
+    try {
+      // ஒரே போனில் வேறு கணக்கு என்றால் கலக்காமல் பிரித்து வை
+      const owner = localStorage.getItem("un_exp_owner");
+      if (owner && owner !== u.uid) {
+        wr("un_exp_" + owner, items);
+        items = rd("un_exp_" + u.uid, []);
+        wr("un_exp", items); show();
+      }
+      localStorage.setItem("un_exp_owner", u.uid);
+      const path = "users/" + u.uid + "/expenses", key = "un_expsync_" + u.uid;
+      const cloud = (await get(ref(db, path))).val() || {};
+      if (auth.currentUser !== u) return;
+      const done = new Set(rd(key, []));
+      const mine = new Map(items.map(i => [String(i.id), i]));
+      const up = {}; let changed = false;
+      for (const [id, i] of mine) {
+        if (cloud[id]) done.add(id);
+        else if (done.has(id)) { mine.delete(id); done.delete(id); changed = true; } // வேறு போனில் நீக்கியது
+        else up[id] = JSON.parse(JSON.stringify(i));
+      }
+      for (const id in cloud) {
+        if (mine.has(id)) continue;
+        if (done.has(id)) up[id] = null;           // இந்த போனில் நீக்கியது
+        else { mine.set(id, cloud[id]); done.add(id); changed = true; }
+      }
+      if (changed) { items = [...mine.values()].sort((a, b) => a.id - b.id); wr("un_exp", items); show(); }
+      wr(key, [...done]);
+      if (Object.keys(up).length) {
+        await update(ref(db, path), up);
+        for (const id in up) up[id] ? done.add(id) : done.delete(id);
+        wr(key, [...done]);
+      }
+      state = "ok";
+    } catch (e) { console.warn(e); state = "fail"; }
+    finally { busy = false; note(); if (again) { again = false; expSync(); } }
+  }
+  const saveLocal = window.save;
+  window.save = function () { saveLocal.apply(this, arguments); state = ""; expSync(); };
+  const draw = window.render;
+  window.render = function () {
+    draw.apply(this, arguments);
+    const app_ = document.getElementById("app");
+    if (view === "exp" && app_ && !document.getElementById("expSync")) {
+      app_.insertAdjacentHTML("afterbegin", '<p class="mu" id="expSync"></p>'); note();
+    }
+  };
+  onAuthStateChanged(auth, () => { state = ""; expSync(); });
+  addEventListener("online", expSync);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) expSync(); });
+  show();
   isSupported().then(ok => { if (ok) getAnalytics(app); }).catch(() => {});
 </script>
 </body>
