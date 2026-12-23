@@ -2204,7 +2204,7 @@ render();
 <script>
 (function(){
 /* id: icon, ta, en, items, unit, colour, extra column */
-var S=[['gro','🛒','மளிகைக் கடை','Grocery','Rice,Toor dal,Sugar,Oil,Tea powder','kg','#b0123b',''],
+var S=[['gro','🛒','மளிகைக் கடை','Grocery','Rice,Toor dal,Sugar,Oil,Tea powder','pc','#b0123b',''],
 ['sup','🏬','சூப்பர் மார்க்கெட்','Supermarket','Rice 5kg,Milk,Biscuit,Soap,Oil','pc','#0b2a6f','HSN Code'],
 ['tex','👕','ஜவுளிக்கடை','Textiles','Saree,Shirt,Pant,Dhoti,Churidar','pc','#7b1f6a','Size'],
 ['bak','🧁','பேக்கரி','Bakery','Bread,Bun,Cake,Puffs,Biscuit','pc','#c2185b',''],
@@ -2214,8 +2214,8 @@ var S=[['gro','🛒','மளிகைக் கடை','Grocery','Rice,Toor dal,
 ['ele','💡','எலக்ட்ரிக்கல் கடை','Electricals','Bulb,Switch,Wire,MCB,Fan','pc','#b45309','HSN Code'],
 ['mob','📱','மொபைல் கடை','Mobiles','Mobile,Charger,Earphone,Back cover','pc','#1d4ed8','IMEI'],
 ['etx','📺','எலக்ட்ரானிக்ஸ் கடை','Electronics','TV,Fridge,Washing machine,Mixie','pc','#312e81','Serial No / Warranty'],
-['veg','🥕','காய்கறி கடை','Vegetables','Tomato,Onion,Potato,Carrot,Beans','kg','#2e7d32',''],
-['fru','🍎','பழக்கடை','Fruits','Apple,Banana,Orange,Grapes,Mango','kg','#c2410c',''],
+['veg','🥕','காய்கறி கடை','Vegetables','Tomato,Onion,Potato,Carrot,Beans','pc','#2e7d32',''],
+['fru','🍎','பழக்கடை','Fruits','Apple,Banana,Orange,Grapes,Mango','pc','#c2410c',''],
 ['pet','⛽','பெட்ரோல் பங்க்','Petrol bunk','Petrol,Diesel,Engine oil','l','#b91c1c','Vehicle No'],
 ['jwl','💍','நகைக்கடை','Jewellery','Gold chain,Ring,Earrings,Making charge','g','#8a6508','Purity (916)'],
 ['fur','🪑','பர்னிச்சர் கடை','Furniture','Cot,Chair,Table,Bureau,Sofa','pc','#6d4020','Size / Wood']];
@@ -2244,6 +2244,8 @@ var j=jg;jg=function(k){return view==='home'&&(k==='un_med'||k==='un_kdn')?[]:j(
 var rn=render;render=function(){rn();var q=view==='home'?'[onclick="go(\'med\')"],[onclick="go(\'kdn\')"]':view==='rem'?'[onclick="go(\'pay\')"]':'';if(q)document.querySelectorAll('#app '+q.split(',').join(',#app ')).forEach(function(e){e.remove()})};
 /* jewellery: price per gram */
 var br0=brate;brate=function(k){return k==='g'&&BX.type==='zjwl'?'g':br0(k)};
+brt=function(it){return f(it.p)};
+var q1=bqt;bqt=function(it){return !it.w&&it.u==='pc'?String(it.q):q1(it)};
 var am0=bamt;bamt=function(it){return it.pg?Math.round(it.q*it.p*100)/100:am0(it)};
 var rt0=brt;brt=function(it){return it.pg?f(it.p)+'/'+bun('g'):rt0(it)};
 var ad1=window.billAdd;window.billAdd=function(){var n=BL.items.length;ad1();var it=BL.items[n];if(it&&BX.type==='zjwl'&&it.u==='g'){it.pg=1;billUpd()}};
@@ -2920,8 +2922,8 @@ window.render();
 .un-item{display:flex;gap:8px;align-items:center}.un-item span{flex:1;overflow-wrap:anywhere}</style>
 <script>(function(){
 var SP={'ariyalur':'சிமெண்ட், முந்திரி|Cement and cashew','chengalpattu':'மாமல்லபுரம் கற்சிற்பம்|Stone sculpture','chennai':'ஆட்டோமொபைல், ஐடி, கடற்கரை|Automobiles, IT, beaches','coimbatore':'பருத்தி ஆலை, மோட்டார் பம்ப்|Textiles and motor pumps','cuddalore':'பலா, முந்திரி|Jackfruit and cashew','dharmapuri':'மாம்பழம், ஒகேனக்கல் அருவி|Mangoes, Hogenakkal falls','dindigul':'பூட்டு, பிரியாணி|Locks and biryani','erode':'மஞ்சள், ஜவுளி|Turmeric and textiles','kallakurichi':'நெல், கரும்பு|Paddy and sugarcane','kancheepuram':'பட்டுச் சேலை, கோவில்கள்|Silk sarees and temples','kanniyakumari':'முக்கடல் சங்கமம், ரப்பர்|Meeting of seas, rubber','karur':'வீட்டு ஜவுளி, பேருந்து பாடி|Home textiles, bus bodies','krishnagiri':'மாம்பழம், ரோஜா|Mangoes and roses','madurai':'மல்லிகை, மீனாட்சி அம்மன் கோவில்|Jasmine, Meenakshi temple','mayiladuthurai':'கோவில்கள், நெல்|Temples and paddy','nagapattinam':'மீன்பிடி, வேளாங்கண்ணி|Fishing, Velankanni','namakkal':'முட்டை, லாரி பாடி|Eggs and lorry bodies','nilgiris':'தேயிலை, மலைவாசஸ்தலம்|Tea and hill stations','perambalur':'சின்ன வெங்காயம், மக்காச்சோளம்|Small onion and maize','pudukkottai':'சித்தன்னவாசல் ஓவியம், பலா|Sittanavasal paintings, jackfruit','ramanathapuram':'ராமேஸ்வரம், குண்டு மிளகாய்|Rameswaram, mundu chilli','ranipet':'தோல் தொழில்|Leather industry','salem':'மாம்பழம், இரும்பு எஃகு|Mangoes and steel','sivaganga':'செட்டிநாடு சமையல், கட்டிடக்கலை|Chettinad food and houses','tenkasi':'குற்றால அருவி|Courtallam falls','thanjavur':'பெரிய கோவில், தலையாட்டி பொம்மை|Big Temple, dancing dolls','theni':'வாழை, ஏலக்காய்|Banana and cardamom','thoothukudi':'முத்து, உப்பு, துறைமுகம்|Pearls, salt, port','tiruchirappalli':'மலைக்கோட்டை, கல்லணை|Rock Fort, Kallanai','tirunelveli':'அல்வா, நெல்லையப்பர் கோவில்|Halwa, Nellaiappar temple','tirupathur':'தோல், சந்தனம்|Leather and sandalwood','tiruppur':'பின்னலாடை|Knitwear','tiruvallur':'தொழிற்சாலைகள், ஏரிகள்|Industries and lakes','tiruvannamalai':'அண்ணாமலையார் கோவில், கிரிவலம்|Annamalaiyar temple, girivalam','tiruvarur':'ஆழித்தேர், நெல்|Temple chariot and paddy','vellore':'வேலூர் கோட்டை|Vellore Fort','viluppuram':'செஞ்சிக் கோட்டை|Gingee Fort','virudhunagar':'பட்டாசு, தீப்பெட்டி|Fireworks and matches'};
-var tabName='photo';
-var TABS=[['photo','Photo','image/*'],['pdf','PDF','application/pdf'],['qr','QR','image/*'],['bill','Bill','image/*,application/pdf,.html'],['resume','Resume','.pdf,.doc,.docx,.html'],['code','Code','']];
+var tabName='all';
+var TABS=[['all','All',''],['photo','Photo','image/*'],['pdf','PDF','application/pdf'],['qr','QR','image/*'],['bill','Bill','image/*,application/pdf,.html'],['resume','Resume','.pdf,.doc,.docx,.html'],['code','Code','']];
 function db(mode,fn){var r=indexedDB.open('un_saved',1);r.onupgradeneeded=function(){r.result.createObjectStore('i',{keyPath:'id'})};r.onsuccess=function(){var tx=r.result.transaction('i',mode),q=fn(tx.objectStore('i'));tx.oncomplete=function(){fn.done&&fn.done(q.result)};tx.onerror=tx.onabort=fail};r.onerror=fail}
 function fail(){toast(T3('சேமிக்க முடியவில்லை','Could not save','सेव नहीं हुआ'))}
 function run(mode,op,done){var f=function(s){return op(s)};f.done=done;db(mode,f)}
@@ -2934,12 +2936,13 @@ function saved(app){
  TABS.forEach(function(t){var b=el('button','',t[1]);b.type='button';b.setAttribute('aria-pressed',t[0]===tabName);b.onclick=function(){tabName=t[0];render()};chips.appendChild(b)});
  var t=TABS.filter(function(x){return x[0]===tabName})[0];
  if(tabName==='code'){var ta=el('textarea'),ok=el('button','add',T3('சேமி','Save','सेव'));ta.placeholder='Code';ok.type='button';ok.onclick=function(){if(ta.value.trim())put('code',ta.value.trim().slice(0,40),ta.value,render)};add.append(ta,ok)}
- else{var f=el('input');f.type='file';f.accept=t[2];f.onchange=function(){var x=f.files[0];if(x)put(t[0],x.name,x,render)};add.appendChild(f)}
+ else if(tabName!=='all'){var f=el('input');f.type='file';f.accept=t[2];f.onchange=function(){var x=f.files[0];if(x)put(t[0],x.name,x,render)};add.appendChild(f)}
  page.append(chips,add,list);
  app.innerHTML='';app.appendChild(page);
  run('readonly',function(s){return s.getAll()},function(all){
-  var m=all.filter(function(i){return i.u===USR.p&&i.type===tabName}).reverse();
-  if(!m.length)list.appendChild(el('p','empty',T3('இன்னும் எதுவும் இல்லை','Nothing saved yet','अभी कुछ नहीं')));
+  var m=all.filter(function(i){return i.u===USR.p&&(tabName==='all'||i.type===tabName)}).reverse();
+  var nb=0;try{nb=(JSON.parse(localStorage.getItem('un_bills'))||[]).length}catch(e){}
+  if(!m.length&&!(nb&&(tabName==='all'||tabName==='bill')))list.appendChild(el('p','empty',T3('இன்னும் எதுவும் இல்லை','Nothing saved yet','अभी कुछ नहीं')));
   m.forEach(function(i){var row=el('div','row un-item');row.appendChild(el('span','',i.name));
    var o=el('button','del',i.type==='code'?'Copy':'⬇');o.onclick=function(){if(i.type==='code'){cpy(i.data);return}var a=el('a');a.href=URL.createObjectURL(i.data);a.download=i.name;a.click()};
    var d=el('button','del','✕');d.onclick=function(){if(confirm(T3('நீக்கவா?','Delete?','हटाएं?')))run('readwrite',function(s){return s.delete(i.id)},render)};
@@ -2962,6 +2965,9 @@ function profile(app){
  f.parentNode.insertBefore(head,f);
  if(v.sos){var c=el('a','add','📞 '+T3('அவசர அழைப்பு','Emergency call','आपातकालीन कॉल'));c.href='tel:'+v.sos.replace(/[^+0-9]/g,'');c.style.cssText='text-align:center;text-decoration:none;margin-top:8px';card.parentNode.insertBefore(c,card)}
 }
+var sv0=window.svB;
+if(sv0)window.svB=function(k){var o=OB[k];if(o&&USR)put(k==='billpdfout'?'bill':/pdf/.test(o.b.type)?'pdf':/^image/.test(o.b.type)?'photo':'file',o.n,o.b);return sv0.apply(this,arguments)};
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button[onclick="qrSave()"]'),c=document.querySelector('#qrGenerated canvas');if(b&&c&&USR)c.toBlob(function(x){put('qr','qr-'+Date.now()+'.png',x)})},true);
 var base=window.render;
 window.render=function(){
  base.apply(this,arguments);
@@ -3119,5 +3125,126 @@ window.render=function(){
 };
 window.render();
 })();</script>
+<script id="un-bill-fixes">
+(function(){
+var T=function(a,b,c){return T3(a,b,c||b)};
+function jr(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function jw(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast(T('சேமிக்க முடியவில்லை','Could not save'));return false}}
+function key(n,u){return n.trim().toLowerCase()+'|'+u}
+function val(id){var e=G2(id);return e?e.value.trim():''}
+function phoneOk(){return true;var d=String(BX.ph||'').replace(/\D/g,'');if(!d||d.length===10||(d.length===11&&d[0]==='0')||(d.length===12&&d.slice(0,2)==='91'))return true;
+ toast(T('போன் எண் 10 இலக்கம் இருக்க வேண்டும்','Phone number must have 10 digits'));return false}
+
+/* same item warning + remember rate */
+var add0=window.billAdd;
+window.billAdd=function(){
+ var name=val('bi'),q=parseFloat(val('bq')),p=parseFloat(val('bpr')),unit=val('bu'),date=val('bdt')||today(),extra=val('bx');
+ var ok=name&&q>0&&p>=0;
+ if(ok){var full=extra?null:name.toLowerCase();
+  var it=BL.items.filter(function(x){return full&&!x.w&&x.n.toLowerCase()===full&&x.u===unit&&(x.d||today())===date})[0];
+  if(it&&confirm(name+T(' ஏற்கனவே பில்லில் உள்ளது (₹',' is already in the bill (₹')+it.p+').\n'+T('OK: அளவைக் கூட்டி, விலை ₹','OK: add quantity, use rate ₹')+p+'\nCancel: '+T('புதிய வரி','new line'))){
+   it.q=Math.round((it.q+q)*1000)/1000;it.p=p;['bi','bq','bpr'].forEach(function(i){G2(i).value=''});billUpd();remember(name,unit,p);return}}
+ add0();if(ok)remember(name,unit,p)};
+function remember(n,u,p){var r=jr('un_rates',{});r[key(n,u)]=p;jw('un_rates',r)}
+var auto='';
+function fill(e){var id=e.target.id;if(id!=='bi'&&id!=='bu')return;var p=G2('bpr');if(!p||(p.value&&p.value!==auto))return;
+ var r=jr('un_rates',{})[key(val('bi'),val('bu'))];p.value=auto=(r===undefined?'':String(r))}
+document.addEventListener('input',fill);document.addEventListener('change',fill);
+
+/* saved bills */
+function total(){var s=BL.items.reduce(function(a,i){return a+bamt(i)},0),n=s-s*BL.disc/100;return Math.round((n+n*BX.gst/100)*100)/100}
+window.unBillSave=function(){
+ if(!BL.items.length){toast(T('முதலில் பொருள் சேர்க்கவும்','Add an item first'));return}
+ if(!phoneOk())return;
+ var a=jr('un_bills',[]),i=a.findIndex(function(b){return b.no===BL.no});
+ BL.at=BL.at||new Date().toLocaleString('en-IN');
+ var b={no:BL.no,at:BL.at,cust:BL.cust,total:total(),bl:JSON.parse(JSON.stringify(BL)),bx:Object.assign({},BX)};
+ if(i<0)a.unshift(b);else a[i]=b;
+ if(jw('un_bills',a)){toast(T('பில் சேமிக்கப்பட்டது ✅','Bill saved ✅'));render()}};
+function open(b){Object.assign(BL,{date:'',paid:0},JSON.parse(JSON.stringify(b.bl)));Object.assign(BX,b.bx);go('bill');window.scrollTo(0,0)}
+function share(b){var m=(b.bl.shop||'')+'\n'+T('பில் எண்','Bill no')+': '+b.no+'\n'+b.at+'\n'+b.bl.items.map(function(i){return i.n+' - '+i.q+' x ₹'+i.p+' = ₹'+bamt(i)}).join('\n')+'\n'+T('மொத்தம்','Total')+': ₹'+b.total;
+ if(navigator.share)navigator.share({text:m}).catch(function(){});else window.open('https://wa.me/?text='+encodeURIComponent(m),'_blank','noopener')}
+function list(){
+ var box=document.createElement('section');box.className='noprint';
+ var h=document.createElement('h2');h.textContent=T('சேமித்த பில்கள்','Saved bills');box.appendChild(h);
+ var a=jr('un_bills',[]);
+ if(!a.length){var p=document.createElement('p');p.className='empty';p.textContent=T('இன்னும் பில் எதுவும் சேமிக்கவில்லை','No saved bills yet');box.appendChild(p)}
+ a.forEach(function(b){var row=document.createElement('div');row.className='row';row.style.cssText='display:flex;gap:8px;align-items:center';
+  function btn(t,label,f){var x=document.createElement('button');x.type='button';x.className='del';x.textContent=t;x.setAttribute('aria-label',label);x.onclick=f;row.appendChild(x);return x}
+  var v=btn(b.no+' · '+(b.cust||'-')+' · ₹'+b.total+'\n'+b.at,'Open',function(){open(b)});v.style.cssText='flex:1;text-align:left;white-space:pre-line;color:inherit';
+  btn('✏️','Edit',function(){open(b)});btn('📤','Share',function(){share(b)});
+  btn('🗑️','Delete',function(){if(confirm(T('இந்த பில்லை நீக்கவா?','Delete this bill?'))){jw('un_bills',jr('un_bills',[]).filter(function(x){return x.no!==b.no}));render()}});
+  box.appendChild(row)});
+ return box}
+
+var new0=window.bnew;window.bnew=function(){BL.at='';new0()};
+var upd0=window.billUpd;
+window.billUpd=billUpd=function(){upd0();var el=document.querySelector('#bv .bill');if(!el)return;
+ var th=el.querySelector('th.c1');if(th)th.textContent='#';
+ if(BL.at)el.querySelectorAll('.bm').forEach(function(m){if(m.textContent.indexOf(BL.no)>-1&&m.children[1])m.children[1].textContent=BL.at})};
+var pdf0=window.unBillPdf;window.unBillPdf=function(){if(phoneOk())return pdf0()};
+var print0=window.print.bind(window);window.print=function(){if(view!=='bill'||phoneOk())print0()};
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#bw')&&!phoneOk()){e.preventDefault();e.stopPropagation()}},true);
+
+var r0=window.render;
+window.render=render=function(){r0.apply(this,arguments);var app=G2('app');
+ if(view==='bill'){
+  app.querySelectorAll('button').forEach(function(b){if(/Saved-ல் சேமி|Save to Saved|Saved में रखें/.test(b.textContent))b.remove()});
+  var s=document.createElement('button');s.type='button';s.className='add noprint';s.style.cssText='width:100%;margin-top:10px';s.textContent='💾 '+T('சேமி','Save');s.onclick=unBillSave;
+  var ft=app.querySelector('.ft');app.insertBefore(s,ft);app.insertBefore(list(),ft);billUpd()}
+ else{var on=app.querySelector('.un-chips [aria-pressed="true"]');if(on&&(on.textContent==='Bill'||on.textContent==='All'))app.querySelector('.un-nav-page').appendChild(list())}};
+render();
+})();
+</script>
+<style>#billpdfout:empty{display:none}</style>
+<style>.un-toolrow{display:flex;justify-content:center;gap:6px;margin:8px 0}#app .un-toolrow button.un-tool{margin:0!important;padding:8px 10px!important;font-size:.78rem!important}</style>
+<script>(function(){var base=window.render;window.render=render=function(){base.apply(this,arguments);
+var app=document.getElementById('app'),q=function(x){return app.querySelector('button[onclick="'+x+'"]')},pin=q('pinSet()'),th=q('themeTog()'),out=q('logout()');
+if(!out||!(pin||th))return;
+var row=document.createElement('div');row.className='un-toolrow';var at=out.parentNode;at.parentNode.insertBefore(row,at.nextSibling);
+out.className='un-tool';out.type='button';out.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5v3H3v4h7zM13 3h8v18h-8v-2h6V5h-6z"/></svg><span></span>';out.lastChild.textContent=T3('வெளியேறு','Logout','लॉगआउट');
+[pin,th,out].forEach(function(b){if(b)row.appendChild(b)})};
+render();})();</script>
+<style>
+#app .fpl,#app .ffl{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#app .fpl>a,#app .ffl>a{display:flex!important;flex-direction:column;justify-content:flex-start;padding:0!important;overflow:hidden;border-radius:14px;text-align:center}
+.un-pic{display:grid;place-items:center;width:100%;height:110px;font-size:40px;background:#e8eef6 center/cover no-repeat}
+.un-cap{display:block;padding:8px 6px}
+.un-spg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.un-spg div{border-radius:14px;overflow:hidden;background:#fff;color:#14213D;text-align:center;font-size:.85rem}
+.un-credit{display:block;font-size:11px;opacity:.6;margin-top:4px}
+</style>
+<script>(function(){
+/* pictures for places, foods and specialties (from Wikipedia, needs internet) */
+var KEY='un_pics2',C={},W={};
+try{C=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+var SPT={"சிமெண்ட்": "Cement", "Cement": "Cement", "முந்திரி": "Cashew", "cashew": "Cashew", "மாமல்லபுரம் கற்சிற்பம்": "Pancha Rathas", "Stone sculpture": "Pancha Rathas", "ஆட்டோமொபைல்": "Car", "Automobiles": "Car", "ஐடி": "Tidel Park", "IT": "Tidel Park", "கடற்கரை": "Marina Beach", "beaches": "Marina Beach", "பருத்தி ஆலை": "Cotton mill", "Textiles": "Cotton mill", "மோட்டார் பம்ப்": "Pump", "motor pumps": "Pump", "பலா": "Jackfruit", "Jackfruit": "Jackfruit", "jackfruit": "Jackfruit", "மாம்பழம்": "Mango", "Mangoes": "Mango", "ஒகேனக்கல் அருவி": "Hogenakkal Falls", "Hogenakkal falls": "Hogenakkal Falls", "பூட்டு": "Padlock", "Locks": "Padlock", "பிரியாணி": "Biryani", "biryani": "Biryani", "மஞ்சள்": "Turmeric", "Turmeric": "Turmeric", "ஜவுளி": "Textile", "textiles": "Textile", "நெல்": "Paddy field", "Paddy": "Paddy field", "paddy": "Paddy field", "கரும்பு": "Sugarcane", "sugarcane": "Sugarcane", "பட்டுச் சேலை": "Kanchipuram silk sari", "Silk sarees": "Kanchipuram silk sari", "கோவில்கள்": "Kailasanathar Temple, Kanchipuram", "temples": "Kailasanathar Temple, Kanchipuram", "Temples": "Temple tank", "முக்கடல் சங்கமம்": "Vivekananda Rock Memorial", "Meeting of seas": "Vivekananda Rock Memorial", "ரப்பர்": "Natural rubber", "rubber": "Natural rubber", "வீட்டு ஜவுளி": "Textile", "Home textiles": "Textile", "பேருந்து பாடி": "Bus", "bus bodies": "Bus", "ரோஜா": "Rose", "roses": "Rose", "மல்லிகை": "Jasminum sambac", "Jasmine": "Jasminum sambac", "மீனாட்சி அம்மன் கோவில்": "Meenakshi Temple", "Meenakshi temple": "Meenakshi Temple", "மீன்பிடி": "Fishing", "Fishing": "Fishing", "வேளாங்கண்ணி": "Basilica of Our Lady of Good Health", "Velankanni": "Basilica of Our Lady of Good Health", "முட்டை": "Egg as food", "Eggs": "Egg as food", "லாரி பாடி": "Truck", "lorry bodies": "Truck", "தேயிலை": "Tea", "Tea": "Tea", "மலைவாசஸ்தலம்": "Ooty", "hill stations": "Ooty", "சின்ன வெங்காயம்": "Shallot", "Small onion": "Shallot", "மக்காச்சோளம்": "Maize", "maize": "Maize", "சித்தன்னவாசல் ஓவியம்": "Sittanavasal Cave", "Sittanavasal paintings": "Sittanavasal Cave", "ராமேஸ்வரம்": "Ramanathaswamy Temple", "Rameswaram": "Ramanathaswamy Temple", "குண்டு மிளகாய்": "Chili pepper", "mundu chilli": "Chili pepper", "தோல் தொழில்": "Leather", "Leather industry": "Leather", "தோல்": "Leather", "Leather": "Leather", "இரும்பு எஃகு": "Steel", "steel": "Steel", "செட்டிநாடு சமையல்": "Chettinad cuisine", "Chettinad food": "Chettinad cuisine", "கட்டிடக்கலை": "Chettinad", "houses": "Chettinad", "குற்றால அருவி": "Courtallam", "Courtallam falls": "Courtallam", "பெரிய கோவில்": "Brihadisvara Temple, Thanjavur", "Big Temple": "Brihadisvara Temple, Thanjavur", "தலையாட்டி பொம்மை": "Thanjavur doll", "dancing dolls": "Thanjavur doll", "வாழை": "Banana", "Banana": "Banana", "ஏலக்காய்": "Cardamom", "cardamom": "Cardamom", "முத்து": "Pearl", "Pearls": "Pearl", "உப்பு": "Salt evaporation pond", "salt": "Salt evaporation pond", "துறைமுகம்": "V. O. Chidambaranar Port Authority", "port": "V. O. Chidambaranar Port Authority", "மலைக்கோட்டை": "Tiruchirappalli Rock Fort", "Rock Fort": "Tiruchirappalli Rock Fort", "கல்லணை": "Kallanai Dam", "Kallanai": "Kallanai Dam", "அல்வா": "Halva", "Halwa": "Halva", "நெல்லையப்பர் கோவில்": "Nellaiappar Temple", "Nellaiappar temple": "Nellaiappar Temple", "சந்தனம்": "Sandalwood", "sandalwood": "Sandalwood", "பின்னலாடை": "Knitting", "Knitwear": "Knitting", "தொழிற்சாலைகள்": "Factory", "Industries": "Factory", "ஏரிகள்": "Pulicat Lake", "lakes": "Pulicat Lake", "அண்ணாமலையார் கோவில்": "Arunachalesvara Temple", "Annamalaiyar temple": "Arunachalesvara Temple", "கிரிவலம்": "Arunachala", "girivalam": "Arunachala", "ஆழித்தேர்": "Ratha", "Temple chariot": "Ratha", "வேலூர் கோட்டை": "Vellore Fort", "Vellore Fort": "Vellore Fort", "செஞ்சிக் கோட்டை": "Gingee Fort", "Gingee Fort": "Gingee Fort", "பட்டாசு": "Firecracker", "Fireworks": "Firecracker", "தீப்பெட்டி": "Match", "matches": "Match"};
+var FDT={"Ambur biryani": "Biryani", "Arcot biryani": "Biryani", "Dindigul biryani": "Biryani", "Vaniyambadi biryani": "Biryani", "Vellore biryani": "Biryani", "Border parotta": "Parotta", "Bun parotta": "Parotta", "Oil parotta": "Parotta", "Ashoka halwa": "Halva", "Iruttukadai halwa": "Halva", "Nagore halwa": "Halva", "Jackfruit": "Jackfruit", "Panruti jackfruit": "Jackfruit", "Cashew": "Cashew", "Panruti cashew": "Cashew", "Mango": "Mango", "Salem mango": "Mango", "Banana chips": "Banana chip", "Sirumalai banana": "Banana", "Kanchipuram idli": "Idli", "Sambar idli": "Idli", "Puliyodharai": "Puliyogare", "Temple puliyodharai": "Puliyogare", "Manapatti murukku": "Murukku", "Manapparai murukku": "Murukku", "Chettinad chicken": "Chicken curry", "Country chicken": "Chicken curry", "Country chicken curry": "Chicken curry", "Kongu chicken": "Chicken curry", "Pallipalayam chicken": "Chicken curry", "Fish curry": "Fish curry", "Bhavani river fish": "Fish curry", "Sea fish fry": "Fried fish", "Seafood": "Seafood", "Pulicat fish and prawn": "Seafood", "Ada pradhaman": "Payasam", "Arani rice": "Rice", "Arisi paruppu sadam": "Rice", "Kavuni arisi": "Black rice", "Arcot makkan peda": "Peda", "Atho": "Khow suey", "Cumbum grapes": "Grape", "Degree coffee": "Indian filter coffee", "Filter coffee": "Indian filter coffee", "Drumstick dishes": "Moringa oleifera", "Elavambadi brinjal": "Eggplant", "Homemade chocolate": "Chocolate", "Hosur mint": "Mentha", "Jigarthanda": "Jigarthanda", "Kadalai mittai": "Chikki", "Kambu koozh": "Koozh", "Kari dosai": "Dosa (food)", "Karur karam": "Bombay mix", "Sattur sev": "Bombay mix", "Thattu vadai set": "Bombay mix", "Kolli Hills pineapple": "Pineapple", "Macaroon": "Macaroon", "Namakkal egg": "Egg as food", "Nilgiri tea": "Tea", "Ooty varkey": "Rusk", "Palani panchamirtham": "Panchamritam", "Palm fruit and pathaneer": "Borassus flabellifer", "Palm jaggery": "Jaggery", "Udangudi karupatti": "Jaggery", "Ragi kali": "Finger millet", "Seedai": "Seedai", "Small onion": "Shallot", "Sodhi": "Sodhi", "Srivilliputtur palkova": "Palkova", "Tapioca": "Cassava", "Temple annadhanam": "Sadya", "Tender coconut": "Coconut water", "Uthukuli butter": "Butter", "Vadacurry": "Vada (food)"};
+var GEN=/^(temple|falls|waterfalls|fort|lake|museum|hills|park|sanctuary|bird|murugan|amman|national|beach|palace|peak|reservoir|memorial|basilica|church)$/i;
+function related(q,title){var t=title.toLowerCase().replace(/[^a-z]/g,'');return q.split(/\s+/).some(function(w){return w.length>3&&!GEN.test(w)&&t.indexOf(w.toLowerCase().slice(0,5))>-1})}
+function ask(wiki,q){var k=wiki+':'+q;if(k in C)return Promise.resolve(C[k]);if(W[k])return W[k];
+ return W[k]=fetch('https://'+wiki+'.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=400&'+(q.charAt(0)==='='?'redirects=1&titles='+encodeURIComponent(q.slice(1)):'generator=search&gsrlimit=3&gsrsearch='+encodeURIComponent(q)))
+ .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+  var a=Object.values((d.query||{}).pages||{}).sort(function(x,y){return x.index-y.index}),h=a.filter(function(x){return x.thumbnail&&(q.charAt(0)==='='||related(q,x.title))})[0];
+  C[k]=h?h.thumbnail.source:'';try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}return C[k]})
+ .catch(function(){delete W[k];return ''})}
+function show(box,wiki,list){ask(wiki,list[0]).then(function(u){
+ if(u){var im=new Image();im.onload=function(){box.textContent='';box.style.backgroundImage='url("'+u.replace(/"/g,'%22')+'")'};im.src=u}
+ else if(list.length>1)show(box,wiki,list.slice(1))})}
+function pic(icon){var d=document.createElement('span');d.className='un-pic';d.setAttribute('aria-hidden','true');d.textContent=icon;return d}
+function cards(app,sel,icon,queries){app.querySelectorAll(sel).forEach(function(a){if(a.querySelector('.un-pic'))return;
+ var full=decodeURIComponent((a.getAttribute('href')||'').split('/search/')[1]||''),label=a.textContent;if(!full)return;
+ var cap=document.createElement('span');cap.className='un-cap';cap.textContent=label;a.textContent='';var p=pic(icon);a.append(p,cap);show(p,'en',queries(full))})}
+var base=window.render;
+window.render=render=function(){base.apply(this,arguments);var app=document.getElementById('app');
+ cards(app,'.fpl>a','🏛️',function(q){var x=q.split(',');return ['='+x[0],x[0]+' '+(x[1]||''),x[0]]});
+ cards(app,'.ffl>a','🍛',function(q){var n=q.split(' in ')[0].trim();return ['='+(FDT[n]||n)]});
+ var sp=app.querySelector('.un-sp');
+ if(sp&&!sp.querySelector('.un-spg')){var t=sp.textContent,at=t.indexOf(':');if(at>0){var g=document.createElement('div');g.className='un-spg';
+  t.slice(at+1).split(/,| and | மற்றும் /).map(function(x){return x.trim()}).filter(Boolean).forEach(function(n){var c=document.createElement('div'),p=pic('⭐'),l=document.createElement('span');l.className='un-cap';l.textContent=n;c.append(p,l);g.appendChild(c);
+   if(SPT[n])show(p,'en',['='+SPT[n]])});
+  sp.textContent=t.slice(0,at);var cr=document.createElement('small');cr.className='un-credit';cr.textContent=T3('படங்கள்: Wikipedia','Pictures: Wikipedia','तस्वीरें: Wikipedia');sp.append(g,cr)}}
+};
+render();})();</script>
 </body>
 </html>
