@@ -3438,7 +3438,7 @@ render();})();</script>
   window.render = function () {
     draw.apply(this, arguments);
     const app_ = document.getElementById("app");
-    if (view === "exp" && app_ && !document.getElementById("expSync")) {
+    if (USR && app_ && !document.getElementById("expSync")) {
       app_.insertAdjacentHTML("afterbegin", '<p class="mu" id="expSync"></p>'); note();
     }
   };
@@ -3510,8 +3510,9 @@ render();})();</script>
       if (Object.keys(up).length) await update(ref(db, path), up);
       wr(bk, { ...base, ...next });
       if (reload) location.reload();
-    } catch (e) { console.warn(e); }
-    finally { dBusy = false; }
+      state = "ok";
+    } catch (e) { console.warn(e); state = "fail"; }
+    finally { dBusy = false; note(); }
   }
   const changed = () => {
     const u = auth.currentUser;
