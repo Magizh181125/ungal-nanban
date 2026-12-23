@@ -192,7 +192,7 @@ function billV(u){var n=function(id,ph,ex){return '<input id="'+id+'" placeholde
 return '<form onsubmit="return false">'+n('bs',u.bshop,'value="'+esc(BL.shop)+'" oninput="bsh(this.value)"')+n('bc',u.bcust,'value="'+esc(BL.cust)+'" oninput="bcu(this.value)"')+n('bi',u.bitem,'list="veg" autocomplete="off"')+'<datalist id="veg">'+VEG.map(function(v){return '<option value="'+v[LI[lang]]+'">'}).join('')+'</datalist><div style="display:grid;grid-template-columns:3fr 2fr;gap:10px">'+n('bq',T3('அளவு','Quantity','मात्रा'),'type="number" inputmode="decimal" min="0" step="any"')+'<select id="bu" aria-label="Unit" onchange="bph()">'+Object.keys(BU).map(function(k){return '<option value="'+k+'">'+bun(k)+'</option>'}).join('')+'</select></div>'+n('bpr',T3('1 கிலோ விலை (₹)','Price per kg (₹)','1 किलो का भाव (₹)'),'type="number" inputmode="decimal" min="0" step="any"')+'<button type="button" class="add" onclick="billAdd()">'+u.badd+'</button>'+n('bd',u.bdisc,'type="number" inputmode="decimal" min="0" max="100" step="any" value="'+(BL.disc||'')+'" oninput="bds(this.value)"')+'</form><div id="bv"></div><div class="noprint" style="display:flex;gap:8px;margin-top:10px"><button type="button" class="add" style="flex:1" onclick="bnew()">'+u.bnew+'</button><a id="bw" class="add" style="flex:1;text-align:center;text-decoration:none" target="_blank" rel="noopener">WhatsApp</a></div><p class="empty noprint">'+u.bpdf+'</p>'}
 function billUpd(){var u=U[lang],el=document.getElementById('bv');if(!el)return;var sub=0,rows=BL.items.map(function(it,i){var t=bamt(it);sub+=t;return '<tr><td>'+esc(it.n)+'</td><td class="r">'+it.q+' '+bun(it.u)+'</td><td class="r">'+f(it.p)+'/'+bun(brate(it.u))+'</td><td class="r">'+f(t)+' <button data-html2canvas-ignore="true" class="del noprint" onclick="bdel('+i+')" aria-label="'+T[lang].del+'">✕</button></td></tr>'}).join(''),da=sub*BL.disc/100,tot=sub-da;
 el.innerHTML='<div class="bill"><div class="bh"><b>'+(esc(BL.shop)||u.bshop)+'</b><span>'+u.bill+'</span></div><div class="bm"><span>'+u.bno+': '+BL.no+'</span><span>'+new Date().toLocaleDateString('en-IN')+'</span></div><div class="bm"><span>'+u.bcust+': '+(esc(BL.cust)||'-')+'</span></div><table><thead><tr><th>'+u.bitem+'</th><th class="r">'+u.bqty+'</th><th class="r">'+T3('விலை','Rate','भाव')+' (₹)</th><th class="r">'+u.btot+'</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4" class="empty">'+u.bnone+'</td></tr>')+'</tbody></table><div class="bt">'+ln(T3('மொத்த பொருட்கள்','Total items','कुल सामान'),BL.items.length)+(bwt()?ln(T3('மொத்த எடை','Total weight','कुल वज़न'),bwt()+' '+bun('kg')):'')+(BL.disc?ln(u.bsub,'₹'+f(sub))+ln(u.bdisc+' ('+BL.disc+'%)','-₹'+f(da)):'')+'<div class="g">'+ln(u.btot,'₹'+f(tot))+'</div></div><p class="ty">'+u.bty+'</p></div>';
-var w=document.getElementById('bw');if(w){var L=[(BL.shop||'Bill')+' '+BL.no].concat(BL.items.map(function(it){return it.n+' '+it.q+' '+bun(it.u)+' x '+f(it.p)+'/'+bun(brate(it.u))+' = '+f(bamt(it))}),[u.btot+': Rs '+f(tot)]);w.href='https://wa.me/?text='+L.map(encodeURIComponent).join('%0A')}}
+var w=document.getElementById('bw');if(w){var L=[(BL.shop||(USR?USR.n:''))+' '+BL.no].concat(BL.items.map(function(it){return it.n+' '+it.q+' '+bun(it.u)+' x '+f(it.p)+'/'+bun(brate(it.u))+' = '+f(bamt(it))}),[u.btot+': Rs '+f(tot)]);w.href='https://wa.me/?text='+L.map(encodeURIComponent).join('%0A')}}
 function rec(u){return '<h2>'+u.rch+'</h2>'+u.rc.map(function(r){return '<details class="row" style="display:block"><summary style="font-weight:700;cursor:pointer">'+r[0]+'</summary><p style="margin:8px 0 4px"><b>'+u.ing+':</b> '+r[1]+'</p><p style="margin:4px 0">'+r[2]+'</p></details>'}).join('')}
 var lang="ta",view="home",items=[];
 try{var l=localStorage.getItem("un_lang");if(T[l])lang=l}catch(e){}
@@ -912,7 +912,7 @@ card(lt(['கவனிக்க','Please note','ध्यान दें']),[lt
 
 /* ---- subscription ---- */
 A3('sub',['சந்தா','Subscription','सब्सक्रिप्शन']);
-var SUB={upi:'8610618661@ybl',payee:'Ungal Nanban',wa:'918610618661',pub:{"kty":"EC","crv":"P-256","x":"JFB5YIPLTYE3NI5dwg5gmtM35MMimQM3glzM6lz1S9E","y":"-dfP8nDEtLSETibBerNoNEvGJ_82-G92BhFvRjOp6Vw"},plans:{t:[1,1],m:[30,30],q:[91,90],h:[183,180],l:[36500,250]},free:['exp','cal','sos','near','gov','bill','eb','gas','bnk','rat']};
+var SUB={upi:'8610618661@ybl',payee:'Ungal Nanban',wa:'918610618661',pub:{"kty":"EC","crv":"P-256","x":"JFB5YIPLTYE3NI5dwg5gmtM35MMimQM3glzM6lz1S9E","y":"-dfP8nDEtLSETibBerNoNEvGJ_82-G92BhFvRjOp6Vw"},plans:{t:[1,1],m:[30,30],q:[91,90],h:[183,180],l:[36500,250]},free:['exp','cal','sos','near','gov','bill','res','vid','eb','gas','bnk','rat']};
 var PRO=0;
 function proTxt(){return isLife()||PRO>Date.now()+3650*864e5?lt(['வாழ்நாள் சந்தா','Lifetime','आजीवन']):lt(['செல்லுபடி: ','Valid till ','वैध: '])+new Date(PRO).toLocaleDateString(cLoc())}
 /* வாழ்நாள் சந்தா கொடுத்த எண்கள். இங்கே சேர்க்கவும், உதாரணம்: var LIFE=['9876543210','9123456780'];
@@ -952,7 +952,7 @@ NV.sub=function(u){var L=function(a,b,c){return lt([a,b,c])},pl=SUB.plans[SBP],c
 if(isPro())return '<div class="total"><div class="amt">⭐ Pro</div><small>'+proTxt()+'</small></div>'+nt(L('எல்லா வசதிகளும் திறந்துள்ளன.','All features are unlocked.','सभी सुविधाएँ खुली हैं।'));
 var img=function(src){return '<img src="'+src+'" alt="UPI QR" style="display:block;width:100%;max-width:260px;margin:8px auto;background:#fff;border-radius:12px">'};
 var pay=SUB.upi?'<div class="total"><small>'+PN[SBP]+'</small><div class="amt">₹'+pl[1]+'</div></div>'+upiBtns(pl[1])+img(QR[SBP])+'<a class="add" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px" download="pay-'+pl[1]+'.png" href="'+QR[SBP]+'">⬇️ '+L('QR சேமி','Save QR','QR सेव करें')+'</a>'+nt(L('வேறு போனில் ஸ்கேன் செய்யுங்கள், அல்லது QR சேமித்து GPay / PhonePe ஸ்கேனரில் gallery-லிருந்து தேர்வு செய்யுங்கள்.','Scan from another phone, or save the QR and pick it from the gallery in your GPay / PhonePe scanner.','दूसरे फ़ोन से स्कैन करें, या QR सेव करके GPay / PhonePe स्कैनर में गैलरी से चुनें।'))+'<details style="margin:8px 0"><summary>'+L('மேலே உள்ள QR வேலை செய்யவில்லையா?','QR above not working?','ऊपर वाला QR काम नहीं कर रहा?')+'</summary>'+img(QR0)+nt(L('இதை ஸ்கேன் செய்து ₹'+pl[1]+' நீங்களே டைப் செய்யுங்கள்.','Scan this and type ₹'+pl[1]+' yourself.','इसे स्कैन करें और ₹'+pl[1]+' खुद लिखें।'))+'</details><button type="button" class="add" style="width:100%" onclick="cpy(\''+esc(SUB.upi)+'\')">📋 '+L('UPI ID நகலெடு: ','Copy UPI ID: ','UPI ID कॉपी: ')+esc(SUB.upi)+'</button>'+nt(L('GPay / PhonePe திறந்து, இந்த UPI ID-க்கு ₹'+pl[1]+' அனுப்புங்கள்.','Open GPay / PhonePe and send ₹'+pl[1]+' to this UPI ID.','GPay / PhonePe खोलें और इस UPI ID पर ₹'+pl[1]+' भेजें।')):nt(L('பணம் செலுத்தும் வசதி இன்னும் அமைக்கப்படவில்லை.','Payment is not set up yet.','भुगतान की सुविधा अभी सेट नहीं है।'));
-return '<div class="total"><div style="font-weight:700;font-size:1.1rem">⭐ '+L('எல்லா வசதிகளையும் திறக்க','Unlock every feature','सभी सुविधाएँ खोलें')+'</div><small>'+L('இலவசத்தில் 5 வசதிகள் மட்டும்: செலவு, நாள்காட்டி, அவசர மருத்துவம், அருகிலுள்ளவை, அரசு சேவை.','Free plan has 5 features only: Expenses, Calendar, Hospital emergency, Nearby places, Govt services.','फ्री में सिर्फ़ 5 सुविधाएँ: खर्च, कैलेंडर, अस्पताल आपातकाल, आस-पास, सरकारी सेवा।')+'</small></div>'+
+return '<div class="total"><div style="font-weight:700;font-size:1.1rem">⭐ '+L('எல்லா வசதிகளையும் திறக்க','Unlock every feature','सभी सुविधाएँ खोलें')+'</div><small>'+L('இலவசப் பயன்பாட்டில் print/PDF-ல் watermark வரும். சந்தா எடுத்தால் watermark வராது.','Free use prints with a watermark. Subscribers get no watermark.','मुफ़्त उपयोग में print/PDF पर watermark आता है। सदस्यता लेने पर नहीं आता।')+'</small></div>'+
 '<h2>'+L('திட்டம்','Plan','प्लान')+'</h2><div style="display:flex;flex-wrap:wrap;gap:8px">'+chip('t',L('1 நாள் சோதனை','1-day trial','1 दिन ट्रायल'))+chip('m',L('30 நாள்','30 days','30 दिन'))+chip('q',L('3 மாதம்','3 months','3 महीने'))+chip('h',L('6 மாதம்','6 months','6 महीने'))+chip('l',L('⭐ வாழ்நாள்','⭐ Lifetime','⭐ आजीवन'))+'</div>'+
 '<div class="total"><small>Phone ID</small><div class="amt">'+devId()+'</div></div>'+
 '<h2>1. '+L('பணம் செலுத்துங்கள்','Pay','भुगतान करें')+'</h2>'+pay+
@@ -1155,7 +1155,7 @@ return dsel()+'<h2 class="fph" style="margin-top:0">📍 '+L('இந்த ம�
 
 document.documentElement.lang=lang;render();if(USR)gp(function(){if(view==='near'||view==='sos'||view==='rat')nearUpd()},function(){});
 </script>
-<style>@media print{body:has(#bv) *{visibility:hidden}body:has(#bv) #bv,#bv *{visibility:visible}#bv{position:absolute;left:0;top:0;width:100%}.noprint{display:none}}</style>
+<style>@media print{body:has(#bv) *:not(:has(#bv)):not(#bv):not(#bv *){display:none!important}body:has(#bv) #app{padding:0;margin:0 auto;min-height:0}.noprint{display:none!important}}</style>
 <script>
 /* ===== Plan countdown + auto cut ===== */
 function cdTxt(){var s=Math.max(0,Math.floor((PRO-Date.now())/1000)),d=Math.floor(s/86400),p=function(n){return ('0'+n).slice(-2)};
@@ -1195,14 +1195,14 @@ inp('bc',u.bcust,BL.cust,'bcu(this.value)')+inp('bi',u.bitem,'','','list="bl" au
 inp('bk',T('ஒரு பை எடை kg (மூட்டை என்றால் மட்டும், எ.கா. 30)','Kg per bag (bags only, e.g. 30)'),'','bph()',num)+'<select id="bpb" aria-label="'+T('விலை முறை','Price basis')+'" onchange="bph()" style="display:none">'+opt('bag',T('விலை: 1 பைக்கு','Price per bag'),'bag')+opt('kg',T('விலை: 1 கிலோவுக்கு','Price per kg'),'bag')+'</select>'+
 inp('bpr',T('விலை (₹)','Price (₹)'),'','',num)+'<button type="button" class="add" onclick="billAdd()">'+u.badd+'</button>'+
 inp('bd',u.bdisc,BL.disc||'','bds(this.value)',num)+inp('bt','GST (%)',BX.gst||'',"bxSet('gst',this.value)",num)+
-'<select aria-label="Payment" onchange="bxSet(\'pay\',this.value)">'+['Cash','UPI','Card','Credit'].map(function(x){return opt(x,x,BX.pay)}).join('')+'</select></form><div id="bv"></div>'+
-'<div class="noprint" style="display:flex;gap:8px;margin-top:10px"><button type="button" class="add" style="flex:1" onclick="bnew()">'+u.bnew+'</button><button type="button" class="add" style="flex:1" onclick="window.print()">Print / PDF</button><a id="bw" class="add" style="flex:1;text-align:center;text-decoration:none" target="_blank" rel="noopener">WhatsApp</a></div>'};
+'<select aria-label="Payment" onchange="bxSet(\'pay\',this.value)">'+['Cash','UPI','Card','Credit'].map(function(x){return opt(x,x,BX.pay)}).join('')+'</select></form><button type="button" class="add noprint" style="width:100%;margin:8px 0" onclick="bnew()">'+u.bnew+'</button><div id="bv"></div>'+
+'<div class="noprint" style="display:flex;gap:8px;margin-top:10px"><button type="button" class="add" style="flex:1" onclick="window.print()">Print</button><button type="button" class="add" style="flex:1" onclick="unBillPdf()">PDF</button><a id="bw" class="add" style="flex:1;text-align:center;text-decoration:none" target="_blank" rel="noopener">WhatsApp</a></div>'};
 billUpd=function(){var u=U[lang],el=G2('bv');if(!el)return;var sub=0,rows=BL.items.map(function(it,i){var t=bamt(it);sub+=t;return '<tr><td>'+esc(it.n)+'</td><td class="r">'+bqt(it)+'</td><td class="r">'+brt(it)+'</td><td class="r">'+f(t)+' <button data-html2canvas-ignore="true" class="del noprint" onclick="bdel('+i+')" aria-label="Delete">✕</button></td></tr>'}).join('');
 var da=sub*BL.disc/100,tax=(sub-da)*BX.gst/100,tot=sub-da+tax,sm=function(x){return x?'<div class="bm"><span>'+esc(x)+'</span></div>':''};
 el.innerHTML='<div class="bill"><div class="bh"><b>'+(esc(BL.shop)||u.bshop)+'</b><span>'+u.bill+'</span></div>'+sm(BX.addr)+sm(BX.ph&&'Ph: '+BX.ph)+sm(BX.gstin&&'GSTIN: '+BX.gstin)+
 '<div class="bm"><span>'+u.bno+': '+BL.no+'</span><span>'+new Date().toLocaleString('en-IN')+'</span></div><div class="bm"><span>'+u.bcust+': '+(esc(BL.cust)||'-')+'</span><span>'+BX.pay+'</span></div>'+
 '<table><thead><tr><th>'+u.bitem+'</th><th class="r">'+u.bqty+'</th><th class="r">₹</th><th class="r">'+u.btot+'</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4" class="empty">'+u.bnone+'</td></tr>')+'</tbody></table><div class="bt">'+ln(u.bsub,'₹'+f(sub))+(da?ln(u.bdisc,'-₹'+f(da)):'')+(tax?ln('CGST '+BX.gst/2+'%','₹'+f(tax/2))+ln('SGST '+BX.gst/2+'%','₹'+f(tax/2)):'')+'<div class="g">'+ln(u.btot,'₹'+f(tot))+'</div></div><p class="ty">'+u.bty+'</p></div>';
-var w=G2('bw');if(w){var L=[BL.shop||'Bill',BX.addr,BL.no].filter(Boolean).concat(BL.items.map(function(it){return it.n+' '+bqt(it)+' x '+brt(it)+' = '+f(bamt(it))}),BX.gst?['GST: Rs '+f(tax)]:[],[u.btot+': Rs '+f(tot)]);w.href='https://wa.me/?text='+L.map(encodeURIComponent).join('%0A')}};
+var w=G2('bw');if(w){var L=[BL.shop||(USR?USR.n:''),BX.addr,BL.no].filter(Boolean).concat(BL.items.map(function(it){return it.n+' '+bqt(it)+' x '+brt(it)+' = '+f(bamt(it))}),BX.gst?['GST: Rs '+f(tax)]:[],[u.btot+': Rs '+f(tot)]);w.href='https://wa.me/?text='+L.map(encodeURIComponent).join('%0A')}};
 bph=function(){var k=G2('bk'),b=G2('bpb'),e=G2('bpr');if(!k||!b||!e)return;var bag=parseFloat(k.value)>0;b.style.display=bag?'':'none';var x=bag?bun(b.value):bun(brate(G2('bu').value));e.placeholder=T3('1 '+x+' விலை (₹)','Price per '+x+' (₹)','1 '+x+' का भाव (₹)');e.setAttribute('aria-label',e.placeholder)};
 function bqt(it){return it.w?it.q+' '+bun('bag')+' × '+it.w+' '+bun('kg'):it.q+' '+bun(it.u)}
 function brt(it){return f(it.p)+'/'+bun(it.w?it.pb:brate(it.u))}
@@ -1734,12 +1734,12 @@ var unBillDesign=0, unResumeDesign=0;
 var _billV0=billV;
 billV=function(u){
  var h=_billV0(u);
- return unPick('bill')+h+'<button type="button" class="add noprint" style="width:100%;margin-top:8px" onclick="unBillPdf()">⬇️ '+T3('பில் PDF Download','Download Bill PDF','बिल PDF डाउनलोड')+'</button>'+output('billpdfout');
+ return unPick('bill')+h+output('billpdfout');
 };
 window.unSetBillDesign=function(i){unBillDesign=i;billUpd();};
 var _billUpd0=billUpd;
 billUpd=function(){_billUpd0();var el=document.querySelector('#bv .bill');if(el){el.setAttribute('data-design',String(unBillDesign));el.style.borderRadius=(unBillDesign%2?0:14)+'px';el.style.borderColor=['#14213D','#0F766E','#7C3AED','#B45309','#BE123C','#1D4ED8','#166534','#334155','#9333EA','#0E7490'][unBillDesign];var head=el.querySelector('.bh');if(head){head.style.background=['#14213D','#0F766E','#7C3AED','#B45309','#BE123C','#1D4ED8','#166534','#334155','#9333EA','#0E7490'][unBillDesign];head.style.borderBottomColor=['#F2A900','#99F6E4','#DDD6FE','#FDE68A','#FECDD3','#BFDBFE','#BBF7D0','#CBD5E1','#E9D5FF','#A5F3FC'][unBillDesign]}}};
-window.unBillPdf=async function(){var el=document.querySelector('#bv .bill');if(!el){toast('Add bill items first');return}try{await h2c();var c=await html2canvas(el,{scale:2,backgroundColor:'#fff'}),b=mkPdf([{w:c.width,h:c.height,bytes:new Uint8Array(await (await toB(c,.95)).arrayBuffer())}],0,1);outUI('billpdfout',b,'Ungal-Nanban-Bill.pdf')}catch(e){toast('PDF export failed. Please try again.')}};
+window.unBillPdf=async function(){var el=document.querySelector('#bv .bill');if(!el){toast('Add bill items first');return}try{await h2c();var c=await html2canvas(el,{scale:2,backgroundColor:'#fff',ignoreElements:function(e){return e.classList.contains('del')}}),b=mkPdf([{w:c.width,h:c.height,bytes:new Uint8Array(await (await toB(c,.95)).arrayBuffer())}],0,1);outUI('billpdfout',b,'Ungal-Nanban-Bill.pdf')}catch(e){toast('PDF export failed. Please try again.')}};
 var _resV0=resV;
 resV=function(u){var h=_resV0(u);return unPick('res')+h};
 window.unSetResumeDesign=function(i){unResumeDesign=i;var el=document.querySelector('#rv .rs');if(!el)return;var colors=['#14213D','#0F766E','#7C3AED','#B45309','#BE123C','#1D4ED8','#166534','#334155','#9333EA','#0E7490'];el.style.borderTop='8px solid '+colors[i];el.style.borderRadius=(i%2?0:14)+'px';el.querySelectorAll('h3').forEach(function(x){x.style.borderBottomColor=colors[i]});var hd=el.querySelector('.rhd');if(hd){hd.style.background=colors[i];hd.style.borderRadius=i%2?'0':'14px 14px 0 0'}};
@@ -2093,7 +2093,7 @@ ln(u.bsub,'₹'+f(sub))+(da?ln(u.bdisc+' ('+BL.disc+'%)','-₹'+f(da)):'')+ln('G
 '<div class="g">'+ln(gl,'₹'+f(tot))+'</div>'+(paid?ln(T3('வாங்கியது','Paid','मिली रकम'),'₹'+f(paid))+ln(paid>tot?T3('மீதி தர வேண்டியது','Change to return','लौटानी रकम'):T3('பாக்கி','Balance due','बाकी'),'₹'+f(Math.abs(tot-paid))):'')+
 (rows?'<div style="font-size:11px;padding-top:4px">'+words(tot)+'</div>':'')+'</div><div class="bsign"><span>'+T3('வாடிக்கையாளர் கையொப்பம்','Customer signature','ग्राहक के हस्ताक्षर')+'</span><span>'+T3('கடைக்காரர் கையொப்பம்','Authorised signature','दुकानदार के हस्ताक्षर')+'</span></div><p class="ty">'+u.bty+'</p></div>';
 unApply('bill');
-var w=G2('bw');if(w){var L=[BL.shop||'Bill',BX.addr,BL.no].filter(Boolean).concat(BL.items.map(function(it,i){return (i+1)+'. '+d2(it.d)+' '+it.n+' - '+bqt(it)+' x '+brt(it)+' = '+f(bamt(it))}),BX.gst?['GST '+BX.gst+'%: Rs '+f(tax)]:[],['Grand Total: Rs '+f(tot)],paid?['Paid: Rs '+f(paid)+', Balance: Rs '+f(Math.max(0,tot-paid))]:[]);w.href='https://wa.me/?text='+L.map(encodeURIComponent).join('%0A')}};
+var w=G2('bw');if(w){var L=[BL.shop||(USR?USR.n:''),BX.addr,BL.no].filter(Boolean).concat(BL.items.map(function(it,i){return (i+1)+'. '+d2(it.d)+' '+it.n+' - '+bqt(it)+' x '+brt(it)+' = '+f(bamt(it))}),BX.gst?['GST '+BX.gst+'%: Rs '+f(tax)]:[],['Grand Total: Rs '+f(tot)],paid?['Paid: Rs '+f(paid)+', Balance: Rs '+f(Math.max(0,tot-paid))]:[]);w.href='https://wa.me/?text='+L.map(encodeURIComponent).join('%0A')}};
 
 /* QR with title */
 var q0=NV.qrx;NV.qrx=function(){var a=T3('QR தலைப்பு / பெயர் (எ.கா. கடை பெயர்)','QR title / name (e.g. shop name)','QR शीर्षक / नाम'),b=T3('கீழே வரும் குறிப்பு (விருப்பம்)','Note below QR (optional)','नीचे का नोट (वैकल्पिक)');
@@ -2204,7 +2204,7 @@ var bv=billV;billV=function(u){var s=cur(),h=bv(u);
 if(s[7])h=h.replace('<button type="button" class="add" onclick="billAdd()">','<input id="bx" placeholder="'+s[7]+'" aria-label="'+s[7]+'"><button type="button" class="add" onclick="billAdd()">');return h};
 var ba=window.billAdd;window.billAdd=function(){var n=BL.items.length,e=G2('bx'),v=e?e.value.trim():'';ba();if(v&&BL.items.length>n){BL.items[n].n+=' ['+cur()[7]+': '+v+']';e.value='';billUpd()}};
 var bu=billUpd;window.billUpd=billUpd=function(){bu();var el=document.querySelector('#bv .bill');if(!el)return;var s=cur();el.style.setProperty('--sc',s[6]);el.style.borderTopColor=s[6];
-var h=el.querySelector('.bh');if(h)h.innerHTML='<b>'+(esc(BL.shop)||U[lang].bill)+'</b><span>'+(BX.gstin?'TAX INVOICE (GST)':(BL.shop?U[lang].bill:''))+'</span>'};
+var h=el.querySelector('.bh');if(h)h.innerHTML='<b>'+(esc(BL.shop)||esc(USR?USR.n:''))+'</b><span>'+(BX.gstin?'TAX INVOICE (GST)':'')+'</span>'};
 
 /* EB estimate, two-monthly domestic */
 function eb(u){var free=u>500?100:200,sl=[[100,0],[200,0],[400,4.7],[500,6.3],[600,8.4],[800,9.45],[1000,10.5],[1e9,11.55]],p=0,r=[],t=0;
@@ -2672,30 +2672,42 @@ window.pgPdf=async function(m){await pdf0(m);var o=OB.po,box=G2('po');if(!o||!bo
  var b=document.createElement('button');b.type='button';b.className='add';b.style.cssText='width:100%;margin-top:8px';b.textContent='📤 '+L('PDF பகிர் (WhatsApp…)','Share PDF');b.onclick=function(){navigator.share({files:[f]}).catch(function(){})};box.appendChild(b)};
 })();
 </script>
-<style>.bill.bill[data-d]{--sc:var(--c)!important}.bill.bill[data-d] .bh b{color:inherit}
+<style>.bill.bill[data-d]{--sc:var(--c)!important}.bill.bill[data-d] .bh b{color:inherit}#bv .bill[data-d] .bh b{color:inherit}#bv .bill[data-d="7"] .bm{color:#e8f1ff}#bv .bill td:nth-child(2){white-space:nowrap}#bv .bill[data-d="2"] td{font-size:10px!important}
 @media print{html.wm::after{content:"உங்கள் நண்பன்";visibility:visible;position:fixed;left:0;right:0;top:42%;text-align:center;font:800 56px sans-serif;color:#64748b;opacity:.25;transform:rotate(-30deg);z-index:2147483647;pointer-events:none}}</style>
 <script>
-/* ===== watermark + ₹10 unlock ===== */
+/* ===== watermark for free users ===== */
 (function(){
-var paid=false;
-function off(){return paid||isPro()}
+function off(){return isPro()}
 function mark(){document.documentElement.classList.toggle('wm',!off())}
-async function chk(c){var m=/^w(\d+)\.([A-Za-z0-9_-]{86})$/.exec(c||'');if(!m||+m[1]*36e5<=Date.now())return false;
-try{var k=await crypto.subtle.importKey('jwk',SUB.pub,{name:'ECDSA',namedCurve:'P-256'},false,['verify']),sig=Uint8Array.from(atob(m[2].replace(/-/g,'+').replace(/_/g,'/')+'=='),function(x){return x.charCodeAt(0)});
-return await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,sig,new TextEncoder().encode('UN1|'+devId()+'|w|'+m[1]))}catch(e){return false}}
 function stamp(cv){var x=cv.getContext('2d'),w=cv.width,h=cv.height,s=Math.max(18,w/11),y;x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=.22;x.fillStyle='#64748b';x.textAlign='center';x.font='800 '+s+'px sans-serif';
 for(y=Math.min(h/2,s*3);y<h;y+=s*6){x.save();x.translate(w/2,y);x.rotate(-.4);x.fillText('உங்கள் நண்பன்',0,0);x.restore()}x.restore();return cv}
 var load=h2c;h2c=function(){return load().then(function(){if(window.html2canvas.wm)return;var o=window.html2canvas,n=function(el,opt){return o(el,opt).then(function(cv){return off()?cv:stamp(cv)})};n.wm=1;window.html2canvas=n})};
-window.wmSend=function(){var u=G2('wmu').value.replace(/\D/g,'');if(!/^\d{12}$/.test(u)){toast(lt(['12 இலக்க UTR எண்ணை உள்ளிடவும்','Enter the 12-digit UTR number','12 अंक का UTR नंबर डालें']));return}
-var m='Ungal Nanban Watermark\nPlan: Rs 10 [w]\nUTR: '+u+'\nMobile: '+(USR?USR.p:'')+'\nPhone ID: '+devId();if(SUB.wa)window.open('https://wa.me/'+SUB.wa+'?text='+encodeURIComponent(m),'_blank','noopener');else cpy(m)};
-window.wmOpen=async function(){var c=G2('wmc').value.replace(/\s/g,'');if(!await chk(c)){toast(lt(['குறியீடு தவறு / வேறு போனுக்கானது','Wrong code, or for another phone','कोड गलत है या दूसरे फ़ोन का है']));return}
-paid=true;try{localStorage.setItem('un_wm',c)}catch(e){}mark();render();toast('✅')};
-function box(){var a=G2('app');mark();if(!a||off()||view==='sub'||G2('wmbox')||!a.querySelector('[onclick*="rint"],[onclick*="Pdf"],[onclick*="Download"]'))return;
-var d=document.createElement('details');d.id='wmbox';d.className='noprint';d.style.margin='12px 0';
-d.innerHTML='<summary class="add" style="display:block;text-align:center">💧 '+lt(['Watermark நீக்க ₹10','Remove watermark ₹10','Watermark हटाएँ ₹10'])+'</summary>'+upiBtns(10)+'<img src="'+QR0+'" alt="UPI QR" style="display:block;width:100%;max-width:240px;margin:8px auto"><p>Phone ID: <b>'+devId()+'</b></p><input id="wmu" type="tel" maxlength="12" placeholder="'+lt(['12 இலக்க UTR எண்','12-digit UTR number','12 अंक का UTR'])+'"><button type="button" class="add" onclick="wmSend()">'+lt(['உரிமையாளருக்கு அனுப்பு','Send to owner','मालिक को भेजें'])+'</button><input id="wmc" autocapitalize="none" placeholder="'+lt(['திறப்புக் குறியீடு','Unlock code','अनलॉक कोड'])+'"><button type="button" class="add" onclick="wmOpen()">🔓 '+lt(['Watermark நீக்கு','Remove watermark','Watermark हटाएँ'])+'</button>';a.appendChild(d)}
-var rn=render;render=function(){rn();box()};
+var rn=render;render=function(){rn();mark()};
 window.addEventListener('beforeprint',mark);
-var c='';try{c=localStorage.getItem('un_wm')||''}catch(e){}chk(c).then(function(ok){paid=ok;mark();if(ok){var b=G2('wmbox');if(b)b.remove()}});mark();
+mark();
+})();
+</script>
+<script>
+/* ===== மின் கட்டணம் கால்குலேட்டர் (TNPDCL பக்கம் போல) ===== */
+(function(){
+var N={ta:'மின் கட்டணம் கால்குலேட்டர்',en:'Electricity Bill Calculator',hi:'बिजली बिल कैलकुलेटर'};
+for(var k in N)if(U[k])U[k].eb=N[k];
+function eb(u){var free=u>500?100:200,sl=[[100,0],[200,0],[400,4.7],[500,6.3],[600,8.4],[800,9.45],[1000,10.5],[1e9,11.55]],p=0,r=[],t=0;
+sl.forEach(function(x){var n=Math.min(u,x[0])-p;if(n>0){var rt=x[0]<=free?0:(x[0]===200?4.7:x[1]),a=n*rt;r.push([(p+1)+'–'+Math.min(u,x[0]),n,rt,a]);t+=a}p=x[0]});return {r:r,t:t}}
+window.ebCalc=function(){var u=parseFloat(G2('ebu').value),o=G2('ebo'),mo=G2('ebcy').value==='1',m=function(n){return '₹'+n.toFixed(2)};
+if(!(u>=0)){o.innerHTML='<p class="err">'+T3('பயன்படுத்திய யூனிட்டை உள்ளிடவும்','Enter consumed units','खपत यूनिट डालें')+'</p>';return}
+var f=mo?2:1,x=eb(u*f);
+o.innerHTML='<div class="ebb"><h3>'+T3('மின் கட்டண மதிப்பீடு','Electricity bill estimate','बिजली बिल अनुमान')+'</h3><table><tr><th>Slab</th><th>Units</th><th>Rate</th><th>₹</th></tr>'+x.r.map(function(r){var s=r[0].split('–');return '<tr><td>'+(mo?Math.ceil(s[0]/2)+'–'+s[1]/2:r[0])+'</td><td>'+r[1]/f+'</td><td>'+r[2].toFixed(2)+'</td><td>'+m(r[3]/f)+'</td></tr>'}).join('')+'</table><h2>'+T3('செலுத்த வேண்டியது','Amount payable','देय राशि')+': '+m(x.t/f)+'</h2></div><button type="button" class="add noprint" style="width:100%" onclick="window.print()">Print / PDF</button>'};
+var t0=tool;tool=function(v,t,u){if(v!=='eb')return t0(v,t,u);
+var row=function(l,c){return '<label style="display:block;font-weight:700;margin-top:10px">'+l+c+'</label>'},
+no=T3("வீட்டு இணைப்புக்குத் தேவையில்லை","Not required for Domestic","घरेलू के लिए ज़रूरी नहीं"),
+off=function(l){return row(l+' <small>('+no+')</small>','<input disabled>')};
+return '<button class="back" onclick="go(\'home\')">'+t.home+'</button><h2>⚡ '+u.eb+'</h2><form onsubmit="ebCalc();return false">'
++row('Tariff','<select><option>DOMESTIC (வீடு)</option></select>')
++row('Billing cycle *','<select id="ebcy"><option value="2">Bi-monthly (2 மாதம்)</option><option value="1">Monthly (1 மாதம்)</option></select>')
++off('Contracted load')+row('Consumed Units (பயன்படுத்திய யூனிட்)','<input id="ebu" type="number" min="0" inputmode="decimal">')+off('KVAH')+off('MD Reached')
++'<button type="submit" class="add" style="width:100%;margin-top:12px">Calculate</button></form><p class="empty">* '+T3('பில் காலம் 35 நாட்களுக்குக் குறைவு என்றால் Monthly தேர்வு செய்யுங்கள். இது மதிப்பீடு மட்டும்.','Choose Monthly if the billing cycle is under 35 days. Estimate only.','35 दिन से कम हो तो Monthly चुनें। केवल अनुमान।')+'</p><div id="ebo"></div>'};
+render();
 })();
 </script>
 </body>
