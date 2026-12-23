@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#14213D">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="claude:search" content="Ungal Nanban is a simple daily-life helper app for Tamil speakers. It has a home screen and an expense tracker where you add daily spending by category and see the monthly total. Works in Tamil, English and Hindi. Looks friendly, with big tappable tiles in navy and turmeric yellow. It also has an EMI calculator, location sharing, emergency and helpline numbers, nearby places on maps, bus, train and flight timing links, gas booking and bank balance numbers. It also scans documents, makes passport photos, creates signatures, and has trade calculators for masons, plumbers, electricians, welders, carpenters and painters, famous places of the selected district on the home screen, plus farming seasons and schemes, and livestock and pet care with district links, tailoring measurements with cutting diagrams, maths formulas with solved examples, driver and jewellery calculators, a multi-language dictionary, 100 house floor plans with 3D view and custom size, a kids zone with food, games and learning, and an About page.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">
 <style>
 :root{--bg:#F3F6FB;--card:#fff;--ink:#14213D;--mute:#5B6783;--line:#DCE3F0;--accent:#F2A900;--accent-ink:#14213D;--good:#1B8A5A;--bad:#C0392B;--head:#14213D;--head-ink:#fff;
@@ -293,6 +293,28 @@ h+='<h2>'+t.recent+'</h2>';
 var rec=items.slice().reverse().slice(0,30);
 h+=rec.length?rec.map(function(i){return '<div class="row"><div class="m"><b>'+t.c[i.c]+'</b><span>'+i.d+(i.n?' · '+esc(i.n):'')+'</span></div><span class="a">'+money(i.a)+'</span><button class="del" onclick="delItem('+i.id+')">'+t.del+'</button></div>'}).join(""):'<div class="empty">'+t.none+'</div>';
 }
+
+if(view==="home"){
+var ta=lang==="ta", hi=lang==="hi";
+var cityTitle=ta?"திருச்சிராப்பள்ளி":hi?"तिरुचिरापल्ली":"Tiruchirappalli";
+var secPlaces=ta?"நம் ஊரில் பிரபலமான இடங்கள்":hi?"हमारे शहर के प्रसिद्ध स्थान":"Famous Places in Our Area";
+var secFood=ta?"பிரபலமான உணவுகள்":hi?"प्रसिद्ध भोजन":"Famous Foods";
+var secKnown=ta?"இந்த ஊர் எதற்குப் பெயர் பெற்றது?":hi?"यह शहर किस लिए प्रसिद्ध है?":"What is This Place Famous For?";
+var more=ta?"மேலும் பார்க்க":hi?"और देखें":"See More";
+var places=ta?[
+["🛕","மலைக்கோட்டை","Rock Fort Temple"],["🏛️","ஸ்ரீரங்கம் கோவில்","Sri Ranganathaswamy Temple"],["💧","ஜம்புகேஸ்வரர் கோவில்","Jambukeswarar Temple"],["🌳","முக்கொம்பு","Mukkombu"]
+]:[
+["🛕","Rock Fort Temple","திருச்சி மலைக்கோட்டை"],["🏛️","Srirangam Temple","ஸ்ரீரங்கம்"],["💧","Jambukeswarar Temple","திருவானைக்காவல்"],["🌳","Mukkombu","முக்கொம்பு"]
+];
+var foods=ta?[["🍚","இட்லி"],["🥞","தோசை"],["🍛","பிரியாணி"],["🥘","கொத்து பரோட்டா"]]:[["🍚","Idli"],["🥞","Dosa"],["🍛","Biryani"],["🥘","Kothu Parotta"]];
+var known=ta?["காவிரி ஆறு மற்றும் கல்லணை","பழமையான கோவில்கள் மற்றும் ஆன்மிகச் சுற்றுலா","வரலாறு, பாரம்பரியம் மற்றும் கலாச்சாரம்","கல்வி மற்றும் பொறியியல் மையம்"]:["Kaveri River and the historic Kallanai Dam","Historic temples and spiritual tourism","Heritage, history and Tamil culture","Education and engineering hub"];
+var phtml=places.map(function(p){var q=encodeURIComponent(p[1]+" "+cityTitle);return '<a class="un-city-card" href="https://www.google.com/maps/search/?api=1&query='+q+'" target="_blank" rel="noopener"><span class="un-city-art">'+p[0]+'</span><b>'+p[1]+'</b><small>'+p[2]+'</small></a>'}).join("");
+var fhtml=foods.map(function(f){return '<div class="un-food-card"><span>'+f[0]+'</span><b>'+f[1]+'</b></div>'}).join("");
+h+='<style id="un-local-home-style">.un-local-wrap{margin:16px 0 18px;padding:13px 10px 15px;background:linear-gradient(180deg,#f3f8ff,#fff);border:1px solid #dceaff;border-radius:20px;box-shadow:0 5px 18px #174a8a12}.un-local-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:3px 1px 10px}.un-local-head h3{font-size:16px;line-height:1.3;margin:0;color:#123b83}.un-local-head a{font-size:12px;font-weight:800;color:#075bd5;text-decoration:none;white-space:nowrap}.un-local-city{font-size:12px;color:#53657b;margin:0 2px 12px}.un-local-row{display:grid;grid-auto-columns:minmax(128px,1fr);grid-auto-flow:column;gap:9px;overflow-x:auto;padding:1px 1px 8px;scroll-snap-type:x mandatory}.un-city-card{min-width:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid #dce5f3;border-radius:15px;background:white;text-decoration:none;color:#15243b;box-shadow:0 3px 9px #132c5010;scroll-snap-align:start}.un-city-art{height:83px;display:grid;place-items:center;font-size:42px;background:linear-gradient(135deg,#d9efff,#b8d9ff 55%,#e4f4e7)}.un-city-card b{font-size:13px;padding:7px 7px 1px;line-height:1.25}.un-city-card small{font-size:11px;color:#64748b;padding:2px 7px 8px;line-height:1.25}.un-food-card{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:13px 5px;border-radius:15px;border:1px solid #f3dfb5;background:linear-gradient(145deg,#fff8e8,#ffe8bf);scroll-snap-align:start}.un-food-card span{font-size:35px}.un-food-card b{font-size:13px;color:#3d2b16;text-align:center}.un-known{list-style:none;padding:12px;margin:0;border:1px solid #e6dcff;border-radius:16px;background:linear-gradient(120deg,#f5edff,#eaf4ff)}.un-known li{display:flex;gap:8px;align-items:flex-start;font-size:13px;font-weight:650;color:#27334c;padding:5px 1px;line-height:1.35}.un-known li:before{content:"✓";flex:0 0 19px;width:19px;height:19px;display:grid;place-items:center;border-radius:50%;background:#20a45a;color:white;font-size:12px;font-weight:900}.un-local-title{display:flex;align-items:center;gap:7px}.un-local-title i{font-style:normal;font-size:19px}</style>';
+h+='<section class="un-local-wrap"><div class="un-local-head"><h3>📍 '+secPlaces+'</h3><a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent("tourist places "+cityTitle)+'" target="_blank" rel="noopener">'+more+' ›</a></div><p class="un-local-city">📌 '+cityTitle+'</p><div class="un-local-row">'+phtml+'</div>';
+h+='<div class="un-local-head" style="margin-top:9px"><h3>🍽️ '+secFood+'</h3><a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent("famous food "+cityTitle)+'" target="_blank" rel="noopener">'+more+' ›</a></div><div class="un-local-row">'+fhtml+'</div>';
+h+='<div class="un-local-head" style="margin-top:9px"><h3>⭐ '+secKnown+'</h3></div><ul class="un-known">'+known.map(function(k){return '<li>'+k+'</li>'}).join("")+'</ul></section>';
+}
 document.getElementById("app").innerHTML=h+'<p class="ft">'+t.by+'</p>';if(view==="bill")billUpd();if(view==="near"||view==="sos"||view==="rat")nearInit();if(view==="loc")locInit();if(view==="res")resUpd();
 }
 function addItem(e){e.preventDefault();var t=T[lang],a=parseFloat(document.getElementById("amt").value);
@@ -415,7 +437,7 @@ var o='<section class="land-entry"><div class="land-banner">📍 '+T3('அரச
 o+='<p class="empty">'+T3('நான்கு பக்க அளவுகளை மீட்டரில் (m) உள்ளிடவும். A–C குறுக்கு அளவு விருப்பம்; கொடுத்தால் பரப்பு துல்லியமாக வரும்.','Enter the four sides in metres. The A–C diagonal is optional but gives an accurate area.','चारों सीमाओं और A–C विकर्ण को मीटर में दर्ज करें।')+'</p>';
 o+='<form onsubmit="return false" class="land-fields">';
 [[0,'வடக்கு (A–B)','North (A–B)'],[1,'தெற்கு (C–D)','South (C–D)'],[2,'கிழக்கு (B–C)','East (B–C)'],[3,'மேற்கு (D–A)','West (D–A)'],[4,'மூலைவிட்டம் (A–C)','Diagonal (A–C)']].forEach(function(x){
-o+='<label>'+T3(x[1],x[2])+' (m)<input id="s'+x[0]+'" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" oninput="sides()" style="width:100%;box-sizing:border-box"></label>';
+o+='<label>'+T3(x[1],x[2],['उत्तर (A–B)','दक्षिण (C–D)','पूर्व (B–C)','पश्चिम (D–A)','विकर्ण (A–C)'][x[0]])+' (m)<input id="s'+x[0]+'" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" oninput="sides()" style="width:100%;box-sizing:border-box"></label>';
 });
 o+='</form><button type="button" class="land-action" onclick="sides()">📐 '+T3('நில அளவைக் கணக்கிடு','CALCULATE LAND AREA','भूमि क्षेत्रफल निकालें')+'</button></section><div id="sres" aria-live="polite"><p class="empty">'+T3('அளவுகளை உள்ளிட்டதும் வரைபடமும் கணக்கும் இங்கே தோன்றும்.','Your drawing and calculation will appear here after entering measurements.','माप भरने के बाद नक्शा और गणना यहाँ दिखेगी।')+'</p></div>';
 o+='<p class="empty">'+T3('குறிப்பு: இது உள்ளிட்ட அளவுகளின் அடிப்படையிலான கணக்கீடு. அரசு FMB / சட்டப்பூர்வ சர்வேக்கு மாற்றாகாது.','Note: This calculation is based on entered dimensions and is not an official FMB/legal survey.','नोट: यह दर्ज माप पर आधारित गणना है, आधिकारिक FMB सर्वे नहीं।')+'</p>';
@@ -2711,10 +2733,10 @@ return '<button class="back" onclick="go(\'home\')">'+t.home+'</button><h2>⚡ '
 render();
 })();
 </script>
-\n<script id="un-security-family-fix">
+<script id="un-security-family-fix">
 (function(){
   var baseTool=window.tool;
-  var watchId=null, lastPoint=null, fenceRadius=0, fenceCenter=null;
+  var fenceOut=false, watchId=null, lastPoint=null, fenceRadius=0, fenceCenter=null;
   function escH(x){return String(x||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function read(k,d){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d))}catch(e){return d}}
   function write(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -2722,20 +2744,337 @@ render();
   function locError(e){alert('GPS Location கிடைக்கவில்லை: '+(e&&e.message||'Permission / GPS சரிபார்க்கவும்'))}
   function getPos(ok){if(!navigator.geolocation){alert('இந்த Browser-ல் GPS ஆதரவு இல்லை');return}if(!window.isSecureContext){alert('GPS பயன்பாட்டிற்கு HTTPS Website தேவை');return}navigator.geolocation.getCurrentPosition(function(p){ok({lat:p.coords.latitude,lon:p.coords.longitude,accuracy:p.coords.accuracy,speed:p.coords.speed,time:Date.now()})},locError,{enableHighAccuracy:true,timeout:20000,maximumAge:0})}
   function vehiclePage(t){return '<button class="back" onclick="view=\'home\';render()">'+(t.home||'Home')+'</button><h2>🛡️ Vehicle Security</h2><p class="empty">GPS Tracking இந்தப் பக்கத்தை திறந்து வைத்திருக்கும் வரை இயங்கும். உண்மையான Anti-Theft, Ignition, Engine Tampering, Vehicle Battery Alert-க்கு Bike GPS Tracker / Sensor தேவை.</p><div class="total" id="unVStatus">Security Mode: OFF</div><input id="unVName" placeholder="Vehicle name (My Bike)" style="width:100%;box-sizing:border-box;padding:12px;margin:7px 0"><input id="unVNo" placeholder="Vehicle number" style="width:100%;box-sizing:border-box;padding:12px;margin:7px 0"><button class="add" style="width:100%" onclick="unVAdd()">＋ Add Vehicle</button><div id="unVList" class="total" style="margin-top:8px"></div><button class="add" style="width:100%;margin-top:8px" onclick="unVStart()">▶ Start GPS Security / Live Tracking</button><button class="del" style="width:100%;margin-top:8px" onclick="unVStop()">■ Stop Tracking</button><div id="unVGps" class="total" style="margin-top:8px">GPS: Not started</div><div class="grid2" style="margin-top:8px"><button class="chp" onclick="unVSetFence(100)">Geo-fence 100m</button><button class="chp" onclick="unVSetFence(300)">Geo-fence 300m</button><button class="chp" onclick="unVSetFence(500)">Geo-fence 500m</button><button class="chp" onclick="unVClearFence()">Clear Geo-fence</button></div><div class="total" style="margin-top:8px"><b>Security Dashboard</b><div id="unVDash">Speed: -- · Ignition: Tracker தேவை · Engine Alert: Tracker தேவை · Battery: Tracker தேவை</div></div><button class="add" style="width:100%;margin-top:8px" onclick="unVShare()">📤 Share Vehicle Location</button><button class="add" style="width:100%;margin-top:8px" onclick="unVSOS()">🚨 Emergency SOS</button><h3>📍 Live Tracking History</h3><div id="unVHistory" class="total">No history yet</div><p class="empty">Ignition ON/OFF, Engine Tampering, Vehicle Battery மற்றும் உண்மையான Anti-Theft Alert-கள் GPS tracker hardware இணைத்த பிறகே செயல்படும். சாதாரண Phone GPS பைக்கின் அசைவைக் கண்டறியாது.</p>'}
-  function familyPage(t){return '<button class="back" onclick="view=\'home\';render()">'+(t.home||'Home')+'</button><h2>👨‍👩‍👧‍👦 Family Live Tracking</h2><p class="empty">குடும்ப உறுப்பினர்கள் ஒவ்வொருவரும் தங்கள் போனில் அனுமதி கொடுத்து Location பகிர வேண்டும். இந்த HTML-ல் தற்போது WhatsApp மூலம் Location Share / SOS செய்யலாம். பல போன்களுக்கு உண்மையான Live Sync அமைக்க Online Server தேவை.</p><input id="unFName" placeholder="உங்கள் பெயர்" style="width:100%;box-sizing:border-box;padding:12px;margin:7px 0"><input id="unFPhone" placeholder="Trusted family WhatsApp number (optional)" style="width:100%;box-sizing:border-box;padding:12px;margin:7px 0"><button class="add" style="width:100%" onclick="unFShare()">📍 Share My Live Location</button><button class="del" style="width:100%;margin-top:8px" onclick="unFSOS()">🚨 EMERGENCY SOS – Send Location</button><div id="unFStatus" class="total" style="margin-top:8px">Location not shared</div><button class="add" style="width:100%;margin-top:8px" onclick="window.open(\'tel:112\')">📞 Call Emergency 112</button><p class="empty">Privacy: உங்கள் அனுமதியுடன் மட்டுமே Location பகிரப்படும். WhatsApp பகிர்வு தனியாக அனுப்ப வேண்டும்.</p>'}
+  function familyPage(t){return '<button class="back" onclick="view=\'home\';render()">'+(t.home||'Home')+'</button><h2>👨‍👩‍👧‍👦 Family Live Tracking</h2><p class="empty">குடும்ப உறுப்பினர்கள் ஒவ்வொருவரும் தங்கள் போனில் அனுமதி கொடுத்து Location பகிர வேண்டும். இந்த HTML-ல் தற்போது WhatsApp மூலம் Location Share / SOS செய்யலாம். பல போன்களுக்கு உண்மையான Live Sync அமைக்க Online Server தேவை.</p><input id="unFName" placeholder="உங்கள் பெயர்" style="width:100%;box-sizing:border-box;padding:12px;margin:7px 0"><input id="unFPhone" placeholder="Trusted family WhatsApp number (optional)" style="width:100%;box-sizing:border-box;padding:12px;margin:7px 0"><button class="add" style="width:100%" onclick="unFShare()">📍 Share My Live Location</button><button class="del" style="width:100%;margin-top:8px" onclick="unFSOS()">🚨 EMERGENCY SOS – Send Location</button><div id="unFStatus" class="total" style="margin-top:8px">Location not shared</div><button class="add" style="width:100%;margin-top:8px" onclick="location.href=\'tel:112\'">📞 Call Emergency 112</button><p class="empty">Privacy: உங்கள் அனுமதியுடன் மட்டுமே Location பகிரப்படும். WhatsApp பகிர்வு தனியாக அனுப்ப வேண்டும்.</p>'}
   window.unVAdd=function(){var a=read('un_vehicles',[]);a.push({name:(document.getElementById('unVName')||{}).value||'My Bike',number:(document.getElementById('unVNo')||{}).value||'',added:new Date().toLocaleString()});write('un_vehicles',a);unVRefresh()};
   window.unVRefresh=function(){var a=read('un_vehicles',[]),e=document.getElementById('unVList');if(e)e.innerHTML=a.length?a.map(function(v,i){return '<div style="padding:5px">'+(i+1)+'. '+escH(v.name)+' '+escH(v.number)+'</div>'}).join(''):'No vehicle added yet';var h=read('un_vehicle_history',[]),he=document.getElementById('unVHistory');if(he)he.innerHTML=h.length?h.slice(0,12).map(function(p){return '<div style="padding:5px;border-bottom:1px solid #ddd">'+new Date(p.time).toLocaleString()+' · '+p.lat.toFixed(5)+', '+p.lon.toFixed(5)+' · <a target="_blank" href="'+maps(p)+'">Map</a></div>'}).join(''):'No history yet'};
-  window.unVStart=function(){if(watchId!==null)return;getPos(function(p){fenceCenter=fenceCenter||p;lastPoint=p;});if(!navigator.geolocation||!window.isSecureContext){alert('GPS-க்கு HTTPS மற்றும் Location Permission தேவை');return}watchId=navigator.geolocation.watchPosition(function(pos){var c=pos.coords,p={lat:c.latitude,lon:c.longitude,accuracy:c.accuracy,speed:c.speed,time:Date.now()};lastPoint=p;var h=read('un_vehicle_history',[]);h.unshift(p);write('un_vehicle_history',h.slice(0,100));var kmh=c.speed==null?'--':(c.speed*3.6).toFixed(1)+' km/h';var g=document.getElementById('unVGps');if(g)g.innerHTML='GPS: '+p.lat.toFixed(6)+', '+p.lon.toFixed(6)+' · Accuracy '+Math.round(p.accuracy)+'m · <a target="_blank" href="'+maps(p)+'">Open Map</a>';var d=document.getElementById('unVDash');if(d)d.textContent='Speed: '+kmh+' · Ignition: Tracker தேவை · Engine Alert: Tracker தேவை · Battery: Tracker தேவை';var st=document.getElementById('unVStatus');if(st)st.textContent='Security Mode: ON · GPS tracking active';if(fenceCenter&&fenceRadius){var R=6371000,rad=Math.PI/180,dl=(p.lat-fenceCenter.lat)*rad,dn=(p.lon-fenceCenter.lon)*rad,q=Math.sin(dl/2)**2+Math.cos(fenceCenter.lat*rad)*Math.cos(p.lat*rad)*Math.sin(dn/2)**2,dist=2*R*Math.atan2(Math.sqrt(q),Math.sqrt(1-q));if(dist>fenceRadius)alert('⚠️ Geo-fence Alert: வாகனம் பாதுகாப்பு எல்லையைத் தாண்டியிருக்கலாம். Distance '+Math.round(dist)+'m')}} ,locError,{enableHighAccuracy:true,maximumAge:3000,timeout:20000});};
+  window.unVStart=function(){if(watchId!==null)return;getPos(function(p){fenceCenter=fenceCenter||p;lastPoint=p;});if(!navigator.geolocation||!window.isSecureContext){alert('GPS-க்கு HTTPS மற்றும் Location Permission தேவை');return}watchId=navigator.geolocation.watchPosition(function(pos){var c=pos.coords,p={lat:c.latitude,lon:c.longitude,accuracy:c.accuracy,speed:c.speed,time:Date.now()};lastPoint=p;var h=read('un_vehicle_history',[]);h.unshift(p);write('un_vehicle_history',h.slice(0,100));var kmh=c.speed==null?'--':(c.speed*3.6).toFixed(1)+' km/h';var g=document.getElementById('unVGps');if(g)g.innerHTML='GPS: '+p.lat.toFixed(6)+', '+p.lon.toFixed(6)+' · Accuracy '+Math.round(p.accuracy)+'m · <a target="_blank" href="'+maps(p)+'">Open Map</a>';var d=document.getElementById('unVDash');if(d)d.textContent='Speed: '+kmh+' · Ignition: Tracker தேவை · Engine Alert: Tracker தேவை · Battery: Tracker தேவை';var st=document.getElementById('unVStatus');if(st)st.textContent='Security Mode: ON · GPS tracking active';if(fenceCenter&&fenceRadius){var R=6371000,rad=Math.PI/180,dl=(p.lat-fenceCenter.lat)*rad,dn=(p.lon-fenceCenter.lon)*rad,q=Math.sin(dl/2)**2+Math.cos(fenceCenter.lat*rad)*Math.cos(p.lat*rad)*Math.sin(dn/2)**2,dist=2*R*Math.atan2(Math.sqrt(q),Math.sqrt(1-q));if(dist<=fenceRadius)fenceOut=false;else if(!fenceOut&&(fenceOut=true))alert('⚠️ Geo-fence Alert: வாகனம் பாதுகாப்பு எல்லையைத் தாண்டியிருக்கலாம். Distance '+Math.round(dist)+'m')}} ,locError,{enableHighAccuracy:true,maximumAge:3000,timeout:20000});};
   window.unVStop=function(){if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;var s=document.getElementById('unVStatus');if(s)s.textContent='Security Mode: OFF';};
-  window.unVSetFence=function(r){getPos(function(p){fenceCenter=p;fenceRadius=r;alert('Geo-fence '+r+'m அமைக்கப்பட்டது. இந்தப் பக்கத்தில் GPS tracking இயங்கும்போது மட்டும் கண்காணிக்கப்படும்.');});};window.unVClearFence=function(){fenceCenter=null;fenceRadius=0;alert('Geo-fence நீக்கப்பட்டது')};
-  window.unVShare=function(){getPos(function(p){var txt='My vehicle location: '+maps(p);window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')})};window.unVSOS=function(){getPos(function(p){var txt='🚨 Vehicle emergency! My location: '+maps(p);window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')})};
+  window.unVSetFence=function(r){getPos(function(p){fenceCenter=p;fenceRadius=r;fenceOut=false;if(watchId===null)window.unVStart();alert('Geo-fence '+r+'m அமைக்கப்பட்டது. இந்தப் பக்கத்தில் GPS tracking இயங்கும்போது மட்டும் கண்காணிக்கப்படும்.');});};window.unVClearFence=function(){fenceCenter=null;fenceRadius=0;alert('Geo-fence நீக்கப்பட்டது')};
+  window.unVShareOld=function(){getPos(function(p){var txt='My vehicle location: '+maps(p);window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')})};window.unVSOS=function(){getPos(function(p){var txt='🚨 Vehicle emergency! My location: '+maps(p);window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')})};
   window.unFShare=function(){getPos(function(p){var n=(document.getElementById('unFName')||{}).value||'Family member',url=maps(p),e=document.getElementById('unFStatus');if(e)e.textContent='Location ready: '+p.lat.toFixed(6)+', '+p.lon.toFixed(6);var phone=(document.getElementById('unFPhone')||{}).value.replace(/\D/g,'');window.open(phone?'https://wa.me/'+phone+'?text='+encodeURIComponent(n+' live location: '+url):'https://wa.me/?text='+encodeURIComponent(n+' location: '+url),'_blank')})};
   window.unFSOS=function(){getPos(function(p){var n=(document.getElementById('unFName')||{}).value||'Family member',txt='🚨 EMERGENCY SOS from '+n+'. I need help. My location: '+maps(p);window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')})};
   var oldTool=window.tool;window.tool=function(v,t,u){if(v==='vehicleSec')return vehiclePage(t);if(v==='familyTrack')return familyPage(t);return oldTool?oldTool(v,t,u):''};
-  var oldRender=window.render;window.render=function(){oldRender();if(!window.USR&&typeof USR==='undefined')return;if(view==='home'){var grid=document.querySelector('#app .grid');if(grid){[['vehicleSec','🛡️','Vehicle Security'],['familyTrack','👨‍👩‍👧‍👦','Family Live Tracking']].forEach(function(x){if(!grid.querySelector('[data-security-tile="'+x[0]+'"]')){var b=document.createElement('button');b.className='tile';b.setAttribute('data-security-tile',x[0]);b.innerHTML='<span class="ic">'+x[1]+'</span>'+x[2];b.onclick=function(){view=x[0];render()};grid.appendChild(b)}})}}else if(view==='vehicleSec')unVRefresh();};
+  var oldRender=window.render;window.render=function(){oldRender();if(!window.USR&&typeof USR==='undefined')return;if(view==='home'){var grid=document.querySelector('#app .grid');if(grid){[['vehicleSec','🛡️','Vehicle Security'],['familyTrack','👨‍👩‍👧‍👦','Family Live Tracking']].forEach(function(x){if(!grid.querySelector('[data-security-tile="'+x[0]+'"]')){var b=document.createElement('button');b.className='tile';b.setAttribute('data-security-tile',x[0]);b.innerHTML='<span class="ic">'+x[1]+'</span>'+x[2];b.onclick=function(){view=x[0];render()};grid.appendChild(b)}})}}else if(view==='vehicleSec'){unVRefresh();if(watchId!==null)document.getElementById('unVStatus').textContent='Security Mode: ON · GPS tracking active'}else if(view==='familyTrack')unFLoad();};
   if(typeof render==='function')render();
 })();
 </script>
 
+
+<style id="un-professional-navigation">
+:root{--un-nav-h:68px;--un-nav-bg:#ffffff;--un-nav-ink:#243247;--un-nav-active:#0b6ea8}
+html{width:100%;min-width:0;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y}
+body{width:100%;min-width:0;margin:0;overflow-x:hidden;padding-bottom:calc(var(--un-nav-h) + env(safe-area-inset-bottom) + 12px)}
+#app{width:100%;max-width:100%;min-width:0;overflow-wrap:anywhere}
+#app input,#app textarea,#app select{font-size:16px!important;max-width:100%}
+#unBottomNav{position:fixed;z-index:99999;left:0;right:0;bottom:0;min-height:var(--un-nav-h);padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;background:var(--un-nav-bg);border-top:1px solid #dce3ec;box-shadow:0 -5px 22px rgba(20,35,55,.10);}
+#unBottomNav button{border:0;background:transparent;color:#526071;border-radius:15px;min-width:0;min-height:52px;padding:4px 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:600 11px/1.2 system-ui,-apple-system,sans-serif;cursor:pointer;touch-action:manipulation}
+#unBottomNav button .un-ico{font-size:22px;line-height:1.1;font-weight:500}
+#unBottomNav button.active{background:#e5f3fc;color:var(--un-nav-active)}
+#unBottomNav button:focus-visible{outline:2px solid var(--un-nav-active);outline-offset:1px}
+.un-nav-page{padding:12px 4px 18px;min-height:48vh}
+.un-nav-page h2{margin:8px 0 14px}
+.un-nav-search{display:block;width:100%;box-sizing:border-box;border:1px solid #d4deea;border-radius:14px;background:#f5f8fc;padding:13px 15px;margin:10px 0 14px;font-size:16px!important;outline:none}
+.un-nav-search:focus{border-color:#2387bd;box-shadow:0 0 0 3px rgba(35,135,189,.12)}
+.un-saved-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.un-saved-list button{border:1px solid #e1e7ef;border-radius:14px;background:#fff;color:#182536;padding:14px 10px;min-height:76px;text-align:left;font:600 14px/1.35 inherit;box-shadow:0 3px 10px rgba(20,35,55,.05)}
+.un-saved-list button span{display:block;font-size:22px;margin-bottom:5px}
+.un-profile-card{background:#fff;border:1px solid #e3e9f0;border-radius:18px;padding:18px;margin:10px 0;box-shadow:0 4px 18px rgba(20,35,55,.05)}
+.un-profile-card .un-avatar{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:#e7f3fb;color:#126b9b;font-size:25px;margin-bottom:10px}
+.un-profile-card button{border:0;border-radius:12px;padding:11px 15px;margin:5px 5px 0 0;background:#eaf3f9;color:#174d70;font-weight:600}
+.un-fav-mark{position:absolute;right:7px;top:7px;z-index:2;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.94);box-shadow:0 1px 6px #0002;font-size:17px;line-height:1}
+#app .grid .tile{position:relative;touch-action:manipulation}
+@media(min-width:760px){#unBottomNav{left:50%;right:auto;transform:translateX(-50%);width:min(100%,720px);border-left:1px solid #dce3ec;border-right:1px solid #dce3ec;border-radius:16px 16px 0 0}}
+@media(prefers-reduced-motion:reduce){#unBottomNav *{scroll-behavior:auto!important;transition:none!important}}
+</style>
+<script id="un-professional-navigation-script">
+(function(){
+  var mode='home', saved={};
+  try{saved=JSON.parse(localStorage.getItem('un_nav_saved')||'{}')||{}}catch(e){saved={}}
+  function persist(){try{localStorage.setItem('un_nav_saved',JSON.stringify(saved))}catch(e){}}
+  function label(el){return (el.innerText||el.textContent||'').replace(/\s+/g,' ').trim()}
+  function tileId(el){
+    var raw=el.getAttribute('onclick')||'',m=raw.match(/go\(['"]([^'"]+)['"]\)/);
+    if(m)return m[1];
+    var d=el.getAttribute('data-security-tile');if(d)return d;
+    return '';
+  }
+  function icon(el){var n=el.querySelector('.ic');return n?label(n):'📱'}
+  function buildNav(){
+    var old=document.getElementById('unBottomNav');if(old)old.remove();
+    var nav=document.createElement('nav');nav.id='unBottomNav';nav.setAttribute('aria-label','App navigation');
+    var items=[['home','<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z"/></svg>',T3('முகப்பு','Home','होम')],['apps','<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>',T3('செயலிகள்','Apps','ऐप्स')],['search','<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M10 2a8 8 0 1 0 4.9 14.300L20.600 22 22 20.600l-5.700-5.700A8 8 0 0 0 10 2zm0 2.500a5.500 5.500 0 1 1 0 11 5.500 5.500 0 0 1 0-11z"/></svg>',T3('தேடல்','Search','खोज')],['saved','<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M5 2h14v20l-7-4-7 4z"/></svg>',T3('சேமித்தவை','Saved','सेव किए')],['profile','<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5 0-9 2.500-9 6v2h18v-2c0-3.500-4-6-9-6z"/></svg>',T3('சுயவிவரம்','Profile','प्रोफ़ाइल')]];
+    items.forEach(function(it){var b=document.createElement('button');b.type='button';b.className=mode===it[0]?'active':'';b.setAttribute('aria-current',mode===it[0]?'page':'false');b.innerHTML='<span class="un-ico" aria-hidden="true">'+it[1]+'</span><span>'+it[2]+'</span>';b.addEventListener('click',function(){mode=it[0];if(mode==='home'||mode==='apps'||mode==='search'||mode==='saved'||mode==='profile'){view='home';render()} });nav.appendChild(b)});
+    document.body.appendChild(nav);
+  }
+  function decorateTiles(app){
+    var tiles=app.querySelectorAll('.grid .tile');
+    tiles.forEach(function(el){
+      var id=tileId(el);if(!id||el.querySelector('.un-fav-mark'))return;
+      var b=document.createElement('button');b.type='button';b.className='un-fav-mark';b.title=T3('சேமிக்கவும்','Save app','ऐप सेव करें');b.setAttribute('aria-label',b.title);b.textContent=saved[id]?'★':'☆';
+      b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();if(saved[id])delete saved[id];else saved[id]={name:label(el),icon:icon(el)};persist();b.textContent=saved[id]?'★':'☆';b.title=saved[id]?T3('சேமிக்கப்பட்டது','Saved','सेव किया गया'):T3('சேமிக்கவும்','Save app','ऐप सेव करें');});
+      el.appendChild(b);
+    });
+  }
+  function showSearch(app){
+    var page=document.createElement('section');page.className='un-nav-page';
+    page.innerHTML='<h2>'+T3('செயலிகளைத் தேடுங்கள்','Find an app','ऐप खोजें')+'</h2><input class="un-nav-search" id="unNavSearch" type="search" autocomplete="off" placeholder="'+T3('செயலி பெயரை உள்ளிடுங்கள்','Search apps and tools','ऐप या टूल खोजें')+'" aria-label="Search apps">';
+    var grid=app.querySelector('.grid');if(grid){page.appendChild(grid);var inp=page.querySelector('input');inp.addEventListener('input',function(){var q=inp.value.toLocaleLowerCase();grid.querySelectorAll('.tile').forEach(function(t){t.style.display=label(t).toLocaleLowerCase().includes(q)?'':'none'})});}
+    app.innerHTML='';app.appendChild(page);setTimeout(function(){var x=document.getElementById('unNavSearch');if(x)x.focus({preventScroll:true})},30);
+  }
+  function showSaved(app){
+    var page=document.createElement('section');page.className='un-nav-page';
+    var keys=Object.keys(saved);page.innerHTML='<h2>'+T3('சேமித்த செயலிகள்','Saved apps','सेव किए गए ऐप')+'</h2>';
+    if(!keys.length){page.insertAdjacentHTML('beforeend','<p class="empty">'+T3('செயலியில் உள்ள ☆ குறியை அழுத்தி உங்களுக்கு தேவையானவற்றை சேமிக்கலாம்.','Tap the ☆ on any app to save it here.','किसी ऐप पर ☆ दबाकर उसे यहां सेव करें।')+'</p>')}
+    else{var list=document.createElement('div');list.className='un-saved-list';keys.forEach(function(k){var v=saved[k]||{},b=document.createElement('button');b.type='button';b.innerHTML='<span>'+String(v.icon||'📱')+'</span>'+String(v.name||k)+'　★';b.addEventListener('click',function(){mode='home';go(k)});list.appendChild(b)});page.appendChild(list)}
+    app.innerHTML='';app.appendChild(page);
+  }
+  function showProfile(app){
+    var name=(window.USR&&USR.n)||T3('பயனர்','User','उपयोगकर्ता');
+    app.innerHTML='<section class="un-nav-page"><h2>'+T3('உங்கள் கணக்கு','Your account','आपका खाता')+'</h2><div class="un-profile-card"><div class="un-avatar">♙</div><strong>'+String(name).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})+'</strong><p>'+T3('Ungal Nanban பயனர்','Ungal Nanban member','Ungal Nanban सदस्य')+'</p><p>'+T3('மொழி','Language','भाषा')+':</p><button type="button" data-lang="ta">தமிழ்</button><button type="button" data-lang="en">English</button><button type="button" data-lang="hi">हिन्दी</button><p><button type="button" id="unNavLogout">'+T3('வெளியேறு','Log out','लॉग आउट')+'</button></p></div></section>';
+    app.querySelectorAll('[data-lang]').forEach(function(b){b.addEventListener('click',function(){lang=b.getAttribute('data-lang');render()})});
+    var out=app.querySelector('#unNavLogout');if(out)out.addEventListener('click',function(){mode='home';logout()});
+  }
+  var baseRender=window.render;
+  window.render=function(){
+    baseRender.apply(this,arguments);
+    var app=document.getElementById('app');if(!app)return;
+    if(!window.USR){var n=document.getElementById('unBottomNav');if(n)n.remove();return}
+    if(view==='home'){
+      decorateTiles(app);
+      if(mode==='search')showSearch(app);
+      else if(mode==='saved')showSaved(app);
+      else if(mode==='profile')showProfile(app);
+      else if(mode==='apps'){
+        var g=app.querySelector('.grid');if(g){var h=document.createElement('h2');h.className='un-apps-heading';h.textContent=T3('அனைத்து செயலிகளும்','All apps','सभी ऐप');g.parentNode.insertBefore(h,g)}
+      }
+    }
+    buildNav();
+  };
+  // Re-run the existing app renderer once so the navigation is present immediately.
+  if(typeof window.render==='function')window.render();
+})();
+</script>
+
+<style id="un-nav-screens">
+#unBottomNav button.active{background:transparent;color:#0a3fd1;border-bottom:3px solid #0a3fd1;border-radius:4px}
+.un-appbar{display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,#0a2fb8,#1565e8);color:#fff;border-radius:18px;padding:14px}
+.un-appbar h1{margin:0;font-size:1.3rem;flex:1}
+.un-appbar button{background:none;border:0;color:#fff;font-size:1.6rem;cursor:pointer;padding:0 6px}
+.un-chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px}
+.un-chips button{flex:1;border:1px solid #c9d6f5;background:#fff;color:#14213D;border-radius:12px;padding:8px 10px;font:600 13px inherit;white-space:nowrap}
+.un-chips button[aria-pressed=true]{background:#0a3fd1;color:#fff}
+#app.un-apps .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#app.un-apps .grid .tile{grid-column:auto;flex-direction:column;min-height:108px;padding:28px 4px 10px;font-size:.8rem;gap:6px;color:#14213D;border-color:transparent}
+#app.un-apps .grid .tile:nth-child(6n+1){background:#e3f8e8}#app.un-apps .grid .tile:nth-child(6n+2){background:#ffe3ea}#app.un-apps .grid .tile:nth-child(6n+3){background:#dcf7d9}
+#app.un-apps .grid .tile:nth-child(6n+4){background:#fff0da}#app.un-apps .grid .tile:nth-child(6n+5){background:#dbeeff}#app.un-apps .grid .tile:nth-child(6n){background:#eee3ff}
+.un-explore{display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;border:0;border-radius:18px;padding:14px;background:linear-gradient(110deg,#0a2fb8,#1565e8);color:#fff;font:700 1rem inherit;text-align:left;cursor:pointer}
+.un-explore b{margin-left:auto;background:#ffd21f;color:#14213D;border-radius:99px;padding:8px 14px;white-space:nowrap}
+</style>
+<script id="un-nav-screens-script">
+(function(){
+var cat='all';
+var G={tools:'cal bill sqft land int sig scan pass pdfx ocrx qrx lockx res trd tlr mth drv jwl hom cur exp',
+util:'eb tips rem med kdn pay dic kid wx aix talk',
+serv:'vehicleSec familyTrack sos near trv gas bnk rat agr liv gov'};
+function tab(n){var b=document.querySelectorAll('#unBottomNav button')[n];if(b)b.click();window.scrollTo(0,0)}
+function idOf(t){var m=(t.getAttribute('onclick')||'').match(/(?:go|favTap)\('(\w+)'\)/);return m?m[1]:(t.getAttribute('data-security-tile')||'')}
+var base=window.render;
+window.render=function(){
+  base.apply(this,arguments);
+  var app=document.getElementById('app');app.classList.remove('un-apps');
+  var btns=document.querySelectorAll('#unBottomNav button'),grid=app.querySelector('.grid');
+  if(!window.USR||view!=='home'||!grid||!btns.length)return;
+  var search=app.querySelector('input[type=search][aria-label="Search"]');
+  if(btns[0].classList.contains('active')){
+    grid.style.display='none';if(search)search.parentNode.style.display='none';
+    var x=document.createElement('button');x.type='button';x.className='un-explore';
+    x.innerHTML='<span>📣</span><span>'+T3('மேலும் செயலிகளைப் பாருங்கள்','Explore more apps','और ऐप देखें')+'</span><b>'+T3('பார்','Explore','देखें')+' ›</b>';
+    x.onclick=function(){tab(1)};var ft=app.querySelector('.ft');
+  }else if(btns[1].classList.contains('active')){
+    app.classList.add('un-apps');
+    var bar=document.createElement('div');bar.className='un-appbar';
+    bar.innerHTML='<button type="button" aria-label="Back">←</button><h1>▦ '+T3('அனைத்து செயலிகள்','All Apps','सभी ऐप')+'</h1>';
+    bar.firstChild.onclick=function(){tab(0)};
+    var chips=document.createElement('div');chips.className='un-chips';
+    [['all',T3('அனைத்தும்','All','सभी')],['tools',T3('கருவிகள்','Tools','टूल्स')],['util',T3('பயன்பாடு','Utilities','उपयोगी')],['serv',T3('சேவைகள்','Services','सेवाएँ')]].forEach(function(c){
+      var b=document.createElement('button');b.type='button';b.textContent=c[1];b.dataset.c=c[0];
+      b.onclick=function(){cat=c[0];apply()};chips.appendChild(b)});
+    function apply(){
+      grid.querySelectorAll('.tile').forEach(function(t){t.hidden=cat!=='all'&&(' '+G[cat]+' ').indexOf(' '+idOf(t)+' ')<0;t.style.visibility='';if(t.hidden)t.style.setProperty('display','none','important');else t.style.removeProperty('display')});
+      chips.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.c===cat)});
+    }
+    while(app.firstChild&&!app.firstChild.contains(grid)&&app.firstChild!==grid&&!(search&&app.firstChild.contains(search))&&!(app.firstChild.classList&&app.firstChild.classList.contains('due')))app.removeChild(app.firstChild);
+    var h=app.querySelector('.un-apps-heading');if(h)h.remove();
+    app.insertBefore(chips,app.firstChild);app.insertBefore(bar,chips);apply();
+  }
+};
+window.render();
+})();
+</script>
+<style>.un-fav-mark,#app .star,#app button[aria-label="Favourites"]{display:none!important}
+.un-ph{background:linear-gradient(120deg,#0a2fb8,#1565e8);color:#fff;border-radius:18px;padding:18px;text-align:center}
+.un-ph label{display:grid;place-items:center;width:92px;height:92px;margin:0 auto 8px;border-radius:50%;background:#fff;color:#0a2fb8;font-size:2.2rem;font-weight:700;overflow:hidden;cursor:pointer}
+.un-ph img{width:100%;height:100%;object-fit:cover}.un-ph input{display:none}.un-ph div{font-weight:700;font-size:1.2rem}
+.un-profile-card .un-avatar,.un-profile-card strong,.un-profile-card strong+p{display:none}
+.un-sp{background:#eee3ff;color:#14213D;border-radius:14px;padding:12px;margin-top:12px;font-weight:600}
+.un-item{display:flex;gap:8px;align-items:center}.un-item span{flex:1;overflow-wrap:anywhere}</style>
+<script>(function(){
+var SP={'ariyalur':'சிமெண்ட், முந்திரி|Cement and cashew','chengalpattu':'மாமல்லபுரம் கற்சிற்பம்|Stone sculpture','chennai':'ஆட்டோமொபைல், ஐடி, கடற்கரை|Automobiles, IT, beaches','coimbatore':'பருத்தி ஆலை, மோட்டார் பம்ப்|Textiles and motor pumps','cuddalore':'பலா, முந்திரி|Jackfruit and cashew','dharmapuri':'மாம்பழம், ஒகேனக்கல் அருவி|Mangoes, Hogenakkal falls','dindigul':'பூட்டு, பிரியாணி|Locks and biryani','erode':'மஞ்சள், ஜவுளி|Turmeric and textiles','kallakurichi':'நெல், கரும்பு|Paddy and sugarcane','kancheepuram':'பட்டுச் சேலை, கோவில்கள்|Silk sarees and temples','kanniyakumari':'முக்கடல் சங்கமம், ரப்பர்|Meeting of seas, rubber','karur':'வீட்டு ஜவுளி, பேருந்து பாடி|Home textiles, bus bodies','krishnagiri':'மாம்பழம், ரோஜா|Mangoes and roses','madurai':'மல்லிகை, மீனாட்சி அம்மன் கோவில்|Jasmine, Meenakshi temple','mayiladuthurai':'கோவில்கள், நெல்|Temples and paddy','nagapattinam':'மீன்பிடி, வேளாங்கண்ணி|Fishing, Velankanni','namakkal':'முட்டை, லாரி பாடி|Eggs and lorry bodies','nilgiris':'தேயிலை, மலைவாசஸ்தலம்|Tea and hill stations','perambalur':'சின்ன வெங்காயம், மக்காச்சோளம்|Small onion and maize','pudukkottai':'சித்தன்னவாசல் ஓவியம், பலா|Sittanavasal paintings, jackfruit','ramanathapuram':'ராமேஸ்வரம், குண்டு மிளகாய்|Rameswaram, mundu chilli','ranipet':'தோல் தொழில்|Leather industry','salem':'மாம்பழம், இரும்பு எஃகு|Mangoes and steel','sivaganga':'செட்டிநாடு சமையல், கட்டிடக்கலை|Chettinad food and houses','tenkasi':'குற்றால அருவி|Courtallam falls','thanjavur':'பெரிய கோவில், தலையாட்டி பொம்மை|Big Temple, dancing dolls','theni':'வாழை, ஏலக்காய்|Banana and cardamom','thoothukudi':'முத்து, உப்பு, துறைமுகம்|Pearls, salt, port','tiruchirappalli':'மலைக்கோட்டை, கல்லணை|Rock Fort, Kallanai','tirunelveli':'அல்வா, நெல்லையப்பர் கோவில்|Halwa, Nellaiappar temple','tirupathur':'தோல், சந்தனம்|Leather and sandalwood','tiruppur':'பின்னலாடை|Knitwear','tiruvallur':'தொழிற்சாலைகள், ஏரிகள்|Industries and lakes','tiruvannamalai':'அண்ணாமலையார் கோவில், கிரிவலம்|Annamalaiyar temple, girivalam','tiruvarur':'ஆழித்தேர், நெல்|Temple chariot and paddy','vellore':'வேலூர் கோட்டை|Vellore Fort','viluppuram':'செஞ்சிக் கோட்டை|Gingee Fort','virudhunagar':'பட்டாசு, தீப்பெட்டி|Fireworks and matches'};
+var tabName='photo';
+var TABS=[['photo','Photo','image/*'],['pdf','PDF','application/pdf'],['qr','QR','image/*'],['bill','Bill','image/*,application/pdf,.html'],['resume','Resume','.pdf,.doc,.docx,.html'],['code','Code','']];
+function db(mode,fn){var r=indexedDB.open('un_saved',1);r.onupgradeneeded=function(){r.result.createObjectStore('i',{keyPath:'id'})};r.onsuccess=function(){var tx=r.result.transaction('i',mode),q=fn(tx.objectStore('i'));tx.oncomplete=function(){fn.done&&fn.done(q.result)};tx.onerror=tx.onabort=fail};r.onerror=fail}
+function fail(){toast(T3('சேமிக்க முடியவில்லை','Could not save','सेव नहीं हुआ'))}
+function run(mode,op,done){var f=function(s){return op(s)};f.done=done;db(mode,f)}
+function put(type,name,data,done){run('readwrite',function(s){return s.put({id:Date.now()+Math.random(),u:USR.p,type:type,name:name,data:data})},done)}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+function saved(app){
+ var stars=app.querySelector('.un-saved-list'),page=el('section','un-nav-page');
+ page.appendChild(el('h2','',T3('சேமித்தவை','Saved','सेव किए')));
+ var chips=el('div','un-chips'),list=el('div'),add=el('div');
+ TABS.forEach(function(t){var b=el('button','',t[1]);b.type='button';b.setAttribute('aria-pressed',t[0]===tabName);b.onclick=function(){tabName=t[0];render()};chips.appendChild(b)});
+ var t=TABS.filter(function(x){return x[0]===tabName})[0];
+ if(tabName==='code'){var ta=el('textarea'),ok=el('button','add',T3('சேமி','Save','सेव'));ta.placeholder='Code';ok.type='button';ok.onclick=function(){if(ta.value.trim())put('code',ta.value.trim().slice(0,40),ta.value,render)};add.append(ta,ok)}
+ else{var f=el('input');f.type='file';f.accept=t[2];f.onchange=function(){var x=f.files[0];if(x)put(t[0],x.name,x,render)};add.appendChild(f)}
+ page.append(chips,add,list);
+ app.innerHTML='';app.appendChild(page);
+ run('readonly',function(s){return s.getAll()},function(all){
+  var m=all.filter(function(i){return i.u===USR.p&&i.type===tabName}).reverse();
+  if(!m.length)list.appendChild(el('p','empty',T3('இன்னும் எதுவும் இல்லை','Nothing saved yet','अभी कुछ नहीं')));
+  m.forEach(function(i){var row=el('div','row un-item');row.appendChild(el('span','',i.name));
+   var o=el('button','del',i.type==='code'?'Copy':'⬇');o.onclick=function(){if(i.type==='code'){cpy(i.data);return}var a=el('a');a.href=URL.createObjectURL(i.data);a.download=i.name;a.click()};
+   var d=el('button','del','✕');d.onclick=function(){if(confirm(T3('நீக்கவா?','Delete?','हटाएं?')))run('readwrite',function(s){return s.delete(i.id)},render)};
+   row.append(o,d);list.appendChild(row)})});
+}
+function profile(app){
+ var key='un_prof_'+USR.p,v={};try{v=JSON.parse(localStorage.getItem(key))||{}}catch(e){}
+ var card=app.querySelector('.un-profile-card');if(!card)return;
+ var f=el('form');
+ [['name','பெயர்','Name','नाम','text',USR.n],['age','வயது','Age','उम्र','number',''],['phone','தொலைபேசி','Phone','फ़ोन','tel',USR.p],['email','மின்னஞ்சல்','Email','ईमेल','email',''],['addr','முகவரி','Address','पता','text',''],['sos','அவசர தொடர்பு எண்','Emergency contact','आपातकालीन संपर्क','tel','']].forEach(function(x){
+  var l=el('label','',T3(x[1],x[2],x[3])),i=el('input');i.name=x[0];i.type=x[4];i.value=v[x[0]]!=null?v[x[0]]:x[5];l.appendChild(i);f.appendChild(l)});
+ var ok=el('button','add',T3('சேமி','Save','सेव'));f.appendChild(ok);
+ f.onsubmit=function(e){e.preventDefault();var o={};f.querySelectorAll('input').forEach(function(i){o[i.name]=i.value.trim()});try{localStorage.setItem(key,JSON.stringify(o));toast(T3('சேமிக்கப்பட்டது','Saved','सेव हो गया'));render()}catch(x){fail()}};
+ card.parentNode.insertBefore(f,card);
+ var pk=key+'_photo',pic=null;try{pic=localStorage.getItem(pk)}catch(e){}
+ var head=el('div','un-ph'),lab=el('label'),fi=el('input');fi.type='file';fi.accept='image/*';
+ if(pic){var im=el('img');im.src=pic;im.alt='';lab.appendChild(im)}else lab.appendChild(el('span','',(v.name||USR.n).charAt(0).toUpperCase()));
+ lab.appendChild(fi);head.append(lab,el('div','',v.name||USR.n),el('small','',T3('போட்டோ மாற்ற தொடவும்','Tap to change photo','फोटो बदलने के लिए छुएँ')));
+ fi.onchange=function(){var x=fi.files[0];if(!x)return;var u=URL.createObjectURL(x),img=new Image();img.onload=function(){var c=el('canvas'),m=Math.min(img.width,img.height);c.width=c.height=240;c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,240,240);URL.revokeObjectURL(u);try{localStorage.setItem(pk,c.toDataURL('image/jpeg',.85));render()}catch(e){fail()}};img.onerror=fail;img.src=u};
+ f.parentNode.insertBefore(head,f);
+ if(v.sos){var c=el('a','add','📞 '+T3('அவசர அழைப்பு','Emergency call','आपातकालीन कॉल'));c.href='tel:'+v.sos.replace(/[^+0-9]/g,'');c.style.cssText='text-align:center;text-decoration:none;margin-top:8px';card.parentNode.insertBefore(c,card)}
+}
+var base=window.render;
+window.render=function(){
+ base.apply(this,arguments);
+ var app=document.getElementById('app');if(!window.USR)return;
+ var on=document.querySelector('#unBottomNav button.active'),n=on?[].indexOf.call(on.parentNode.children,on):-1;
+ if(view==='home'){
+  var w=app.querySelector('.un-local-wrap');if(w)w.remove();
+  if(n===0){
+   var at=app.querySelector('.ffl')||app.querySelector('.fpl'),sp=SP[dist()[0]];
+   if(at&&sp){var d=el('div','un-sp',T3('ஊரின் சிறப்புகள்','Specialties','विशेषताएँ')+': '+sp.split('|')[lang==='ta'?0:1]);at.after(d)}}
+  else if(n===3)saved(app);else if(n===4)profile(app);
+ }else if(view==='bill'||view==='res'){
+  var src=view==='bill'?'#bv':'.rs',ft=app.querySelector('.ft');
+  var b=el('button','add','💾 '+T3('Saved-ல் சேமி','Save to Saved','Saved में रखें'));b.type='button';b.style.cssText='width:100%;margin-top:10px';
+  b.onclick=function(){var x=app.querySelector(src);if(!x)return;var c=x.cloneNode(true);c.querySelectorAll('button').forEach(function(y){y.remove()});
+   var type=view==='bill'?'bill':'resume',css=[].map.call(document.querySelectorAll('style'),function(y){return y.outerHTML}).join('');
+   put(type,type+'-'+new Date().toLocaleDateString('en-CA')+'.html',new Blob(['<meta charset="utf-8">'+css+c.outerHTML],{type:'text/html'}),function(){toast(T3('சேமிக்கப்பட்டது','Saved','सेव हो गया'))})};
+  if(ft)app.insertBefore(b,ft);
+ }
+};
+window.render();
+})();</script>
+<script>(function(){
+function $(i){return document.getElementById(i)}
+function rd(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function num(n){n=String(n||'').replace(/\D/g,'');return n.length===10?'91'+n:n}
+function send(box,phone,msg){
+ var e=$(box);if(!e)return;e.textContent=T3('GPS தேடுகிறது…','Finding location…','लोकेशन खोज रहे हैं…');
+ if(!navigator.geolocation||!window.isSecureContext){e.textContent=T3('GPS-க்கு app-ஐ https link-ல் திறக்கவும்','Open the app from an https link to use GPS','GPS के लिए https लिंक से खोलें');return}
+ navigator.geolocation.getCurrentPosition(function(p){
+  var u='https://www.google.com/maps?q='+p.coords.latitude+','+p.coords.longitude,a=document.createElement('a');
+  a.className='add';a.target='_blank';a.rel='noopener';a.style.cssText='text-align:center;text-decoration:none';
+  a.href='https://wa.me/'+num(phone)+'?text='+encodeURIComponent(msg+' '+u);a.textContent=T3('WhatsApp-ல் அனுப்பு','Send on WhatsApp','WhatsApp पर भेजें');
+  e.textContent='';e.appendChild(a)},function(){e.textContent=T3('Location அனுமதி கொடுத்து GPS on பண்ணவும்','Allow location and turn on GPS','लोकेशन की अनुमति दें')},{enableHighAccuracy:true,timeout:20000})}
+function fam(){var f={n:$('unFName').value.trim(),p:$('unFPhone').value.trim()};wr('un_family',f);return f}
+window.unFLoad=function(){var f=rd('un_family')||{};$('unFName').value=f.n||'';$('unFPhone').value=f.p||''};
+window.unFShare=function(){var f=fam();send('unFStatus',f.p,(f.n||'Family member')+' location:')};
+window.unFSOS=function(){var f=fam();send('unFStatus',f.p,'🚨 SOS! '+(f.n||'')+' needs help:')};
+window.unVShare=function(){send('unVGps','','My vehicle location:')};
+window.unVSOS=function(){send('unVGps','','🚨 Vehicle emergency! Location:')};
+window.unVDel=function(i){var a=rd('un_vehicles')||[];a.splice(i,1);wr('un_vehicles',a);unVRefresh()};
+var base=window.unVRefresh;
+window.unVRefresh=function(){base();var e=$('unVList');if(!e)return;(rd('un_vehicles')||[]).forEach(function(v,i){var b=document.createElement('button');b.type='button';b.className='del';b.textContent='✕';b.onclick=function(){unVDel(i)};if(e.children[i])e.children[i].appendChild(b)})};
+})();</script>
+<style>
+.ig{background:var(--card);color:var(--ink);border-radius:18px;padding:14px}
+.ig-top{display:flex;align-items:center;gap:14px}
+.ig .un-ph{background:none;padding:0;color:inherit}.ig .un-ph div,.ig .un-ph small{display:none}
+.ig .un-ph label{width:84px;height:84px;margin:0;border:3px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5) border-box;color:var(--ink)}
+.ig .un-ph img{border-radius:50%;padding:2px}
+.ig-st{flex:1;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:.75rem}.ig-st b{display:block;font-size:1.2rem}
+.ig-bio{margin:10px 0;overflow-wrap:anywhere;white-space:pre-line}
+.ig-btn{display:flex;gap:8px}.ig-btn button{flex:1;border:0;border-radius:10px;padding:9px;background:var(--line);color:var(--ink);font:700 .85rem inherit;cursor:pointer}
+.ig-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:8px}.ig-grid img,.ig-grid button{width:100%;aspect-ratio:1;object-fit:cover}
+.ig-grid button{border:1px dashed var(--mute);background:none;color:var(--mute);font-size:2rem}
+</style>
+<script>(function(){
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+var editing=false;
+var base=window.render;
+window.render=function(){
+ base.apply(this,arguments);
+ var app=document.getElementById('app'),ph=app.querySelector('.un-ph');if(!window.USR||!ph){editing=false;return}
+ var form=ph.parentNode.querySelector('form'),v={};try{v=JSON.parse(localStorage.getItem('un_prof_'+USR.p))||{}}catch(e){}
+ var h2=app.querySelector('.un-nav-page h2');if(h2)h2.textContent=v.name||USR.n;
+ var ig=el('div','ig'),top=el('div','ig-top'),st=el('div','ig-st'),num={};
+ ph.parentNode.insertBefore(ig,ph);
+ [['photo',T3('போட்டோ','Photos','फ़ोटो')],['file',T3('சேமித்தவை','Saved','सेव')],['veh',T3('வாகனம்','Vehicles','वाहन')]].forEach(function(x){var d=el('div'),b=el('b','','0');num[x[0]]=b;d.append(b,x[1]);st.appendChild(d)});
+ try{num.veh.textContent=(JSON.parse(localStorage.getItem('un_vehicles'))||[]).length}catch(e){}
+ top.append(ph,st);
+ var bio=el('div','ig-bio');bio.appendChild(el('b','',v.name||USR.n));
+ bio.appendChild(el('div','',[v.age&&(T3('வயது ','Age ','उम्र ')+v.age),v.email,v.addr].filter(Boolean).join('\n')));
+ var btns=el('div','ig-btn'),ed=el('button','',T3('சுயவிவரம் திருத்து','Edit profile','प्रोफ़ाइल बदलें')),sh=el('button','',T3('பகிர்','Share profile','शेयर'));
+ form.hidden=!editing;form.style.display=editing?'':'none';
+ ed.onclick=function(){editing=!editing;form.hidden=!editing;form.style.display=editing?'':'none';if(editing)form.scrollIntoView({behavior:'smooth'})};
+ form.addEventListener('submit',function(){editing=false},true);
+ sh.onclick=function(){var t=(v.name||USR.n)+'\n'+(v.phone||USR.p);if(navigator.share)navigator.share({text:t}).catch(function(){});else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')};
+ btns.append(ed,sh);
+ var grid=el('div','ig-grid'),plus=el('button','','+');plus.type='button';plus.setAttribute('aria-label',T3('போட்டோ சேர்','Add photo','फ़ोटो जोड़ें'));
+ var pick=el('input');pick.type='file';pick.accept='image/*';plus.onclick=function(){pick.click()};
+ function db(fn){var r=indexedDB.open('un_saved',1);r.onupgradeneeded=function(){r.result.createObjectStore('i',{keyPath:'id'})};r.onsuccess=function(){fn(r.result)}}
+ pick.onchange=function(){var f=pick.files[0];if(!f)return;db(function(d){var tx=d.transaction('i','readwrite');tx.objectStore('i').put({id:Date.now(),u:USR.p,type:'photo',name:f.name,data:f});tx.oncomplete=function(){render()};tx.onabort=function(){toast(T3('சேமிக்க முடியவில்லை','Could not save','सेव नहीं हुआ'))}})};
+ grid.appendChild(plus);
+ ig.append(top,bio,btns,grid);
+ db(function(d){var q=d.transaction('i').objectStore('i').getAll();q.onsuccess=function(){var m=q.result.filter(function(i){return i.u===USR.p});num.file.textContent=m.length;var p=m.filter(function(i){return i.type==='photo'}).reverse();num.photo.textContent=p.length;p.forEach(function(i){var im=el('img');im.alt=i.name;im.src=URL.createObjectURL(i.data);grid.appendChild(im)})}});
+};
+window.render();
+})();</script>
+<style>
+.un-profile-card{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+#app button.un-tool{display:inline-flex!important;align-items:center;gap:6px;width:auto!important;font-size:.85rem!important;font-weight:700;background:var(--card)!important;color:var(--ink)!important;border:2px solid var(--ink)!important;border-radius:99px!important;padding:8px 12px!important;margin:8px 0 0!important;white-space:nowrap}
+.un-tool svg{width:20px;height:20px;fill:currentColor;flex:none}
+</style>
+<script>(function(){
+var base=window.render;
+window.render=function(){
+ base.apply(this,arguments);
+ var app=document.getElementById('app');
+ var card=app.querySelector('.un-profile-card');
+ if(card){card.querySelectorAll('[data-lang]').forEach(function(b){var p=b.previousElementSibling;if(p&&p.tagName==='P')p.remove();b.remove()})}
+ var big=app.querySelector('button[onclick="bigTog()"]');
+ if(big){if(/சாதா|Normal|सामान्य/.test(big.textContent)){big.click();return}big.remove()}
+ function paint(sel,path,text){var b=app.querySelector(sel);if(!b)return;b.classList.add('un-tool');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg><span></span>';b.lastChild.textContent=text}
+ var p=app.querySelector('button[onclick="pinSet()"]');
+ if(p){var on=/நீக்கு|Remove|हटाएँ/.test(p.textContent)||p.dataset.on==='1';p.dataset.on=on?'1':'0';
+  paint('button[onclick="pinSet()"]','M17 9V7A5 5 0 0 0 7 7v2H5v13h14V9zM9 7a3 3 0 0 1 6 0v2H9zm4 9.700V19h-2v-2.300a2 2 0 1 1 2 0z',on?T3('பூட்டு நீக்கு','Remove lock','लॉक हटाएँ'):T3('PIN பூட்டு','PIN lock','PIN लॉक'))}
+ var dk=(document.documentElement.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark';
+ paint('button[onclick="themeTog()"]',dk?'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm-1-6h2v4h-2zm0 18h2v4h-2zM1 11h4v2H1zm18 0h4v2h-4zM3.500 4.900l1.400-1.400 2.800 2.800-1.400 1.400zm12.800 12.800 1.400-1.400 2.800 2.800-1.400 1.400zm0-11.400 2.800-2.800 1.400 1.400-2.800 2.800zM3.500 19.100l2.800-2.800 1.400 1.400-2.800 2.800z':'M12 2a10 10 0 1 0 10 10c-1.100 1.500-2.900 2.500-5 2.500A7.500 7.500 0 0 1 9.500 7c0-2.100 1-3.900 2.500-5z',dk?T3('லைட் மோட்','Light mode','लाइट मोड'):T3('டார்க் மோட்','Dark mode','डार्क मोड'));
+};
+window.render();
+})();</script>
+<script>(function(){var base=window.render;window.render=function(){base.apply(this,arguments);
+if(view==='wx'||view==='aix'){var w=document.createTreeWalker(document.getElementById('app'),NodeFilter.SHOW_TEXT),n;while((n=w.nextNode()))if(n.nodeValue.trim()==='undefined'){n.nodeValue=view==='wx'?T3('வானிலை & செய்திகள்','Weather & News','मौसम और समाचार'):T3('AI உதவியாளர்','AI Assistant','AI सहायक')}}};})();</script>
 </body>
 </html>
