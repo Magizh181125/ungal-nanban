@@ -3325,5 +3325,25 @@ window.render=render=function(){base.apply(this,arguments);
  '<p style="margin:8px 0 0;font-size:.85rem">✅ '+L('எல்லா திட்டத்திலும் எல்லா வசதிகளும் திறக்கும்; print/PDF-ல் watermark வராது.','Every plan unlocks all features, with no watermark on print/PDF.','हर प्लान में सभी सुविधाएँ, बिना watermark।')+'</p>';
  var c=app.querySelector('.un-sub');if(c)c.after(d);else app.appendChild(d)};
 render();})();</script>
+<!-- Firebase connection for Ungal Nanban -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDArmkUCLiQsLR3eRzMZ06DeeVN2EjSI3s",
+    authDomain: "ungal-nanban-46fa2.firebaseapp.com",
+    databaseURL: "https://ungal-nanban-46fa2-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "ungal-nanban-46fa2",
+    storageBucket: "ungal-nanban-46fa2.firebasestorage.app",
+    messagingSenderId: "829751300187",
+    appId: "1:829751300187:web:256068d984487d3edc6f7e",
+    measurementId: "G-Z27G3FFD4W"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  window.ungalNanbanFirebase = { app };
+  isSupported().then(ok => { if (ok) getAnalytics(app); }).catch(() => {});
+</script>
 </body>
 </html>
