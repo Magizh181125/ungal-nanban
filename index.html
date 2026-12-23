@@ -1895,46 +1895,145 @@ window.unRecipeFilter=function(){var q=document.getElementById('unRecipeSearch')
 .rs.rs[data-d] .rhd{background:none;color:#222;padding:18px;margin:0;display:flex;gap:12px;justify-content:space-between;align-items:center;border-radius:0}.rs.rs[data-d] .rhd *{color:inherit}.rs[data-d] section{padding:0 18px;margin:12px 0}.rs.rs[data-d] h3{color:var(--c);border:0;border-bottom:1px solid var(--c);margin:0 0 6px;padding:0 0 3px;font-size:.9rem}.rs[data-d] p{margin:4px 0}
 .bill.bill[data-d] .bh{background:none;color:var(--c);display:flex;justify-content:space-between;padding:14px 16px;border:0;border-bottom:2px solid var(--c)}.bill.bill[data-d] th{color:var(--c);background:none;border-bottom:2px solid var(--c)}.bill.bill[data-d] .g{color:var(--c)}
 .vc.vc[data-d]{display:grid;aspect-ratio:7/4;min-height:0;align-content:stretch;container-type:inline-size;font-size:14px}.vc[data-d] .hd,.vc[data-d] .ct{display:flex;flex-direction:column;justify-content:center;padding:4cqw 6cqw;min-width:0;overflow-wrap:anywhere}.vc[data-d] :is(h3,p){margin:1px 0}.vc[data-d] h3{font-size:6.5cqw;color:inherit}.vc[data-d] p,.vc[data-d] small{font-size:3.6cqw}.vc[data-d] img{width:18cqw;height:18cqw;border-radius:50%;object-fit:cover;align-self:flex-start}
-.rs.rs[data-d="0"] .rhd{background:var(--c);color:#fff}
-.rs.rs[data-d="1"]{display:grid;grid-template-columns:34% 1fr}.rs.rs[data-d="1"] .rhd{grid-row:1/30;background:var(--c);color:#fff;flex-direction:column-reverse;justify-content:flex-end;text-align:center}.rs[data-d="1"] section{grid-column:2;padding:0 10px}
-.rs.rs[data-d="2"]{font-family:Georgia,serif}.rs.rs[data-d="2"] .rhd{flex-direction:column;text-align:center;border-bottom:3px double #222}.rs.rs[data-d="2"] h3{text-align:center}
-.rs.rs[data-d="3"] .rhd{border-left:12px solid var(--c)}.rs.rs[data-d="3"] h3{border:0;background:#f3eef0;padding:5px 8px}
-.rs.rs[data-d="4"] section{display:grid;grid-template-columns:28% 1fr;gap:10px;border-top:1px solid #ddd;padding-top:10px}.rs.rs[data-d="4"] h3{border:0}
-.rs.rs[data-d="5"]{display:grid;grid-template-columns:1fr 32%}.rs.rs[data-d="5"] .rhd{grid-column:2;grid-row:1/30;background:#eef3ef;flex-direction:column-reverse;justify-content:flex-end}.rs[data-d="5"] section{grid-column:1}
-.rs.rs[data-d="6"] section{margin-left:18px;padding-left:14px;border-left:3px solid var(--c)}.rs.rs[data-d="6"] h3{border:0}
-.rs.rs[data-d="7"] .rhd{background:var(--c);color:#fff}.rs.rs[data-d="7"] .rhd{margin:12px;border-radius:8px}.rs[data-d="7"] section{margin:10px 12px;padding:10px;border:1px solid #ccc;border-radius:8px}
-.rs.rs[data-d="8"]{border-top:8px solid var(--c);font-family:Georgia,serif}.rs.rs[data-d="8"] h1{letter-spacing:3px;font-weight:400}
-.rs.rs[data-d="9"]{display:grid;grid-template-columns:1fr 1fr;align-content:start}.rs.rs[data-d="9"] .rhd{grid-column:1/-1;border-bottom:4px solid var(--c)}.rs.rs[data-d="9"] section:first-of-type{grid-column:1/-1}
-.bill.bill[data-d="0"] .bh{background:var(--c);color:#fff}.bill[data-d="0"] tbody tr:nth-child(even){background:#f1f4f9}
-.bill.bill[data-d="1"] .bh{flex-direction:column;text-align:center;border-bottom:4px double var(--c)}.bill[data-d="1"] .bm{justify-content:center;gap:12px}
-.bill.bill[data-d="2"]{font-family:monospace;border:2px dashed #555}.bill.bill[data-d="2"] .bh{flex-direction:column;text-align:center;border-bottom:2px dashed #555}
-.bill.bill[data-d="3"] table :is(th,td){border:1px solid #999;padding:6px}
-.bill.bill[data-d="4"]{border-left:14px solid var(--c)}.bill.bill[data-d="4"] .bh span{font-size:1.6rem;text-transform:uppercase}
-.bill.bill[data-d="5"] .bh{flex-direction:row-reverse;background:#edf2ee}.bill.bill[data-d="5"] .g{background:var(--c);color:#fff;padding:8px;border-radius:6px}
-.bill.bill[data-d="6"]{font-family:Georgia,serif;border:5px double var(--c)}
-.bill.bill[data-d="7"] th{background:var(--c);color:#fff}.bill.bill[data-d="7"] .bh{border-top:10px solid var(--c);border-bottom:0}
-.bill.bill[data-d="8"] .bh{margin:12px;border:2px solid var(--c)}.bill[data-d="8"] .bt{margin-left:35%}
-.bill.bill[data-d="9"] .bh{border:0;font-size:1.5rem}.bill.bill[data-d="9"] :is(th,td){border:0;border-bottom:1px solid #ddd}.bill[data-d="9"] .bt{background:#f4f6f8;padding:10px}
-.vc.vc[data-d="0"]{grid-template-columns:42% 1fr}.vc[data-d="0"] .hd{background:var(--c);color:#fff}.vc[data-d="0"] .ct{}
-.vc.vc[data-d="1"]{grid-template-columns:1fr 40%}.vc[data-d="1"] .hd{grid-column:2;grid-row:1;background:var(--c);color:#fff}.vc[data-d="1"] .ct{grid-column:1;grid-row:1}
-.vc.vc[data-d="2"]{grid-template-rows:1fr auto}.vc[data-d="2"] .hd{text-align:center;align-items:center}.vc[data-d="2"] .ct{background:var(--c);color:#fff;text-align:center;align-items:center}
-.vc.vc[data-d="3"]{background:var(--c);color:#fff}.vc[data-d="3"] .hd{border-bottom:1px solid #d9b56d;color:#e8c982;text-align:center;align-items:center}.vc[data-d="3"] .ct{text-align:center;align-items:center}
-.vc.vc[data-d="4"]{border-left:5cqw solid var(--c)}.vc[data-d="4"] .hd{}.vc[data-d="4"] .ct{}
-.vc.vc[data-d="5"]{grid-template-rows:55% 1fr}.vc[data-d="5"] .hd{background:var(--c);color:#fff}.vc[data-d="5"] .ct{}
-.vc.vc[data-d="6"]{grid-template-columns:1fr 1fr}.vc[data-d="6"] .hd{border-right:2px solid var(--c);color:var(--c);align-items:flex-end;text-align:right}.vc[data-d="6"] .ct{}
-.vc.vc[data-d="7"]{background:var(--c);color:#fff}.vc[data-d="7"] .hd{}.vc[data-d="7"] .ct{border-top:1px solid #fff5;text-align:right}
-.vc.vc[data-d="8"]{border:3px double var(--c);font-family:Georgia,serif;color:var(--c)}.vc[data-d="8"] .hd{text-align:center;align-items:center}.vc[data-d="8"] .ct{text-align:center;align-items:center}
-.vc.vc[data-d="9"]{border-bottom:7cqw solid var(--c)}.vc[data-d="9"] .hd{flex-direction:row;justify-content:flex-start;align-items:center;gap:3cqw}.vc[data-d="9"] .ct{}
+.bill.bill[data-d]{display:flex;flex-direction:column}.bill[data-d]>*{min-width:0}
+.bill.bill[data-d="0"]{--c:#172340}
+.bill.bill[data-d="0"] .bh{background:var(--c);color:#fff;border-bottom:8px solid #f0a500}
+.bill.bill[data-d="1"]{--c:#0f766e}
+.bill.bill[data-d="1"]{border-left:22px solid var(--c)}
+.bill.bill[data-d="1"] .bh{background:var(--c);color:#fff;flex-direction:column;align-items:flex-start;margin-right:30%;border-radius:0 0 30px 0;border:0}
+.bill.bill[data-d="1"] .bt{margin-left:30%}
+.bill.bill[data-d="2"]{--c:#111111}
+.bill.bill[data-d="2"]{font-family:monospace;border:0;border-top:6px dotted #999;border-bottom:6px dotted #999;text-align:center;padding:0 14px}
+.bill.bill[data-d="2"] .bh{flex-direction:column;border-bottom:2px dashed #111}
+.bill.bill[data-d="2"] .bm{justify-content:center;gap:10px;border-bottom:2px dashed #111}
+.bill.bill[data-d="2"] .bt{border-top:2px dashed #111}
+.bill.bill[data-d="3"]{--c:#8b1e1e}
+.bill.bill[data-d="3"]{background:#fbf3dc;border:10px double var(--c);font-family:Georgia,serif}
+.bill.bill[data-d="3"] .bh{flex-direction:column;text-align:center}
+.bill.bill[data-d="3"] table :is(th,td){border:1px solid var(--c)}
+.bill.bill[data-d="4"]{--c:#7a5c00}
+.bill.bill[data-d="4"] .bt{order:-1;background:#ffd400;color:#111;text-align:center;padding:12px}
+.bill.bill[data-d="4"] .bt .g{font-size:1.9rem}
+.bill.bill[data-d="4"] .bh{order:-2;border:0}
+.bill.bill[data-d="5"]{--c:#e10600}
+.bill.bill[data-d="5"]{border-top:14px solid var(--c)}
+.bill.bill[data-d="5"] .bh{flex-direction:column;border:0}
+.bill.bill[data-d="5"] .bh b{font-size:2rem;color:#000}
+.bill.bill[data-d="5"] .bt{margin-right:40%;border-top:3px solid var(--c)}
+.bill.bill[data-d="6"]{--c:#7c3aed}
+.bill.bill[data-d="6"]{background:#efe8ff;border:0;border-radius:22px}
+.bill.bill[data-d="6"]>*{background:#fff;margin:4px 8px;border-radius:16px;padding:8px}
+.bill.bill[data-d="6"] .bh{background:var(--c);color:#fff;border:0}
+.bill.bill[data-d="7"]{--c:#0d1b2a}
+.bill.bill[data-d="7"]{background:var(--c);color:#e8f1ff}
+.bill.bill[data-d="7"] :is(.bh,th,.g){color:#38d9a9}
+.bill.bill[data-d="7"] .bh{border-color:#38d9a9}
+.bill.bill[data-d="7"] table{color:inherit}
+.bill.bill[data-d="8"]{--c:#be185d}
+.bill.bill[data-d="8"] .bh{flex-direction:column;align-items:flex-end;border-bottom:4px solid var(--c)}
+.bill.bill[data-d="8"] .bt{background:var(--c);color:#fff;margin-left:40%;padding:10px;border-radius:14px 0 0 14px}
+.bill.bill[data-d="8"] .bt .g{color:#fff}
+.bill.bill[data-d="9"]{--c:#2f855a}
+.bill.bill[data-d="9"]{background:#f3faf0;border:0;border-right:12px solid var(--c);border-bottom:12px solid var(--c)}
+.bill.bill[data-d="9"] .bm:nth-child(2){background:var(--c);color:#fff;order:-1;padding:8px}
+.bill.bill[data-d="9"] .bh{border:0}
+.rs.rs[data-d]>*{min-width:0}
+.rs.rs[data-d="0"]{--c:#172340}
+.rs.rs[data-d="0"]{display:grid;grid-template-columns:34% 1fr;align-content:start}
+.rs.rs[data-d="0"] .rhd{grid-row:1/30;background:var(--c);color:#fff;flex-direction:column-reverse;justify-content:flex-end;text-align:center}
+.rs.rs[data-d="0"] section{grid-column:2;padding:0 10px}
+.rs.rs[data-d="1"]{--c:#7a1f1f}
+.rs.rs[data-d="1"]{font-family:Georgia,serif}
+.rs.rs[data-d="1"] .rhd{flex-direction:column;text-align:center}
+.rs.rs[data-d="1"] h3{text-align:center}
+.rs.rs[data-d="2"]{--c:#0e7490}
+.rs.rs[data-d="2"]{display:grid;grid-template-columns:1fr 34%;align-content:start}
+.rs.rs[data-d="2"] .rhd{grid-column:1/-1;background:var(--c);color:#fff}
+.rs.rs[data-d="2"] section{grid-column:1}
+.rs.rs[data-d="2"] section:nth-of-type(even){grid-column:2;background:#e6f4f7;margin:0;padding:10px}
+.rs.rs[data-d="3"]{--c:#d9480f}
+.rs.rs[data-d="3"]{background:#fffaf3}
+.rs.rs[data-d="3"] h1{color:var(--c)}
+.rs.rs[data-d="3"] section{margin-left:24px;border-left:4px solid var(--c)}
+.rs.rs[data-d="3"] h3{border:0}
+.rs.rs[data-d="4"]{--c:#1d4ed8}
+.rs.rs[data-d="4"] .rhd{border-bottom:10px solid var(--c)}
+.rs.rs[data-d="4"] h1{font-size:2.4rem}
+.rs.rs[data-d="4"] section{display:grid;grid-template-columns:30% 1fr;gap:8px}
+.rs.rs[data-d="4"] h3{border:0}
+.rs.rs[data-d="5"]{--c:#047857}
+.rs.rs[data-d="5"]{background:#e9eef2;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:8px}
+.rs.rs[data-d="5"] .rhd{grid-column:1/-1;background:#fff}
+.rs.rs[data-d="5"] section{margin:0 4px;padding:8px;background:#fff;border-top:5px solid var(--c)}
+.rs.rs[data-d="6"]{--c:#4ade80}
+.rs.rs[data-d="6"]{background:#0b1f16;color:#d1fadf;font-family:monospace}
+.rs.rs[data-d="6"] :is(.rhd,.rhd *){color:var(--c)}
+.rs.rs[data-d="6"] h3{border-style:dashed}
+.rs.rs[data-d="6"] table{color:inherit}
+.rs.rs[data-d="7"]{--c:#9333ea}
+.rs.rs[data-d="7"]{display:grid;grid-template-columns:1fr 1fr 1fr;align-content:start}
+.rs.rs[data-d="7"] .rhd{grid-column:1/-1;justify-content:center;text-align:center;border-bottom:4px double var(--c)}
+.rs.rs[data-d="7"] section{grid-column:1/-1}
+.rs.rs[data-d="7"] section:has(.chp){grid-column:auto;order:-1;background:#f5edff;margin:8px 4px;padding:8px}
+.rs.rs[data-d="8"]{--c:#b91c1c}
+.rs.rs[data-d="8"]{border-left:18px solid var(--c)}
+.rs.rs[data-d="8"] .rhd{flex-direction:row-reverse;text-align:right;background:#fbeaea}
+.rs.rs[data-d="8"] h3{background:var(--c);color:#fff;display:inline-block;padding:2px 12px;border:0}
+.rs.rs[data-d="9"]{--c:#92400e}
+.rs.rs[data-d="9"]{background:#f6efe4;font-family:Georgia,serif;display:flex;flex-direction:column}
+.rs.rs[data-d="9"] .rhd{order:1;background:var(--c);color:#fff;margin-top:12px}
+.rs.rs[data-d="9"] h3{background:var(--c);color:#fff;padding:3px 8px}
+.vc[data-d] img{flex:none}
+.vc.vc[data-d="0"]{--c:#172340}
+.vc.vc[data-d="0"]{grid-template-columns:40% 1fr;grid-template-rows:1fr}
+.vc.vc[data-d="0"] .hd{background:var(--c);color:#f0a500}
+.vc.vc[data-d="1"]{--c:#8a6d1d}
+.vc.vc[data-d="1"]{background:#fbf7ee;border:6px double var(--c);font-family:Georgia,serif;text-align:center;grid-template-rows:1fr auto}
+.vc.vc[data-d="1"] :is(.hd,.ct){align-items:center}
+.vc.vc[data-d="2"]{--c:#d62828}
+.vc.vc[data-d="2"]{background:var(--c);color:#fff;grid-template-rows:1fr auto}
+.vc.vc[data-d="2"] h3{font-size:11cqw}
+.vc.vc[data-d="2"] .ct{align-items:flex-end;text-align:right}
+.vc.vc[data-d="3"]{--c:#0d9488}
+.vc.vc[data-d="3"]{grid-template-rows:1fr auto}
+.vc.vc[data-d="3"] .ct{background:var(--c);color:#fff}
+.vc.vc[data-d="4"]{--c:#fbbf24}
+.vc.vc[data-d="4"]{background:#111827;color:#eee;grid-template-columns:1fr 36%}
+.vc.vc[data-d="4"] .hd{grid-column:2;grid-row:1;margin:4cqw;aspect-ratio:1;align-self:center;border:3px solid var(--c);border-radius:50%;color:var(--c);align-items:center;text-align:center;padding:2cqw}
+.vc.vc[data-d="4"] .ct{grid-column:1;grid-row:1}
+.vc.vc[data-d="4"] h3{font-size:4.6cqw}
+.vc.vc[data-d="4"] img{align-self:center}
+.vc.vc[data-d="5"]{--c:#4f46e5}
+.vc.vc[data-d="5"]{grid-template-columns:55% 45%;grid-template-rows:1fr auto}
+.vc.vc[data-d="5"] .hd{background:var(--c);color:#fff;border-radius:0 0 30cqw 0;grid-column:1}
+.vc.vc[data-d="5"] .ct{grid-column:2;grid-row:2;text-align:right}
+.vc.vc[data-d="6"]{--c:#3f6212}
+.vc.vc[data-d="6"]{background:#ecfccb;border-top:9cqw solid var(--c);grid-template-rows:auto 1fr}
+.vc.vc[data-d="6"] .ct{grid-row:1}
+.vc.vc[data-d="6"] .hd{grid-row:2;justify-content:flex-end}
+.vc.vc[data-d="7"]{--c:#a21caf}
+.vc.vc[data-d="7"]{background:#fdf4ff;border-left:16cqw solid var(--c);grid-template-rows:1fr 1fr}
+.vc.vc[data-d="7"] .hd{border-bottom:2px solid var(--c)}
+.vc.vc[data-d="8"]{--c:#075985}
+.vc.vc[data-d="8"]{background:var(--c);color:#e0f2fe;font-family:monospace;grid-template-rows:1fr auto}
+.vc.vc[data-d="8"]::after{content:"";position:absolute;inset:3cqw;border:2px dashed #7dd3fc;pointer-events:none}
+.vc.vc[data-d="8"]{position:relative}
+.vc.vc[data-d="8"] .ct{border-top:1px solid #7dd3fc}
+.vc.vc[data-d="9"]{--c:#ea580c}
+.vc.vc[data-d="9"]{background:linear-gradient(115deg,var(--c) 40%,#fff 40%);grid-template-columns:38% 1fr}
+.vc.vc[data-d="9"] .hd{color:#fff;grid-row:1/3}
+.vc.vc[data-d="9"] .ct{grid-column:2;grid-row:2;color:#111}
 .dg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}.dg button{font:inherit;padding:4px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-width:0}.dg button[aria-pressed="true"]{border:3px solid #f59e0b}.th{height:105px;overflow:hidden;text-align:left;pointer-events:none}.th>*{zoom:.45}.th>.vc{zoom:1;height:100%}
 .sqc{background:#fff;color:#14213d;border:2px solid #9cc2ee;border-radius:14px;overflow:hidden;text-align:center;margin-top:12px}.sqc .t{background:#dce9fb;padding:12px}.sqc .t b{display:block;font-size:2rem}.sqc .l{display:flex;justify-content:space-between;padding:10px 16px;border-top:1px solid #dbe4f0}.sqh{background:#0750a4;color:#fff;border-radius:14px;padding:14px;margin:8px 0;font-size:1.2rem;font-weight:800}.land-action,.sqb{background:#14883f!important;color:#fff;border:0;border-radius:30px;font-weight:800}.sqb{width:100%;padding:13px;margin-top:10px;font:inherit}
 @media print{body.un-print *{visibility:hidden!important}body.un-print .un-p,body.un-print .un-p *{visibility:visible!important}body.un-print .un-p{position:absolute!important;left:0;top:0;width:100%}}</style>
 <script>
 var unCardDesign=0,unNames=['Executive','Sidebar','Classic','Elegant','Modern','Corporate','Timeline','Boxed','Premium','Columns'];
+var unSets={bill:'Navy band,Left rail,Receipt,Ledger,Big total,Swiss,Bubble,Night,Side total,Green frame'.split(','),res:'Sidebar,Centred,Right column,Timeline,Swiss,Card blocks,Terminal,Skills first,Accent bar,Bottom band'.split(','),card:'Split,Centred,Big name,Bottom band,Circle,Corner,Top stripe,Side bar,Blueprint,Diagonal'.split(',')};
 function unCur(k){return k==='bill'?unBillDesign:k==='res'?unResumeDesign:unCardDesign}
 function unMini(k,i){var a=' data-d="'+i+'"';if(k==='card')return '<div class="vc"'+a+'><div class="hd"><h3>Kumar R</h3><p>Manager</p></div><div class="ct"><p>98400 00000</p><p>Salem</p></div></div>';
 if(k==='bill')return '<div class="bill"'+a+'><div class="bh"><b>Sri Stores</b><span>Bill</span></div><table><thead><tr><th>Item</th><th>Total</th></tr></thead><tbody><tr><td>Rice</td><td>100</td></tr></tbody></table><div class="bt"><div class="g">₹100</div></div></div>';
 return '<div class="rs"'+a+'><div class="rhd"><div><h1>Kumar R</h1><div class="rc">Salem</div></div></div><section><h3>Objective</h3><p>Seeking a role</p></section><section><h3>Skills</h3><p>Excel, Tally</p></section></div>'}
-function unPick(k){return '<h2>'+T3('10 வடிவமைப்புகள்','10 designs','10 डिज़ाइन')+'</h2><div class="dg noprint" data-k="'+k+'">'+unNames.map(function(n,i){return '<button type="button" aria-pressed="'+(unCur(k)===i)+'" onclick="unChoose(\''+k+'\','+i+')"><div class="th">'+unMini(k,i)+'</div>'+(i+1)+'. '+n+'</button>'}).join('')+'</div>'}
+function unPick(k){return '<h2>'+T3('10 வடிவமைப்புகள்','10 designs','10 डिज़ाइन')+'</h2><div class="dg noprint" data-k="'+k+'">'+unSets[k].map(function(n,i){return '<button type="button" aria-pressed="'+(unCur(k)===i)+'" onclick="unChoose(\''+k+'\','+i+')"><div class="th">'+unMini(k,i)+'</div>'+(i+1)+'. '+n+'</button>'}).join('')+'</div>'}
 function unApply(k){var el=document.querySelector(k==='bill'?'#bv .bill':k==='res'?'#rv .rs':'#unIdCard');if(!el)return;el.removeAttribute('style');var h=el.querySelector('.bh,.rhd,.hd');if(h)h.removeAttribute('style');
 if(k==='card'){el.classList.add('vc');if(!el.querySelector('.ct')){var c=document.createElement('div');c.className='ct';['unIdPPhone','unIdPEmail','unIdPOrg'].forEach(function(id){c.appendChild(document.getElementById(id))});el.appendChild(c)}}
 if(k==='res'&&!el.querySelector('section')){var sec=null;[].slice.call(el.childNodes).forEach(function(n){if(n.classList&&n.classList.contains('rhd'))return;if(n.tagName==='H3'||!sec){sec=document.createElement('section');el.appendChild(sec)}sec.appendChild(n)})}
@@ -2105,7 +2204,7 @@ var bv=billV;billV=function(u){var s=cur(),h=bv(u);
 if(s[7])h=h.replace('<button type="button" class="add" onclick="billAdd()">','<input id="bx" placeholder="'+s[7]+'" aria-label="'+s[7]+'"><button type="button" class="add" onclick="billAdd()">');return h};
 var ba=window.billAdd;window.billAdd=function(){var n=BL.items.length,e=G2('bx'),v=e?e.value.trim():'';ba();if(v&&BL.items.length>n){BL.items[n].n+=' ['+cur()[7]+': '+v+']';e.value='';billUpd()}};
 var bu=billUpd;window.billUpd=billUpd=function(){bu();var el=document.querySelector('#bv .bill');if(!el)return;var s=cur();el.style.setProperty('--sc',s[6]);el.style.borderTopColor=s[6];
-var h=el.querySelector('.bh');if(h)h.innerHTML='<b>'+s[1]+' '+(esc(BL.shop)||(lang==='ta'?s[2]:s[3]))+'</b><span>'+(BX.gstin?'TAX INVOICE (GST)':(lang==='ta'?s[2]+' – பில்':s[3]+' Bill'))+'</span>'};
+var h=el.querySelector('.bh');if(h)h.innerHTML='<b>'+(esc(BL.shop)||U[lang].bill)+'</b><span>'+(BX.gstin?'TAX INVOICE (GST)':(BL.shop?U[lang].bill:''))+'</span>'};
 
 /* EB estimate, two-monthly domestic */
 function eb(u){var free=u>500?100:200,sl=[[100,0],[200,0],[400,4.7],[500,6.3],[600,8.4],[800,9.45],[1000,10.5],[1e9,11.55]],p=0,r=[],t=0;
@@ -2305,6 +2404,99 @@ window.qrGallery=async function(el){
 var go0=go;go=function(v){qrStop();go0(v)};
 })();
 </script>
+<style>
+.moi input,.moi select{width:100%;box-sizing:border-box;margin:4px 0}
+.moi .two{display:flex;gap:8px;margin:6px 0}.moi .two>button{flex:1;margin:0}
+.moi .sw{border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:12px 4px;font:inherit;font-weight:700}
+.moi .sw.on{background:#14213D;color:#fff;border-color:#14213D}
+.moi .pc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+.moi .pc p{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:5px 0;font-size:.85rem}
+.moi .pc small{opacity:.75}
+.moi #moiHint{padding:0;margin:4px 0}.moi #moiHint:empty{display:none}
+</style>
+<script>
+/* ===== Moi note ===== */
+(function(){
+var KEY='un_moi',TY='in',FN='',Qs='',SH='all';
+window.moiShow=function(x){SH=x;list()};
+function L(a,b){return T3(a,b,b)}
+function all(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function put(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){toast(L('சேமிக்க முடியவில்லை','Could not save'));return false}}
+function rs(n){return '₹'+n.toLocaleString('en-IN')}
+function norm(x){return String(x).trim().toLowerCase().replace(/\s+/g,' ')}
+function people(a){var m={};a.forEach(function(r){var k=norm(r.n)+'|'+norm(r.v),p=m[k]||(m[k]={n:r.n,v:r.v,i:0,o:0,r:[]});if(!r.x){if(r.t==='in')p.i+=r.a;else p.o+=r.a}p.r.push(r)});return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return a.n.localeCompare(b.n)})}
+function when(r){return r.d.split('-').reverse().join('-')}
+function diff(p){var d=p.i-p.o;return d>0?L('அவங்க அதிகமா செய்திருக்காங்க: ','They gave us more: ')+rs(d):d<0?L('நாம அதிகமா செய்திருக்கோம்: ','We gave them more: ')+rs(-d):L('சரிசமம்','Even')}
+function list(){
+ var box=G2('moiList');if(!box)return;var a=all(),ti=0,to=0,q=norm(Qs);a.forEach(function(r){if(r.x)return;if(r.t==='in')ti+=r.a;else to+=r.a});
+ G2('moiTot').innerHTML='<div class="pc"><p><span>⬇️ '+L('நமக்கு வந்த மொய்','Received')+'</span><b>'+rs(ti)+'</b></p><p><span>⬆️ '+L('நாம செய்த மொய்','Given')+'</span><b>'+rs(to)+'</b></p></div>';
+ var fns={};a.forEach(function(r){if(r.t==='in'&&r.e&&!r.x){var f=fns[r.e]||(fns[r.e]=[0,0]);f[0]++;f[1]+=r.a}});
+ G2('moiFn').innerHTML=Object.keys(fns).map(function(k){return '<div class="pc"><p><b>🎉 '+esc(k)+'</b><b>'+rs(fns[k][1])+'</b></p><p><small>'+fns[k][0]+' '+L('பேர்','entries')+'</small></p></div>'}).join('');
+ var done=+localStorage.getItem('un_moi_bk')||0;G2('moiWarn').textContent=a.length>done?'⚠️ '+(a.length-done)+' '+L('பதிவுகள் இன்னும் Backup எடுக்கவில்லை','entries not backed up yet'):'';
+ var all_=people(a),cnt={all:all_.length,done:all_.filter(function(p){return p.o>0}).length,due:all_.filter(function(p){return p.i>0&&!p.o}).length};
+ G2('moiTabs').innerHTML=[['all',L('எல்லாரும்','All')],['done',L('நான் செய்தவங்க','I gave')],['due',L('செய்ய வேண்டியவங்க','Yet to give')]].map(function(x){return '<button type="button" class="sw'+(SH===x[0]?' on':'')+'" onclick="moiShow(\''+x[0]+'\')">'+x[1]+' ('+cnt[x[0]]+')</button>'}).join('');
+ var P=all_.filter(function(p){if(SH==='done'&&!p.o)return false;if(SH==='due'&&(p.o||!p.i))return false;return !q||norm(p.n+' '+p.v+' '+p.r.map(function(r){return r.e}).join(' ')).indexOf(q)>=0});
+ box.innerHTML=P.length?P.map(function(p){return '<div class="pc"><p><b>'+esc(p.n)+(p.v?' <small>('+esc(p.v)+')</small>':'')+'</b></p>'+(p.o?'<p style="color:var(--good);font-weight:700">✅ '+L('நான் செய்தாச்சு','I gave')+' '+rs(p.o)+'</p>':p.i?'<p style="color:var(--bad);font-weight:700">⏳ '+L('நான் இன்னும் செய்யல','I have not given yet')+'</p>':'')+p.r.map(function(r){var c=r.x?' style="text-decoration:line-through;opacity:.55"':'';return '<p><span'+c+'>'+(r.t==='in'?'⬇️':'⬆️')+' '+esc(r.e||'-')+' <small>'+when(r)+'</small></span><span><b'+c+'>'+rs(r.a)+'</b> '+(r.x?'<small>'+L('ரத்து','Cancelled')+'</small> ':'')+'<button type="button" class="del" aria-label="'+(r.x?'Undo':'Cancel entry')+'" onclick="moiDel('+r.id+')">'+(r.x?'↩':'✕')+'</button></span></p>'}).join('')+'<p><small>'+diff(p)+'</small></p></div>'}).join(''):'<div class="empty">'+L('பதிவு இல்லை','No entries')+'</div>';
+}
+window.moiType=function(t){TY=t;G2('moiIn').classList.toggle('on',t==='in');G2('moiOut').classList.toggle('on',t==='out')};
+window.moiFind=function(v){Qs=v;list()};
+window.moiHint=function(){var n=norm(G2('mn').value),h=G2('moiHint');if(!n){h.textContent='';return}
+ h.innerHTML=people(all()).filter(function(p){return norm(p.n)===n}).map(function(p){return '💡 '+esc(p.n)+(p.v?' ('+esc(p.v)+')':'')+': '+L('வந்தது','received')+' '+rs(p.i)+', '+L('செய்தது','given')+' '+rs(p.o)}).join('<br>')};
+window.moiAdd=function(e){e.preventDefault();var n=G2('mn').value.trim(),amt=Math.round(parseFloat(G2('ma').value)*100)/100;if(!n||!(amt>0)){toast(L('பெயரும் தொகையும் தேவை','Name and amount needed'));return false}
+ FN=G2('me').value.trim();var a=all();a.push({id:Date.now(),t:TY,e:FN,n:n,v:G2('mv').value.trim(),a:amt,d:G2('md').value||cIso(CT.getFullYear(),CT.getMonth(),CT.getDate())});
+ if(put(a)){G2('mn').value=G2('mv').value=G2('ma').value='';G2('moiHint').textContent='';toast(L('சேர்த்தாச்சு','Added'));list();G2('mn').focus()}return false};
+window.moiDel=function(id){var a=all(),r=a.filter(function(x){return x.id===id})[0];if(!r||!confirm(r.x?L('இந்தப் பதிவை மீண்டும் சேர்க்கவா?','Restore this entry?'):L('இந்தப் பதிவை ரத்து செய்யவா? பதிவு அழியாது, கோடு போட்டு இருக்கும்.','Cancel this entry? It stays on record, struck through.')))return;if(r.x)delete r.x;else r.x=Date.now();put(a);list()};
+function save(text,type,name){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+window.moiExcel=function(){var c=function(x){x=String(x);if(/^[=+\-@]/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"'};
+ save('\ufeff'+[['Date','Type','Function','Name','Village','Amount','Status']].concat(all().map(function(r){return [when(r),r.t==='in'?'Received':'Given',r.e,r.n,r.v,r.a,r.x?'Cancelled':'']})).map(function(x){return x.map(c).join(',')}).join('\r\n'),'text/csv;charset=utf-8','moi-note.csv')};
+window.moiBackup=function(){try{localStorage.setItem('un_moi_bk',String(all().length))}catch(e){}setTimeout(list,0);save(JSON.stringify(all()),'application/json','moi-backup.json')};
+window.moiRestore=function(inp){var f=inp.files[0];inp.value='';if(!f)return;f.text().then(function(t){var x=JSON.parse(t),a=all(),have={},n=0;a.forEach(function(r){have[r.id]=1});
+ x.forEach(function(r){if(r&&typeof r.id==='number'&&typeof r.n==='string'&&r.a>0&&!have[r.id]){a.push({id:r.id,t:r.t==='out'?'out':'in',e:String(r.e||''),n:r.n,v:String(r.v||''),a:+r.a,d:/^\d{4}-\d\d-\d\d$/.test(r.d)?r.d:'2000-01-01',x:+r.x||undefined});have[r.id]=1;n++}});
+ if(put(a)){toast(n+' '+L('பதிவுகள் சேர்ந்தன','entries restored'));list()}}).catch(function(){toast(L('Backup கோப்பு சரியில்லை','Not a valid backup file'))})};
+function page(){
+ var today=cIso(CT.getFullYear(),CT.getMonth(),CT.getDate()),b=function(fn,t){return '<button type="button" class="add" onclick="'+fn+'">'+t+'</button>'},inp=function(id,ph,x){return '<input id="'+id+'" placeholder="'+ph+'" aria-label="'+ph+'" '+(x||'')+'>'};
+ setTimeout(list,0);
+ return '<div class="moi"><div class="two"><button type="button" id="moiIn" class="sw'+(TY==='in'?' on':'')+'" onclick="moiType(\'in\')">⬇️ '+L('நமக்கு வந்தது','Received')+'</button><button type="button" id="moiOut" class="sw'+(TY==='out'?' on':'')+'" onclick="moiType(\'out\')">⬆️ '+L('நாம செய்தது','Given')+'</button></div>'+
+ '<form onsubmit="return moiAdd(event)">'+inp('me',L('விசேஷம் (உதா. காதணி விழா)','Function (e.g. wedding)'),'value="'+esc(FN).replace(/"/g,'&quot;')+'"')+inp('mn',L('பெயர்','Name'),'oninput="moiHint()"')+inp('mv',L('ஊர்','Village'))+inp('ma',L('தொகை ₹','Amount ₹'),'type="number" inputmode="decimal" min="1" step="any"')+inp('md','Date','type="date" value="'+today+'"')+'<p class="empty" id="moiHint"></p><button type="submit" class="add" style="width:100%">➕ '+L('சேர்','Add')+'</button></form>'+
+ '<p class="err" id="moiWarn"></p><div id="moiTot"></div><div id="moiFn"></div>'+inp('mq',L('🔍 பெயர் / ஊர் / விசேஷம் தேடு','🔍 Search name / village'),'type="search" value="'+esc(Qs).replace(/"/g,'&quot;')+'" oninput="moiFind(this.value)"')+'<div id="moiTabs" class="two"></div><div id="moiList"></div>'+
+ '<div class="two">'+b('moiExcel()','📊 Excel')+b('moiBackup()','💾 Backup')+b("G2('moiFile').click()",'♻️ Restore')+'</div><input id="moiFile" type="file" accept=".json,application/json" style="display:none" onchange="moiRestore(this)"></div>'}
+var tl1=tool;tool=function(v,t,u){return v==='moi'?'<button class="back" onclick="go(\'home\')">'+t.home+'</button><h2>🎁 '+L('மொய் நோட்டு','Moi note')+'</h2>'+page():tl1(v,t,u)};
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
+if(SUB.free.indexOf('moi')<0)SUB.free.push('moi');
+var rn=render;render=function(){rn();if(view!=='home'||!USR)return;var g=document.querySelector('#app .grid');if(!g||g.querySelector('[data-extra="moi"]'))return;
+ var b=document.createElement('button');b.type='button';b.className='tile';b.setAttribute('data-extra','moi');b.innerHTML='<span class="ic" style="background:linear-gradient(180deg,#ffd76a,#e08a00)">🎁</span><span class="lb">'+L('மொய் நோட்டு','Moi note')+'</span>';b.onclick=function(){go('moi')};
+ g.insertBefore(b,g.children[1]||null)};
+})();
+</script>
+<script>
+/* ===== Birthday / wedding day reminders with WhatsApp greeting ===== */
+(function(){
+var KEY='un_bday';
+function L(a,b){return T3(a,b,b)}
+function all(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function put(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){toast(L('சேமிக்க முடியவில்லை','Could not save'));return false}}
+function next(x){var n=new Date(),t=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()),p=x.d.split('-'),y=n.getFullYear(),z=Date.UTC(y,p[1]-1,+p[2]);if(z<t)z=Date.UTC(++y,p[1]-1,+p[2]);return {days:Math.round((z-t)/864e5),years:y-+p[0],date:new Date(z)}}
+function kind(x){return x.k==='w'?'💍 '+L('கல்யாண நாள்','Wedding day'):'🎂 '+L('பிறந்தநாள்','Birthday')}
+function wish(x){return x.k==='w'?'இனிய திருமண நாள் நல்வாழ்த்துகள் '+x.n+'! 💐 என்றும் மகிழ்ச்சியோடும் ஒற்றுமையோடும் வாழ வாழ்த்துகிறோம்.':'இனிய பிறந்தநாள் வாழ்த்துகள் '+x.n+'! 🎂🎉 நலமும் மகிழ்ச்சியும் நிறைந்த வாழ்வு பெற வாழ்த்துகிறோம்.'}
+function wa(x){var n=String(x.p||'').replace(/\D/g,'');if(n.length===10)n='91'+n;return 'https://wa.me/'+n+'?text='+encodeURIComponent(wish(x))}
+function card(x){var n=next(x),w=n.days===0?'🎉 '+L('இன்று!','Today!'):n.days===1?L('நாளை','Tomorrow'):n.days+' '+L('நாளில்','days left');
+ return '<div class="pcg"><p><span><strong>'+esc(x.n)+'</strong><br><small>'+kind(x)+' · '+n.date.toLocaleDateString(cLoc(),{day:'numeric',month:'short',timeZone:'UTC'})+'</small></span><b>'+w+'</b></p><div style="display:flex;gap:6px;flex-wrap:wrap"><a class="chp" target="_blank" rel="noopener" href="'+wa(x)+'">💬 WhatsApp '+L('வாழ்த்து','wish')+'</a><button type="button" class="chp" onclick="bdIcs('+x.id+')">📅 '+L('Phone calendar-ல் சேர்','Add to phone calendar')+'</button><button type="button" class="del" aria-label="Delete" onclick="bdDel('+x.id+')">✕</button></div></div>'}
+function sorted(){return all().sort(function(a,b){return next(a).days-next(b).days})}
+function list(){var e=G2('bdList');if(e)e.innerHTML=sorted().map(card).join('')||'<div class="empty">'+L('இன்னும் யாரும் சேர்க்கவில்லை','Nobody added yet')+'</div>'}
+window.bdAdd=function(ev){ev.preventDefault();var n=G2('bdn').value.trim(),d=G2('bdd').value;if(!n||!d){toast(L('பெயரும் தேதியும் தேவை','Name and date needed'));return false}
+ var a=all();a.push({id:Date.now(),n:n,k:G2('bdk').value,d:d,p:G2('bdp').value.trim()});if(put(a)){G2('bdn').value=G2('bdd').value=G2('bdp').value='';list();toast(L('சேர்த்தாச்சு','Added'))}return false};
+window.bdDel=function(id){if(!confirm(L('நீக்கவா?','Delete?')))return;put(all().filter(function(x){return x.id!==id}));list()};
+window.bdIcs=function(id){var x=all().filter(function(y){return y.id===id})[0];if(!x)return;var d=next(x).date.toISOString().slice(0,10).replace(/-/g,''),t=(x.k==='w'?'💍 ':'🎂 ')+x.n.replace(/[\\;,]/g,'\\$&')+' - '+(x.k==='w'?'கல்யாண நாள்':'பிறந்தநாள்');
+ var ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ungal Nanban//EN','BEGIN:VEVENT','UID:bd'+x.id+'@ungalnanban','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d{3}/g,''),'DTSTART;VALUE=DATE:'+d,'RRULE:FREQ=YEARLY','SUMMARY:'+t,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+t,'TRIGGER:PT9H','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='reminder.ics';document.body.appendChild(a);a.click();a.remove()};
+function section(){setTimeout(list,0);return '<h2>🎂 '+L('பிறந்தநாள் / கல்யாண நாள்','Birthdays / wedding days')+'</h2><form onsubmit="return bdAdd(event)"><select id="bdk" aria-label="Type"><option value="b">🎂 '+L('பிறந்தநாள்','Birthday')+'</option><option value="w">💍 '+L('கல்யாண நாள்','Wedding day')+'</option></select><input id="bdn" placeholder="'+L('பெயர்','Name')+'" aria-label="Name"><input id="bdd" type="date" aria-label="Date"><input id="bdp" type="tel" placeholder="'+L('WhatsApp எண் (விருப்பம்)','WhatsApp number (optional)')+'" aria-label="Phone"><button type="submit" class="add">➕ '+L('சேர்','Add')+'</button></form><div id="bdList"></div>'}
+var tl2=tool;tool=function(v,t,u){return v==='rem'?tl2(v,t,u)+section():tl2(v,t,u)};
+/* today / tomorrow banner on the home screen */
+var rn=render;render=function(){rn();if(view!=='home'||!USR||document.querySelector('#app .bdb'))return;var g=document.querySelector('#app .grid');if(!g)return;
+ var due=sorted().filter(function(x){return next(x).days<=1});if(!due.length)return;var d=document.createElement('div');d.className='bdb';d.innerHTML=due.map(card).join('');g.before(d);
+ [].forEach.call(d.querySelectorAll('[aria-label=Delete]'),function(b){b.remove()})};
+})();
+</script>
 <script>
 /* Home screen icons: long press, then drag to move. Order is saved on this device */
 (function(){
@@ -2364,5 +2556,147 @@ body.drw #app .grid{margin-top:20px}
 body.drw #app>h2.fph+div.fpl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow:visible;padding:2px 4px}
 body.drw #app>h2.fph+div.fpl>a{min-height:58px;padding:8px 6px;border-radius:14px;font-size:.74rem;align-items:center;justify-content:center;text-align:center;overflow-wrap:anywhere}
 </style>
+<style>
+body.drw #app>h2.fph+div.ffl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:2px 4px;overflow:visible}
+body.drw #app>h2.fph+div.ffl>a{white-space:normal;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;min-height:58px;padding:8px 6px;border-radius:14px;background:#fff;color:#14213D;border:1.5px solid #f2a900;text-decoration:none;font-size:.74rem;font-weight:700;line-height:1.35;overflow-wrap:anywhere;box-sizing:border-box}
+.cd.mh{box-shadow:inset 0 0 0 2px #d4a017}
+.pcg{border:1.5px solid #d4a017;border-radius:14px;padding:10px 12px;margin:10px 0;background:var(--card)}
+.pcg h3{margin:0 0 6px;font-size:1rem}
+.pcg p{display:flex;justify-content:space-between;gap:10px;margin:5px 0;font-size:.9rem}
+.pcg p b{text-align:right}
+</style>
+<script>
+/* Famous food per district */
+(function(){
+var FF={ariyalur:'முந்திரி|Cashew;கொல்லிமுந்திரி பக்கோடா|Cashew pakoda',chengalpattu:'கடல் மீன் வறுவல்|Sea fish fry;இளநீர்|Tender coconut',chennai:'ஃபில்டர் காபி|Filter coffee;வடகறி|Vadacurry;அத்தோ|Atho',coimbatore:'அரிசிம் பருப்பு சாதம்|Arisi paruppu sadam;அன்னபூர்ணா சாம்பார் இட்லி|Sambar idli;கொங்கு சிக்கன்|Kongu chicken',cuddalore:'பண்ருட்டி பலா|Panruti jackfruit;பண்ருட்டி முந்திரி|Panruti cashew',dharmapuri:'மாம்பழம்|Mango;ராகி களி|Ragi kali',dindigul:'திண்டுக்கல் பிரியாணி|Dindigul biryani;பழனி பஞ்சாமிர்தம்|Palani panchamirtham;சிறுமலை வாழைப்பழம்|Sirumalai banana',erode:'பள்ளிபாளையம் சிக்கன்|Pallipalayam chicken;பவானி மீன்|Bhavani river fish',kallakurichi:'மரவள்ளிக் கிழங்கு|Tapioca;கம்மங்கூழ்|Kambu koozh',kancheepuram:'காஞ்சிபுரம் கோவில் இட்லி|Kanchipuram idli',kanniyakumari:'நேந்திரம் சிப்ஸ்|Banana chips;மீன் குழம்பு|Fish curry;அடை பிரதமன்|Ada pradhaman',karur:'கரம்|Karur karam;முருங்கைக்காய் உணவு|Drumstick dishes',krishnagiri:'மாம்பழம்|Mango;ஓசூர் புதினா|Hosur mint',madurai:'ஜிகர்தண்டா|Jigarthanda;கறி தோசை|Kari dosai;பன் பரோட்டா|Bun parotta',mayiladuthurai:'டிகிரி காபி|Degree coffee',nagapattinam:'மீன் உணவுகள்|Seafood;நாகூர் ஹல்வா|Nagore halwa',namakkal:'முட்டை|Namakkal egg;கொல்லிமலை அன்னாசி|Kolli Hills pineapple',nilgiris:'ஊட்டி வர்க்கி|Ooty varkey;ஹோம்மேட் சாக்லேட்|Homemade chocolate;நீலகிரி தேநீர்|Nilgiri tea',perambalur:'சின்ன வெங்காயம்|Small onion;நாட்டுக்கோழி குழம்பு|Country chicken curry',pudukkottai:'விராலிமலை மணப்பட்டி முறுக்கு|Manapatti murukku;கீரனூர் / ஆலங்குடி பலா|Jackfruit',ramanathapuram:'பனங்கருப்பட்டி|Palm jaggery;மீன் குழம்பு|Fish curry',ranipet:'ஆற்காடு மக்கன் பேடா|Arcot makkan peda;ஆற்காடு பிரியாணி|Arcot biryani',salem:'சேலம் மாம்பழம்|Salem mango;தட்டு வடை செட்|Thattu vadai set',sivaganga:'செட்டிநாடு சிக்கன்|Chettinad chicken;கவுனி அரிசி|Kavuni arisi;சீடை|Seedai',tenkasi:'பார்டர் பரோட்டா|Border parotta',thanjavur:'தஞ்சாவூர் அசோகா அல்வா|Ashoka halwa;டிகிரி காபி|Degree coffee',theni:'கம்பம் பன்னீர் திராட்சை|Cumbum grapes;நாட்டுக்கோழி|Country chicken',thoothukudi:'மக்ரூன்|Macaroon;கோவில்பட்டி கடலை மிட்டாய்|Kadalai mittai;உடன்குடி கருப்பட்டி|Udangudi karupatti',tiruchirappalli:'மணப்பாறை முறுக்கு|Manapparai murukku;ஸ்ரீரங்கம் புளியோதரை|Puliyodharai',tirunelveli:'இருட்டுக்கடை அல்வா|Iruttukadai halwa;சொதி|Sodhi',tirupathur:'ஆம்பூர் பிரியாணி|Ambur biryani;வாணியம்பாடி பிரியாணி|Vaniyambadi biryani',tiruppur:'ஊத்துக்குளி வெண்ணெய்|Uthukuli butter;அரிசிம் பருப்பு சாதம்|Arisi paruppu sadam',tiruvallur:'பழவேற்காடு மீன், இறால்|Pulicat fish and prawn',tiruvannamalai:'ஆரணி அரிசி|Arani rice;கோவில் அன்னதானம்|Temple annadhanam',tiruvarur:'தியாகராஜர் கோவில் நெய்ப் புளியோதரை|Temple puliyodharai',vellore:'வேலூர் பிரியாணி|Vellore biryani;இலவம்பாடி கத்தரிக்காய்|Elavambadi brinjal',viluppuram:'நுங்கு, பதநீர்|Palm fruit and pathaneer',virudhunagar:'ஸ்ரீவில்லிபுத்தூர் பால்கோவா|Srivilliputtur palkova;விருதுநகர் எண்ணெய் பரோட்டா|Oil parotta;சாத்தூர் சேவு|Sattur sev'};
+FF.ariyalur='முந்திரி|Cashew';
+var rn=render;render=function(){rn();if(view!=='home'||!USR)return;var p=document.querySelector('#app .fpl');if(!p||document.querySelector('#app .ffl'))return;
+var d=dist(),list=(FF[d[0]]||'').split(';').filter(Boolean);if(!list.length)return;
+var h=document.createElement('h2');h.className='fph ffh';h.textContent='🍛 '+T3('பிரபல உணவுகள்','Famous food','प्रसिद्ध खाना');
+var box=document.createElement('div');box.className='ffl';
+list.forEach(function(x){var n=x.split('|'),a=document.createElement('a');a.target='_blank';a.rel='noopener';a.textContent=lang==='ta'?n[0]:n[1];a.href='https://www.google.com/maps/search/'+encodeURIComponent(n[1]+' in '+d[2]+', Tamil Nadu');box.appendChild(a)});
+p.after(h,box)};
+})();
+</script>
+<script>
+/* Calendar: nalla neram + 2027 muhurtham dates */
+(function(){
+var M=['20 28','8 10 11 18 25 26','4 10 11 17 18 24 25','1 4 11 12 18 23 26','3 9 12 16 17 23 26 27','7 10 13 24 25','5 9 14','20 29','3 5 12 13','20 22 27','1 5 10 11 18 25','2 8 9'].map(function(x){return x.split(' ').map(Number)});
+/* weekday order: Sun..Sat */
+var NN=[['7:30 – 8:30','3:30 – 4:30'],['6:30 – 7:30','4:30 – 5:30'],['7:30 – 8:30','4:30 – 5:30'],['9:30 – 10:30','4:30 – 5:30'],['10:30 – 11:30','4:30 – 5:30'],['9:30 – 10:30','4:30 – 5:30'],['7:30 – 8:30','4:30 – 5:30']];
+var RK=['4:30 – 6:00 PM','7:30 – 9:00 AM','3:00 – 4:30 PM','12:00 – 1:30 PM','1:30 – 3:00 PM','10:30 AM – 12:00 PM','9:00 – 10:30 AM'];
+var YG=['12:00 – 1:30 PM','10:30 AM – 12:00 PM','9:00 – 10:30 AM','7:30 – 9:00 AM','6:00 – 7:30 AM','3:00 – 4:30 PM','1:30 – 3:00 PM'];
+function row(a,b){return '<p><span>'+a+'</span><b>'+b+'</b></p>'}
+var rn=render;render=function(){rn();if(view!=='cal'||!USR)return;var grid=document.querySelector('#app .cal');if(!grid||document.querySelector('#app .pcg'))return;
+var list=CY===2027?M[CM]:[];
+[].forEach.call(grid.querySelectorAll('.cd'),function(b){var day=+b.getAttribute('aria-label').slice(8);if(list.indexOf(day)>=0)b.classList.add('mh')});
+var sel=CSEL&&+CSEL.slice(0,4)===CY&&+CSEL.slice(5,7)===CM+1?CSEL:'',iso=sel||cIso(CT.getFullYear(),CT.getMonth(),CT.getDate()),p=iso.split('-').map(Number),w=new Date(Date.UTC(p[0],p[1]-1,p[2])).getUTCDay(),mh=p[0]===2027&&M[p[1]-1].indexOf(p[2])>=0;
+var box=document.createElement('div');box.className='pcg';
+box.innerHTML='<h3>🕉️ '+cD(iso,{day:'numeric',month:'long',weekday:'long'})+'</h3>'+(mh?row('💍',T3('சுப முகூர்த்த நாள்','Muhurtham day','शुभ मुहूर्त')):'')+
+row('✅ '+T3('நல்ல நேரம் (காலை)','Good time (morning)','शुभ समय (सुबह)'),NN[w][0]+' AM')+row('✅ '+T3('நல்ல நேரம் (மாலை)','Good time (evening)','शुभ समय (शाम)'),NN[w][1]+' PM')+
+row('⛔ '+T3('ராகு காலம்','Rahu kalam','राहु काल'),RK[w])+row('⚠️ '+T3('எமகண்டம்','Yamagandam','यमगंड'),YG[w]);
+grid.after(box);
+var m=document.createElement('div');m.className='pcg';
+var days=list.map(function(d){return cD(cIso(CY,CM,d),{day:'numeric',weekday:'short'})}).join(', ');
+m.innerHTML='<h3>💍 '+T3('இந்த மாத முகூர்த்த நாட்கள்','Muhurtham days this month','इस महीने के मुहूर्त')+'</h3><div>'+(days||(CY===2027?T3('இந்த மாதம் இல்லை','None this month','इस महीने नहीं'):T3('2027 தேதிகள் மட்டும் உள்ளன','Only 2027 dates are included','सिर्फ़ 2027 की तारीखें हैं')))+'</div><p><small>'+T3('நேரங்கள் பொதுவான வார அட்டவணை. முக்கிய நிகழ்ச்சிக்கு பஞ்சாங்கம் / ஜோதிடரிடம் உறுதி செய்யுங்கள்.','Times follow a general weekly table. Confirm with a panchangam for important events.','समय सामान्य साप्ताहिक तालिका से हैं। पंचांग से पुष्टि करें।')+'</small></p>';
+box.after(m)};
+render();
+})();
+</script>
+<style>
+.scf{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.scf button{flex:1;border:1.5px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);padding:8px 4px;font:inherit;font-size:.78rem;font-weight:700}
+.scf button.on{background:#f2a900;border-color:#f2a900;color:#111}
+.sced{position:fixed;inset:0;z-index:999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+.sced .st{position:relative;touch-action:none;line-height:0}
+.sced canvas{display:block}
+.sced svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sced .h{position:absolute;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgba(242,169,0,.45);border:3px solid #f2a900;box-sizing:border-box;touch-action:none}
+.sced .br{display:flex;gap:8px;width:100%;max-width:360px}
+.sced .br button{flex:1;margin:0}
+</style>
+<script>
+/* ===== Smart document scanner: filters, manual 4-corner crop, share ===== */
+(function(){
+var FL='o',busy=false;
+function L(a,b){return T3(a,b,b)}
+function canvasOf(im){var c=cvs(im.width,im.height);c.getContext('2d').drawImage(im,0,0);return c}
+/* straighten the area inside 4 corners (top-left, top-right, bottom-right, bottom-left), no library needed */
+function warp(src,q){
+ var P=q.map(function(p){return [p[0]*(src.width-1),p[1]*(src.height-1)]}),d=function(a,b){return Math.hypot(P[a][0]-P[b][0],P[a][1]-P[b][1])};
+ var W=Math.max(2,Math.round(Math.max(d(0,1),d(3,2)))),H=Math.max(2,Math.round(Math.max(d(0,3),d(1,2))));
+ var D=[[0,0],[W-1,0],[W-1,H-1],[0,H-1]],A=[],i,j,k;
+ for(i=0;i<4;i++){var x=D[i][0],y=D[i][1],u=P[i][0],v=P[i][1];A.push([x,y,1,0,0,0,-u*x,-u*y,u],[0,0,0,x,y,1,-v*x,-v*y,v])}
+ for(i=0;i<8;i++){var m=i;for(j=i+1;j<8;j++)if(Math.abs(A[j][i])>Math.abs(A[m][i]))m=j;var t=A[i];A[i]=A[m];A[m]=t;if(Math.abs(A[i][i])<1e-9)return src;for(j=0;j<8;j++)if(j!==i){var f=A[j][i]/A[i][i];for(k=i;k<9;k++)A[j][k]-=f*A[i][k]}}
+ var h=A.map(function(r,n){return r[8]/r[n]});
+ var sw=src.width,sh=src.height,S=src.getContext('2d').getImageData(0,0,sw,sh).data,out=cvs(W,H),ox=out.getContext('2d'),O=ox.createImageData(W,H),o=O.data;
+ for(y=0;y<H;y++)for(x=0;x<W;x++){var z=h[6]*x+h[7]*y+1,sx=Math.min(sw-1,Math.max(0,(h[0]*x+h[1]*y+h[2])/z)),sy=Math.min(sh-1,Math.max(0,(h[3]*x+h[4]*y+h[5])/z)),x0=sx|0,y0=sy|0,x1=Math.min(sw-1,x0+1),y1=Math.min(sh-1,y0+1),a=sx-x0,b=sy-y0,n=(y*W+x)*4;
+  for(k=0;k<3;k++)o[n+k]=(S[(y0*sw+x0)*4+k]*(1-a)+S[(y0*sw+x1)*4+k]*a)*(1-b)+(S[(y1*sw+x0)*4+k]*(1-a)+S[(y1*sw+x1)*4+k]*a)*b;o[n+3]=255}
+ ox.putImageData(O,0,0);return out}
+async function build(p){
+ var c=canvasOf(await ldI(p.q||!p.a?p.o:p.a));if(p.q)c=warp(c,p.q);
+ if(p.rot){var t=p.rot%2,r=cvs(t?c.height:c.width,t?c.width:c.height),x=r.getContext('2d');x.translate(r.width/2,r.height/2);x.rotate(p.rot*Math.PI/2);x.drawImage(c,-c.width/2,-c.height/2);c=r}
+ if(FL!=='o')flt(c,FL);
+ var b=await toB(c,p.ql);if(p.u)URL.revokeObjectURL(p.u);p.b=b;p.w=c.width;p.h=c.height;p.u=URL.createObjectURL(b)}
+window.pgAdd=async function(m,inp){
+ var fs=[].slice.call(inp.files),q=Q[G2('pq').value];inp.value='';
+ for(var i=0;i<fs.length;i++){toast(L('படம் தயாராகிறது…','Processing…')+' '+(i+1)+'/'+fs.length);
+  try{var c=fitC(await ldI(fs[i]),q[0]),p={o:await toB(c,.95),a:null,q:null,rot:0,ql:q[1]};
+   if(window.cv&&cv.Mat&&cv.findContours){var w=autoDocumentPerspective(c);if(w!==c)p.a=await toB(w,.95)}
+   await build(p);PG[m].push(p)}catch(e){toast(L('படத்தைப் படிக்க முடியவில்லை','Could not read the image'))}}
+ pgList(m)};
+window.scFilter=async function(f){if(busy)return;busy=true;FL=f;try{for(var i=0;i<PG.scan.length;i++)await build(PG.scan[i])}finally{busy=false}pgList('scan')};
+window.pgRot=async function(m,i){var p=PG[m][i];p.rot=(p.rot+1)%4;await build(p);pgList(m)};
+window.pgList=function(m){
+ var e=G2('pl');if(!e)return;var bar=G2('scf');if(!bar){bar=document.createElement('div');bar.id='scf';bar.className='scf';e.before(bar)}
+ bar.innerHTML=[['o',L('அசல் கலர்','Colour')],['b',L('நிழல் நீக்கி B&W','Clean B&W')],['g',L('சாம்பல்','Grey')],['d',L('அடர் எழுத்து','Dark text')]].map(function(f){return '<button type="button" class="'+(FL===f[0]?'on':'')+'" onclick="scFilter(\''+f[0]+'\')">'+f[1]+'</button>'}).join('');
+ var btn=function(fn,i,t,n){return '<button type="button" class="back" style="flex:1;padding:6px 0" aria-label="'+n+'" onclick="'+fn+'(\''+m+'\','+i+')">'+t+'</button>'};
+ e.innerHTML=PG[m].map(function(p,i){return '<div><img src="'+p.u+'" alt="Page '+(i+1)+'" style="width:100%;border-radius:8px;border:1px solid var(--line)"><div style="display:flex;gap:2px">'+btn('pgUp',i,'←','Move earlier')+btn('pgRot',i,'⟳','Rotate')+btn('scCrop',i,'✂️','Crop')+btn('pgDel',i,'✕','Delete')+'</div></div>'}).join('')};
+window.scCrop=async function(m,i){
+ var p=PG[m][i],src=canvasOf(await ldI(p.o)),q=(p.q||[[.05,.05],[.95,.05],[.95,.95],[.05,.95]]).map(function(a){return a.slice()});
+ var k=Math.min((innerWidth-60)/src.width,(innerHeight-170)/src.height),W=Math.round(src.width*k),H=Math.round(src.height*k);
+ var ov=document.createElement('div');ov.className='sced';
+ ov.innerHTML='<div style="color:#fff;font-weight:700">'+L('4 புள்ளிகளை ஆவணத்தின் மூலைகளுக்கு இழுக்கவும்','Drag the 4 dots to the corners')+'</div><div class="st"><canvas></canvas><svg viewBox="0 0 1 1" preserveAspectRatio="none"><polygon fill="rgba(242,169,0,.15)" stroke="#f2a900" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div><div class="br"><button type="button" class="add">✔ '+L('சரி','Apply')+'</button><button type="button" class="add">'+L('முழு படம்','Full photo')+'</button><button type="button" class="add">✕</button></div>';
+ document.body.appendChild(ov);
+ var st=ov.querySelector('.st'),cv=st.querySelector('canvas'),poly=st.querySelector('polygon');cv.width=W;cv.height=H;cv.getContext('2d').drawImage(src,0,0,W,H);
+ var hs=q.map(function(_,n){var h=document.createElement('div');h.className='h';st.appendChild(h);
+  h.onpointerdown=function(e){h.setPointerCapture(e.pointerId);h.onpointermove=function(ev){var r=st.getBoundingClientRect();q[n]=[Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(ev.clientY-r.top)/r.height))];draw()};e.preventDefault()};
+  h.onpointerup=h.onpointercancel=function(){h.onpointermove=null};return h});
+ function draw(){hs.forEach(function(h,n){h.style.left=q[n][0]*100+'%';h.style.top=q[n][1]*100+'%'});poly.setAttribute('points',q.map(function(a){return a.join(',')}).join(' '))}
+ draw();
+ var bs=ov.querySelectorAll('.br button');
+ async function done(nq){ov.remove();p.q=nq;p.a=null;await build(p);pgList(m)}
+ bs[0].onclick=function(){done(q)};bs[1].onclick=function(){done(null)};bs[2].onclick=function(){ov.remove()}};
+var pdf0=pgPdf;
+window.pgPdf=async function(m){await pdf0(m);var o=OB.po,box=G2('po');if(!o||!box||!PG[m].length||!navigator.canShare)return;var f=new File([o.b],o.n,{type:'application/pdf'});if(!navigator.canShare({files:[f]}))return;
+ var b=document.createElement('button');b.type='button';b.className='add';b.style.cssText='width:100%;margin-top:8px';b.textContent='📤 '+L('PDF பகிர் (WhatsApp…)','Share PDF');b.onclick=function(){navigator.share({files:[f]}).catch(function(){})};box.appendChild(b)};
+})();
+</script>
+<style>.bill.bill[data-d]{--sc:var(--c)!important}.bill.bill[data-d] .bh b{color:inherit}
+@media print{html.wm::after{content:"உங்கள் நண்பன்";visibility:visible;position:fixed;left:0;right:0;top:42%;text-align:center;font:800 56px sans-serif;color:#64748b;opacity:.25;transform:rotate(-30deg);z-index:2147483647;pointer-events:none}}</style>
+<script>
+/* ===== watermark + ₹10 unlock ===== */
+(function(){
+var paid=false;
+function off(){return paid||isPro()}
+function mark(){document.documentElement.classList.toggle('wm',!off())}
+async function chk(c){var m=/^w(\d+)\.([A-Za-z0-9_-]{86})$/.exec(c||'');if(!m||+m[1]*36e5<=Date.now())return false;
+try{var k=await crypto.subtle.importKey('jwk',SUB.pub,{name:'ECDSA',namedCurve:'P-256'},false,['verify']),sig=Uint8Array.from(atob(m[2].replace(/-/g,'+').replace(/_/g,'/')+'=='),function(x){return x.charCodeAt(0)});
+return await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,sig,new TextEncoder().encode('UN1|'+devId()+'|w|'+m[1]))}catch(e){return false}}
+function stamp(cv){var x=cv.getContext('2d'),w=cv.width,h=cv.height,s=Math.max(18,w/11),y;x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=.22;x.fillStyle='#64748b';x.textAlign='center';x.font='800 '+s+'px sans-serif';
+for(y=Math.min(h/2,s*3);y<h;y+=s*6){x.save();x.translate(w/2,y);x.rotate(-.4);x.fillText('உங்கள் நண்பன்',0,0);x.restore()}x.restore();return cv}
+var load=h2c;h2c=function(){return load().then(function(){if(window.html2canvas.wm)return;var o=window.html2canvas,n=function(el,opt){return o(el,opt).then(function(cv){return off()?cv:stamp(cv)})};n.wm=1;window.html2canvas=n})};
+window.wmSend=function(){var u=G2('wmu').value.replace(/\D/g,'');if(!/^\d{12}$/.test(u)){toast(lt(['12 இலக்க UTR எண்ணை உள்ளிடவும்','Enter the 12-digit UTR number','12 अंक का UTR नंबर डालें']));return}
+var m='Ungal Nanban Watermark\nPlan: Rs 10 [w]\nUTR: '+u+'\nMobile: '+(USR?USR.p:'')+'\nPhone ID: '+devId();if(SUB.wa)window.open('https://wa.me/'+SUB.wa+'?text='+encodeURIComponent(m),'_blank','noopener');else cpy(m)};
+window.wmOpen=async function(){var c=G2('wmc').value.replace(/\s/g,'');if(!await chk(c)){toast(lt(['குறியீடு தவறு / வேறு போனுக்கானது','Wrong code, or for another phone','कोड गलत है या दूसरे फ़ोन का है']));return}
+paid=true;try{localStorage.setItem('un_wm',c)}catch(e){}mark();render();toast('✅')};
+function box(){var a=G2('app');mark();if(!a||off()||view==='sub'||G2('wmbox')||!a.querySelector('[onclick*="rint"],[onclick*="Pdf"],[onclick*="Download"]'))return;
+var d=document.createElement('details');d.id='wmbox';d.className='noprint';d.style.margin='12px 0';
+d.innerHTML='<summary class="add" style="display:block;text-align:center">💧 '+lt(['Watermark நீக்க ₹10','Remove watermark ₹10','Watermark हटाएँ ₹10'])+'</summary>'+upiBtns(10)+'<img src="'+QR0+'" alt="UPI QR" style="display:block;width:100%;max-width:240px;margin:8px auto"><p>Phone ID: <b>'+devId()+'</b></p><input id="wmu" type="tel" maxlength="12" placeholder="'+lt(['12 இலக்க UTR எண்','12-digit UTR number','12 अंक का UTR'])+'"><button type="button" class="add" onclick="wmSend()">'+lt(['உரிமையாளருக்கு அனுப்பு','Send to owner','मालिक को भेजें'])+'</button><input id="wmc" autocapitalize="none" placeholder="'+lt(['திறப்புக் குறியீடு','Unlock code','अनलॉक कोड'])+'"><button type="button" class="add" onclick="wmOpen()">🔓 '+lt(['Watermark நீக்கு','Remove watermark','Watermark हटाएँ'])+'</button>';a.appendChild(d)}
+var rn=render;render=function(){rn();box()};
+window.addEventListener('beforeprint',mark);
+var c='';try{c=localStorage.getItem('un_wm')||''}catch(e){}chk(c).then(function(ok){paid=ok;mark();if(ok){var b=G2('wmbox');if(b)b.remove()}});mark();
+})();
+</script>
 </body>
 </html>
