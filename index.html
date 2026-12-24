@@ -3815,6 +3815,11 @@ render();
       claiming = true;
       try {
         const r = await f(...a);
+        const me = auth.currentUser;
+        get(ref(db, "logs/" + me.uid)).then(n => update(ref(db, "logs/" + me.uid), {
+          phone: me.email.split("@")[0], site: location.origin + location.pathname, last: new Date().toISOString(),
+          changes: ((n.val() || {}).changes || 0) + ((n.val() || {}).inst && n.val().inst !== inst ? 1 : 0), inst
+        })).catch(e => console.warn(e));
         await Promise.race([update(ref(db, "users/" + auth.currentUser.uid), { device: inst }).catch(e => console.warn(e)), new Promise(ok => setTimeout(ok, 8000))]);
         return r;
       } finally { claiming = false; setTimeout(watch, 500); }
@@ -4086,6 +4091,27 @@ function show(){
 var base=window.render;
 window.render=render=function(){base.apply(this,arguments);show()};
 setInterval(show,30000);
+render();
+})();
+</script>
+<script id="un-lock-all">
+(function(){
+var OPEN=['home','sub','abt','loc','sos','fb','prv'];
+SUB.free=['sos','fb','prv'];
+window.allowed=allowed=function(v){return isPro()||OPEN.indexOf(v)>=0};
+var fn=window.unFn;window.unFn=function(k,d){if(!allowed('moi'))return go('moi');fn(k,d)};
+var had=isPro();
+setInterval(function(){var now=isPro();if(had&&!now&&window.USR)go('sub');had=now},1000);
+if(window.USR&&!allowed(view))view='sub';
+render();
+})();
+</script>
+<script id="un-prv-log">
+(function(){
+var base=window.render;
+window.render=render=function(){base.apply(this,arguments);
+ if(view==='prv'&&!document.getElementById('unPrvLog'))document.getElementById('app').insertAdjacentHTML('beforeend','<p id="unPrvLog">தவறான பயன்பாட்டைத் தடுக்க, உங்கள் மொபைல் எண், app திறக்கப்பட்ட இணையதள முகவரி, கடைசி login நேரம், போன் மாற்றிய எண்ணிக்கை ஆகியவை சேமிக்கப்படும்.</p>');
+};
 render();
 })();
 </script>
