@@ -113,6 +113,7 @@ textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .square-panel h3{background:#0754a6;color:white;padding:12px;border-radius:10px;margin:0 0 12px}
 @media(max-width:560px){.land-fields{grid-template-columns:1fr 1fr}.land-entry,.land-report,.square-panel{padding:10px}.land-result-grid{font-size:.9rem}.land-result-card .big-area{font-size:1.5rem}}
 @media print{
+ .land-toolbar{display:none!important}
  body.land-printing *{visibility:hidden!important}
  body.land-printing #sres,body.land-printing #sres *{visibility:visible!important}
  body.land-printing #sres{position:absolute!important;left:0!important;top:0!important;width:100%!important;margin:0!important;padding:10px!important;background:#fff!important}
@@ -127,6 +128,14 @@ html,body{width:100%;min-width:0;overflow-x:hidden}*{box-sizing:border-box}#app{
 <script async src="https://docs.opencv.org/4.x/opencv.js"></script>
 </head>
 <body>
+<div id="unBoot" style="position:fixed;inset:0;z-index:2147483647;background:#FDEEDD;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#14213D;font:700 1.4rem sans-serif">உங்கள் நண்பன்</div>
+<script>
+(function(){var b=document.getElementById('unBoot'),l=document.querySelector('link[rel="apple-touch-icon"],link[rel~="icon"]');
+if(l){var i=new Image();i.alt='';i.style.cssText='width:55%;max-width:240px;margin-bottom:16px';i.onerror=function(){i.remove()};i.src=l.href;b.insertBefore(i,b.firstChild)}
+function off(){if(b.parentNode)b.parentNode.removeChild(b)}
+document.addEventListener('DOMContentLoaded',function(){setTimeout(off,700)});
+setTimeout(off,8000)})();
+</script>
 <div class="wrap" id="app"></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
@@ -1419,7 +1428,10 @@ jg('un_med').forEach(function(x){if(!medLive(x))return;x.t.forEach(function(t){v
 jg('un_kdn').forEach(function(x){var t=x.t||'09:00';if(x.due&&(x.due<d||(x.due===d&&t<=n)))o.push({k:'k'+x.i+'|'+d,s:(x.k==='g'?'💰 ':'💸 ')+x.n+' — '+money(x.a),id:x.k==='g'?x.i:0})});
 return o}
 function remSpeak(){var S=window.speechSynthesis;if(!S||!G2('alm'))return;try{if(localStorage.getItem('un_voice')==='off')return}catch(e){}
-var say=function(t,l){var m=new SpeechSynthesisUtterance(t);m.lang=l;m.rate=0.9;S.speak(m)};S.cancel();say('You have a reminder.','en-IN');
+var say=function(t,l){t=t.replace(/\b([01]?\d|2[0-3]):([0-5]\d)\b/g,function(z,h,mm){h=+h;var x=h%12||12;
+if(l==='ta-IN')return (h<12?'காலை ':h<16?'மதியம் ':h<19?'மாலை ':'இரவு ')+x+(mm==='00'?' மணி':' மணி '+(+mm)+' நிமிடம்');
+if(l==='hi-IN')return (h<12?'सुबह ':h<16?'दोपहर ':h<19?'शाम ':'रात ')+x+(mm==='00'?' बजे':' बजकर '+(+mm)+' मिनट');
+return x+(mm==='00'?'':(mm<'10'?' oh '+(+mm):' '+mm))+(h<12?' A M':' P M')});var m=new SpeechSynthesisUtterance(t);m.lang=l;m.rate=0.9;S.speak(m)};S.cancel();say('You have a reminder.','en-IN');
 ALQ.forEach(function(x){var t=x.s.replace(/[\u2600-\u27BF]|[\uD800-\uDFFF]|\uFE0F/g,'').trim();say(t,/[\u0B80-\u0BFF]/.test(t)?'ta-IN':/[\u0900-\u097F]/.test(t)?'hi-IN':'en-IN')})}
 function alTick(){if(!USR||G2('alm')||!allowed('rem'))return;var rung=jg('un_rung'),q=alDue().filter(function(x){return rung.indexOf(x.k)<0});if(!q.length)return;
 ALQ=q;js('un_rung',rung.concat(q.map(function(x){return x.k})).slice(-300));
@@ -1484,7 +1496,7 @@ function whenTxt(d){var n=Math.round((new Date(d+'T12:00')-new Date(today()+'T12
 return dt+' · '+(n===0?T3('இன்று','Today','आज'):n===1?T3('நாளை','Tomorrow','कल'):n>0?n+T3(' நாள் உள்ளது',' days left',' दिन बाकी'):(-n)+T3(' நாள் தாமதம்',' days late',' दिन देर'))}
 function dueRow(v,a,b,late){return '<button type="button" class="due"'+(late?' style="border-color:var(--bad)"':'')+' onclick="go(\''+v+'\')">'+esc(a)+'<br><small style="font-weight:400'+(late?';color:var(--bad)':'')+'">'+esc(b)+'</small></button>'}
 function allDue(){var d=today(),h='',l;function head(t,n){return '<h2>'+t+' ('+n+')</h2>'}
-l=jg('un_rem').sort(function(a,b){return a.d<b.d?-1:1});if(l.length)h+=head('⏰ '+T3('நினைவூட்டல் / பில் கட்டணம்','Reminders / bills','रिमाइंडर / बिल'),l.length)+l.map(function(x){return dueRow('rem',x.n,whenTxt(x.d)+' · '+(x.t||'09:00'),x.d<d)}).join('');
+var seen={};l=jg('un_rem').filter(function(x){var k=x.n+'|'+x.d+'|'+x.t;if(seen[k]||x.d>addDays(d,+x.bf||1))return false;seen[k]=1;return true}).sort(function(a,b){return a.d<b.d?-1:1});if(l.length)h+=head('⏰ '+T3('நினைவூட்டல் / பில் கட்டணம்','Reminders / bills','रिमाइंडर / बिल'),l.length)+l.map(function(x){return dueRow('rem',x.n,whenTxt(x.d)+' · '+(x.t||'09:00'),x.d<d)}).join('');
 l=jg('un_med').filter(medLive);if(l.length)h+=head('💊 '+T3('மருந்து','Medicines','दवा'),l.length)+l.map(function(x){return dueRow('med',x.n,T3('இன்று: ','Today: ','आज: ')+x.t.map(function(t){return ((x.got[d]||[]).indexOf(t)>=0?'✅ ':'⬜ ')+t}).join('  '))}).join('');
 l=jg('un_kdn').sort(function(a,b){return (a.due||'9')<(b.due||'9')?-1:1});if(l.length)h+=head('💰 '+T3('கடன்','Loans','उधार'),l.length)+l.map(function(x){return dueRow('kdn',kdTxt(x),x.due?whenTxt(x.due):T3('தேதி போடவில்லை','No due date','तारीख नहीं'),x.due&&x.due<d)}).join('');
 return h}
@@ -3145,7 +3157,7 @@ window.moiPdf=function(){
  if(!l.length){toast(T3('வந்த மொய் பதிவு இல்லை','No received entries','कोई प्रविष्टि नहीं'));return}
  var d=document.getElementById('moiRpt')||document.body.appendChild(document.createElement('div'));d.id='moiRpt';
  var sum=l.reduce(function(s,r){return s+r.a},0);
- d.innerHTML='<h2>'+X(fn||T3('வந்த மொய்','Moi received','मिला हुआ मोई'))+'</h2><table><tr><th>#</th><th>'+T3('பெயர்','Name','नाम')+'</th><th>'+T3('ஊர்','Village','गाँव')+'</th><th>₹</th><th>'+T3('பொருள்','Item','वस्तु')+'</th></tr>'+l.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td>'+X(r.n)+'</td><td>'+X(r.v)+'</td><td>'+r.a.toLocaleString('en-IN')+'</td><td>'+X(r.g)+'</td></tr>'}).join('')+'</table><h3>'+T3('மொத்தம்','Total','कुल')+': ₹'+sum.toLocaleString('en-IN')+' ('+l.length+')</h3>';
+ d.innerHTML='<h2>'+X(fn||T3('வந்த மொய்','Moi received','मिला हुआ मोई'))+'</h2><table><tr><th>S. No</th><th>'+T3('பெயர்','Name','नाम')+'</th><th>'+T3('ஊர்','Village','गाँव')+'</th><th>₹</th><th>'+T3('பொருள்','Item','वस्तु')+'</th></tr>'+l.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td>'+X(r.n)+'</td><td>'+X(r.v)+'</td><td>'+r.a.toLocaleString('en-IN')+'</td><td>'+X(r.g)+'</td></tr>'}).join('')+'</table><h3>'+T3('மொத்தம்','Total','कुल')+': ₹'+sum.toLocaleString('en-IN')+' ('+l.length+')</h3>';
  document.body.classList.add('moi-print');window.print()};
 window.addEventListener('afterprint',function(){document.body.classList.remove('moi-print')});
 var base=window.render;
@@ -3581,7 +3593,7 @@ var cards=false;
 function L(a,b){return T3(a,b,b)}
 function all(){try{var a=JSON.parse(localStorage.getItem('un_moi'));return Array.isArray(a)?a:[]}catch(e){return []}}
 function shown(){var q=((G2('mq')||{}).value||'').trim().toLowerCase();return all().filter(function(r){return !q||[r.n,r.v,r.e].join(' ').toLowerCase().indexOf(q)>=0})}
-function head_(){return ['#',L('தேதி','Date'),L('விசேஷம்','Function'),L('பெயர்','Name'),L('ஊர்','Village'),L('வந்தது ₹','Received ₹'),L('செய்தது ₹','Given ₹'),L('பொருள்','Item'),L('போன்','Phone')]}
+function head_(){return ['S. No',L('தேதி','Date'),L('விசேஷம்','Function'),L('பெயர்','Name'),L('ஊர்','Village'),L('வந்தது ₹','Received ₹'),L('செய்தது ₹','Given ₹'),L('பொருள்','Item'),L('போன்','Phone')]}
 function data(){
  var rows=shown().filter(function(r){return !r.x}).map(function(r,i){return [i+1,r.d.split('-').reverse().join('-'),r.e||'',r.n,r.v||'',r.t==='in'?r.a:'',r.t==='out'?r.a:'',r.g||'',r.ph||'']});
  var sum=function(c){return rows.reduce(function(s,r){return s+(+r[c]||0)},0)};
