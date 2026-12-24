@@ -3928,6 +3928,7 @@ render();
 #app.un-apps .grid,.un-page{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 body.un-home #app .un-sp{font-size:.7rem;line-height:1.35;padding:6px 10px;margin-top:6px;border-radius:10px}
 body.un-home #app .fpl .un-pic,body.un-home #app .ffl .un-pic{height:clamp(34px,6vh,54px)!important}
+body.un-home #app{width:100%!important;max-width:600px!important;box-sizing:border-box;margin:0 auto!important;padding-left:8px!important;padding-right:8px!important}
 #unFnBox{position:fixed;inset:0;z-index:9999;background:#0008;display:flex;align-items:center;justify-content:center;padding:18px}
 #unFnBox>div{background:#fff;color:#14213D;border-radius:18px;padding:18px;width:100%;max-width:380px;max-height:80vh;overflow:auto}
 #unFnBox a,#unFnBox button{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:11px;border:0;border-radius:12px;background:#0a3fd1;color:#fff;font:700 .95rem inherit;text-align:center;text-decoration:none}
@@ -3935,24 +3936,27 @@ body.un-home #app .fpl .un-pic,body.un-home #app .ffl .un-pic{height:clamp(34px,
 <script id="un-fix-dec-script">
 (function(){
 function h(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function nm(x){return String(x||'').trim().toLowerCase().replace(/\s+/g,' ')}
 window.unFn=function(k,d){
  var p=decodeURIComponent(k).split('|'),all=[];
  try{all=JSON.parse(localStorage.getItem('un_moi'))||[]}catch(e){}
- var l=all.filter(function(r){return !r.x&&r.n===p[0]&&(r.v||'')===(p[1]||'')}),ph='';
+ var l=all.filter(function(r){return !r.x&&nm(r.n)===nm(p[0])&&nm(r.v)===nm(p[1])}),ph='';
  var rows=l.map(function(r){if(r.ph)ph=String(r.ph).replace(/\D/g,'');
   return '<p>'+(r.t==='in'?T3('அவங்க செய்தது','They gave','उन्होंने दिया'):T3('நாம் செய்தது','We gave','हमने दिया'))+': <b>₹'+Number(r.a||0).toLocaleString('en-IN')+'</b>'+(r.g?' + '+h(r.g):'')+(r.e?'<br><small>'+h(r.e)+'</small>':'')+'</p>'}).join('');
  var o=document.createElement('div');o.id='unFnBox';
  o.innerHTML='<div><h3>🔔 '+h(p[0])+'</h3><p>📍 '+h(p[1]||'-')+'<br>📅 '+h(d.split('-').reverse().join('-'))+'</p>'+(rows||'<p>'+T3('மொய் பதிவு இல்லை','No moi entries','कोई प्रविष्टि नहीं')+'</p>')+
  (ph?'<a href="tel:'+ph+'">📞 '+T3('அழைக்க','Call','कॉल')+'</a><a target="_blank" rel="noopener" href="https://wa.me/'+(ph.length===10?'91'+ph:ph)+'">WhatsApp</a>':'')+
- '<button type="button" data-m>'+T3('மொய் கணக்கு திற','Open moi book','मोई खाता खोलें')+'</button><button type="button" data-c>'+T3('மூடு','Close','बंद करें')+'</button></div>';
- o.onclick=function(e){if(e.target.hasAttribute('data-m')){o.remove();go('moi')}else if(e.target===o||e.target.hasAttribute('data-c'))o.remove()};
+ '<button type="button" data-d style="background:#c0392b">🗑️ '+T3('அறிவிப்பை நீக்கு','Delete reminder','रिमाइंडर हटाएँ')+'</button><button type="button" data-m>'+T3('மொய் கணக்கு திற','Open moi book','मोई खाता खोलें')+'</button><button type="button" data-c>'+T3('மூடு','Close','बंद करें')+'</button></div>';
+ o.onclick=function(e){if(e.target.hasAttribute('data-d')){o.remove();moiRem(k,'');render()}else if(e.target.hasAttribute('data-m')){o.remove();go('moi')}else if(e.target===o||e.target.hasAttribute('data-c'))o.remove()};
  document.body.appendChild(o);
 };
 function fit(){
- var a=document.getElementById('app');a.style.zoom='';
  if(!document.body.classList.contains('un-home'))return;
- var n=document.getElementById('unBottomNav'),room=innerHeight-(n?n.offsetHeight:0)-4,need=a.getBoundingClientRect().bottom+scrollY;
- if(need>room)a.style.zoom=Math.max(.72,room/need);
+ var a=document.getElementById('app'),pics=a.querySelectorAll('.fpl .un-pic,.ffl .un-pic'),n=document.getElementById('unBottomNav'),room=innerHeight-(n?n.offsetHeight:0)-4;
+ for(var x=84;x>=30;x-=6){
+  [].forEach.call(pics,function(p){p.style.setProperty('height',x+'px','important')});
+  if(a.getBoundingClientRect().bottom+scrollY<=room)break;
+ }
 }
 var base=window.render;
 window.render=render=function(){base.apply(this,arguments);fit();setTimeout(fit,300)};
