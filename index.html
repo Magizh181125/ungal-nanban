@@ -4623,5 +4623,56 @@ function patch(){var a=$('app');if(!a||typeof USR==='undefined'||!USR)return;
 var R=render;window.render=render=function(){R.apply(this,arguments);patch()};patch();
 })();
 </script>
+<script>
+(function(){
+var THEMES={
+ normal:{icon:'🤝',c:['#60A5FA','#C4B5FD','#FB923C','#4ADE80']},
+ newyear:{icon:'🎆',c:['#C4B5FD','#F9A8D4','#FCD34D'],d:['01-01']},
+ pongal:{icon:'🌾',c:['#FCD34D','#4ADE80','#FB923C'],d:['01-14','01-15','01-16']},
+ india:{icon:'🇮🇳',c:['#FB923C','#FFFFFF','#4ADE80'],d:['01-26','08-15']},
+ tamil:{icon:'🌸',c:['#FDA4AF','#FDE047','#4ADE80'],d:['04-14']},
+ christmas:{icon:'🎄',c:['#F87171','#4ADE80'],d:['12-24','12-25']}
+};
+var st=document.createElement('style');
+st.textContent='.undl span{display:inline-block;animation:undl .6s ease both}@keyframes undl{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}';
+document.head.appendChild(st);
+
+function today(){
+ var k=Object.keys(THEMES);
+ return k[Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/3600000)%k.length];
+}
+function letters(s){
+ if(window.Intl&&Intl.Segmenter)return Array.from(new Intl.Segmenter('ta',{granularity:'grapheme'}).segment(s),function(x){return x.segment});
+ return s.split(/( )/);
+}
+function paint(el,name){
+ var th=THEMES[name],text=el.dataset.undl||el.textContent.trim();
+ el.dataset.undl=text;el.dataset.th=name;el.className+=el.className.indexOf('undl')<0?' undl':'';el.textContent='';
+ function add(v,color){var s=document.createElement('span');s.textContent=v;s.style.whiteSpace='pre';if(color)s.style.color=color;s.style.animationDelay=(el.childNodes.length*0.05)+'s';el.appendChild(s)}
+ add(th.icon+' ');
+ letters(text).forEach(function(ch,i){add(ch,th.c[i%th.c.length])});
+}
+
+var demo=document.getElementById('logo');
+if(demo){
+ var cur=today();paint(demo,cur);
+ setInterval(function(){if(today()!==cur){cur=today();paint(demo,cur)}},30000);
+ Object.keys(THEMES).forEach(function(k){
+  var b=document.createElement('button');b.textContent=THEMES[k].icon+' '+k;
+  b.onclick=function(){paint(demo,k)};document.getElementById('pick').appendChild(b);
+ });
+}else{
+ /* app-ல்: பெயர் மட்டும் உள்ள element-ஐத் தேடி design போடும் */
+ var app=document.getElementById('app');
+ var run=function(){
+  app.querySelectorAll('h1,h2,h3,b,strong,div,span').forEach(function(el){
+   if(!el.children.length&&!el.closest('.undl')&&/^(உங்கள் நண்பன்|Ungal Nanban)$/.test(el.textContent.trim()))paint(el,today());
+  });
+ };
+ if(app){new MutationObserver(run).observe(app,{childList:true,subtree:true});run();
+  setInterval(function(){app.querySelectorAll('.undl').forEach(function(el){if(el.dataset.th!==today())paint(el,today())})},30000)}
+}
+})();
+</script>
 </body>
 </html>
