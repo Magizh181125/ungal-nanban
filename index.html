@@ -3970,5 +3970,21 @@ window.render=render=function(){base.apply(this,arguments);};
 render();
 })();
 </script>
+<script id="un-dg-bottom">
+(function(){
+function move(){
+ var a=document.getElementById('app');if(view!=='bill'&&view!=='res')return;
+ var g=a.querySelector('.dg[data-k]');if(!g)return;
+ var h=g.previousElementSibling,ft=a.querySelector(':scope>.ft');
+ if(ft&&g.nextElementSibling===ft)return;
+ if(!ft&&a.lastElementChild===g)return;
+ if(h&&h.tagName==='H2')a.insertBefore(h,ft);
+ a.insertBefore(g,ft);
+}
+var base=window.render;
+window.render=render=function(){base.apply(this,arguments);move();setTimeout(move,200)};
+render();
+})();
+</script>
 </body>
 </html>
