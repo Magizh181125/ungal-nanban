@@ -3425,7 +3425,12 @@ function history_(app){
  var s=el('section','un-nav-page');s.appendChild(el('h2','',T3('சமீபத்தில் பயன்படுத்தியவை','Recently used','हाल में इस्तेमाल')));
  var g=el('div','un-hist');
  rec().forEach(function(r){var a=apps[r.id];if(!a)return;var b=el('button','tile');b.appendChild(a.ic.cloneNode(true));b.appendChild(el('span','',a.name));
-  b.onclick=function(){hist=false;a.node.click()};g.appendChild(b)});
+  b.onclick=function(){hist=false;a.node.click()};
+  var w=el('div','un-hw'),d=el('button','un-hx','✕');d.setAttribute('aria-label',T3('நீக்கு','Delete','हटाएँ')+' '+a.name);
+  d.onclick=function(){try{localStorage.setItem('un_recent',JSON.stringify(rec().filter(function(x){return x.id!==r.id})))}catch(e){}render()};
+  w.append(b,d);g.appendChild(w)});
+ if(g.children.length){var c=el('button','un-clear','🗑 '+T3('எல்லா History-யும் அழி','Clear all history','पूरा इतिहास मिटाएँ'));
+  c.onclick=function(){if(!confirm(T3('எல்லா History-யும் அழிக்கவா?','Clear all history?','पूरा इतिहास मिटाएँ?')))return;try{localStorage.setItem('un_recent','[]')}catch(e){}render()};s.appendChild(c)}
  s.appendChild(g.children.length?g:el('p','empty',T3('இன்னும் எதையும் திறக்கவில்லை','Nothing opened yet','अभी कुछ नहीं खोला')));
  app.innerHTML='';app.appendChild(s);
 }
@@ -3468,15 +3473,6 @@ function profile(app){
 }
 /* ⋮ menu: remove items already on screen elsewhere */
 function menu(app){[].forEach.call(app.querySelectorAll('.mnu button'),function(b){if(/^(go\('(abt|sub|fb)'\)|logout\(\))$/.test(b.getAttribute('onclick')||''))b.remove()})}
-/* square calculator: show every land unit, not only sq ft */
-var sq0=window.sqCalc;
-window.sqCalc=function(){
- sq0();var box=G2('sqOut').querySelector('.sqc');if(!box)return;
- var F={ft:1,m:3.280839895,cm:.03280839895,'in':1/12},v=function(i){return parseFloat(G2(i).value)};
- var A=v('sqL')*F[G2('sqLu').value]*v('sqW')*F[G2('sqWu').value]*(v('sqN')||1)*(1+(v('sqX')||0)/100);
- Object.keys(UNIT).forEach(function(k){if(k==='sqft')return;var d=el('div','l');d.append(el('span','',U[lang].un[k]),el('b','',f4(A/UNIT[k])));box.appendChild(d)});
- box.appendChild(el('small','',T3('* குழி, மா, வேலி அளவு மாவட்டத்துக்கு மாவட்டம் மாறும் (இங்கே 1 குழி = 144 சதுர அடி).','* Kuzhi, Maa and Veli vary by district (here 1 kuzhi = 144 sq ft).','* कुझी, मा, वेली ज़िले के अनुसार बदलते हैं (यहाँ 1 कुझी = 144 वर्ग फुट)।')));
-};
 var base=window.render;
 window.render=render=function(){
  base.apply(this,arguments);
@@ -3551,16 +3547,16 @@ function sheet(){
  var box=G2('moiSheet');if(!box)return;
  var list=shown(),ti=0,to=0;
  var t=document.createElement('table'),h=t.createTHead().insertRow();
- head_().concat('').forEach(function(x){var c=document.createElement('th');c.textContent=x;h.appendChild(c)});
+ [''].concat(head_()).forEach(function(x){var c=document.createElement('th');c.textContent=x;h.appendChild(c)});
  var b=t.createTBody();
  list.forEach(function(r,i){
   if(!r.x){if(r.t==='in')ti+=r.a;else to+=r.a}
   var tr=b.insertRow();if(r.x)tr.className='off';
   [i+1,r.d.split('-').reverse().join('-'),r.e||'',r.n,r.v||'',r.t==='in'?r.a.toLocaleString('en-IN'):'',r.t==='out'?r.a.toLocaleString('en-IN'):'',r.g||'',r.ph||''].forEach(function(v,k){var c=tr.insertCell();c.textContent=v;if(k===5||k===6)c.className='n'});
-  var x=document.createElement('button');x.type='button';x.textContent=r.x?'↩':'✕';x.onclick=function(){moiDel(r.id)};tr.insertCell().appendChild(x);
+  var x=document.createElement('button');x.type='button';x.textContent='🗑';x.setAttribute('aria-label',L('நீக்கு','Delete'));x.onclick=function(){moiDel(r.id)};tr.insertCell(0).appendChild(x);
  });
  var f=t.createTFoot().insertRow();
- ['','','',L('மொத்தம்','Total'),'',ti.toLocaleString('en-IN'),to.toLocaleString('en-IN'),'','',''].forEach(function(v,k){var c=f.insertCell();c.textContent=v;if(k===5||k===6)c.className='n'});
+ ['','','','',L('மொத்தம்','Total'),'',ti.toLocaleString('en-IN'),to.toLocaleString('en-IN'),'',''].forEach(function(v,k){var c=f.insertCell();c.textContent=v;if(k===6||k===7)c.className='n'});
  box.replaceChildren(t);
 }
 /* real .xlsx: a small uncompressed zip */
@@ -3649,10 +3645,90 @@ function build(){
  var form=moi.querySelector('form');form.after(sheetBox,bar,sw);mode();
  new MutationObserver(sheet).observe(list,{childList:true});sheet();
 }
+window.moiDel=function(id){
+ if(!confirm(L('இந்தப் பதிவை நீக்கவா? திரும்ப வராது.','Delete this entry? It cannot be undone.')))return;
+ try{localStorage.setItem('un_moi',JSON.stringify(all().filter(function(r){return r.id!==id})))}catch(e){toast(L('நீக்க முடியவில்லை','Could not delete'));return}
+ moiFind((G2('mq')||{}).value||'');
+};
 var base=window.render;window.render=render=function(){base.apply(this,arguments);if(window.USR&&view==='moi')build()};
 })();
 render();
 </script>
+<style id="un-v5-style">
+/* history delete */
+.un-hw{position:relative;min-width:0}.un-hw .tile{width:100%}
+.un-hx{position:absolute;top:-8px;right:0;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:#c62828;color:#fff;font-weight:800;padding:0}
+.un-clear{width:100%;margin-top:6px;padding:12px;border-radius:14px;border:1.5px solid #c62828;background:#fff;color:#c62828;font:800 .9rem inherit}
+/* apps: 4 x 4 pages, swipe sideways */
+#app.un-apps.un-paged .grid{display:none!important}
+.un-pages{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-top:14px}.un-pages::-webkit-scrollbar{display:none}
+.un-page{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,auto);align-content:start;gap:14px 6px;padding-top:2px}
+.un-page button{display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:none;padding:0;color:var(--ink);font:600 .7rem/1.25 inherit;text-align:center;overflow-wrap:anywhere}
+.un-page button>span:last-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:2.5em}
+.un-page .ic{width:60px;height:60px;border-radius:23%;display:flex;align-items:center;justify-content:center;background:var(--g);color:#fff;box-shadow:0 2px 5px #0003}
+.un-dots{display:flex;justify-content:center;gap:8px;margin-top:10px}.un-dots i{width:8px;height:8px;border-radius:50%;background:#9aa4b8;opacity:.45}.un-dots i.on{opacity:1;background:#0a3fd1}
+/* home: places and food on one screen */
+body.un-home #app{padding-top:6px}
+body.un-home header{padding:8px 12px!important;margin:0!important}
+body.un-home header p{display:none}
+body.un-home header h1{margin:0!important;font-size:1.15rem!important}
+body.un-home header h1 img{width:36px!important;height:36px!important}
+body.un-home .dots{top:6px!important}
+body.un-home .mini{margin:4px 0!important}
+body.un-home #app>form{margin:3px 0!important;padding:2px 6px!important}
+body.un-home #expSync{margin:0;font-size:.65rem}
+body.un-home #app h2.fph{font-size:.85rem!important;margin:6px 2px 4px!important}
+body.un-home #app .fpl.fpl,body.un-home #app .ffl{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:auto!important;gap:6px!important;margin:0!important;padding:0!important}
+body.un-home #app .fpl .un-pic,body.un-home #app .ffl .un-pic{aspect-ratio:auto;height:54px!important;font-size:26px}
+body.un-home #app .fpl .un-cap,body.un-home #app .ffl .un-cap{font-size:.66rem;min-height:32px;padding:2px 3px;line-height:1.2}
+</style>
+<script id="un-v5-script">
+(function(){
+function pages(app){
+ var grid=app.querySelector('.grid'),find=app.querySelector('.un-find');if(!grid||!find||app.querySelector('.un-pages'))return;
+ var box=document.createElement('div'),dots=document.createElement('div');box.className='un-pages';dots.className='un-dots';
+ grid.after(box,dots);app.classList.add('un-paged');
+ function mark(){var i=Math.round(box.scrollLeft/(box.clientWidth||1));[].forEach.call(dots.children,function(d,k){d.className=k===i?'on':''})}
+ function paint(){
+  var q=find.value.trim().toLowerCase();
+  var list=[].filter.call(grid.querySelectorAll('.tile'),function(t){return !t.hidden&&t.textContent.toLowerCase().indexOf(q)>=0});
+  box.textContent='';dots.textContent='';
+  for(var i=0;i<list.length;i+=16){
+   var pg=document.createElement('div');pg.className='un-page';
+   list.slice(i,i+16).forEach(function(t){
+    var b=document.createElement('button'),ic=t.querySelector('.ic').cloneNode(true),n=document.createElement('span'),c=t.cloneNode(true);
+    c.querySelectorAll('.ic,.star,.un-fav-mark').forEach(function(x){x.remove()});n.textContent=c.textContent.replace(/[☆★]/g,'').trim();
+    ic.className='ic';ic.style.cssText='--g:'+t.querySelector('.ic').style.getPropertyValue('--g');
+    b.type='button';b.append(ic,n);b.onclick=function(){t.click()};pg.appendChild(b)});
+   box.appendChild(pg);dots.appendChild(document.createElement('i'));
+  }
+  box.scrollLeft=0;mark();
+ }
+ box.addEventListener('scroll',mark);
+ find.addEventListener('input',paint);
+ app.querySelectorAll('.un-chips button').forEach(function(b){b.addEventListener('click',paint)});
+ paint();
+}
+var base=window.render;
+window.render=render=function(){
+ base.apply(this,arguments);
+ var app=document.getElementById('app');app.classList.remove('un-paged');
+ var on=document.querySelector('#unBottomNav button.active'),n=on?[].indexOf.call(on.parentNode.children,on):-1;
+ document.body.classList.toggle('un-home',!!window.USR&&view==='home'&&n===0);
+ if(window.USR&&view==='home'&&app.classList.contains('un-apps'))pages(app);
+};
+render();
+})();
+</script>
+<style id="un-v5b">
+#app.un-apps #expSync{display:none}
+#app.un-apps .un-appbar{padding:6px 12px}#app.un-apps .un-appbar h1{font-size:1.05rem}
+#app.un-apps .un-chips{padding:6px 0 0}#app.un-apps .un-chips button{padding:6px 8px}
+#app.un-apps .un-find{margin:6px 0 0;padding:8px 12px}
+#app.un-apps .un-pages{margin-top:10px}
+#app.un-apps .un-page{gap:8px 6px}#app.un-apps .un-page .ic{width:54px;height:54px}
+#app.un-apps .un-dots{margin-top:6px}
+</style>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
   
