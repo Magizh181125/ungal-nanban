@@ -3929,6 +3929,12 @@ render();
 body.un-home #app .un-sp{font-size:.7rem;line-height:1.35;padding:6px 10px;margin-top:6px;border-radius:10px}
 body.un-home #app .fpl .un-pic,body.un-home #app .ffl .un-pic{height:clamp(34px,6vh,54px)!important}
 body.un-home #app{width:100%!important;max-width:600px!important;box-sizing:border-box;margin:0 auto!important;padding-left:8px!important;padding-right:8px!important}
+body.un-home #app .fpl .un-pic,body.un-home #app .ffl .un-pic{height:88px!important;font-size:34px}
+body.un-home #app .fpl .un-cap,body.un-home #app .ffl .un-cap{font-size:.74rem}
+body.un-home #app .un-sp{font-size:.84rem;padding:10px 12px}
+#app.un-apps .un-pages{display:block!important;overflow:visible!important;height:auto!important;max-height:none!important;padding-bottom:84px}
+#app.un-apps .un-page{width:100%!important;min-width:0!important;height:auto!important;margin:0 0 14px!important}
+#app.un-apps .un-dots{display:none!important}
 #unFnBox{position:fixed;inset:0;z-index:9999;background:#0008;display:flex;align-items:center;justify-content:center;padding:18px}
 #unFnBox>div{background:#fff;color:#14213D;border-radius:18px;padding:18px;width:100%;max-width:380px;max-height:80vh;overflow:auto}
 #unFnBox a,#unFnBox button{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:11px;border:0;border-radius:12px;background:#0a3fd1;color:#fff;font:700 .95rem inherit;text-align:center;text-decoration:none}
@@ -3950,17 +3956,8 @@ window.unFn=function(k,d){
  o.onclick=function(e){if(e.target.hasAttribute('data-d')){o.remove();moiRem(k,'');render()}else if(e.target.hasAttribute('data-m')){o.remove();go('moi')}else if(e.target===o||e.target.hasAttribute('data-c'))o.remove()};
  document.body.appendChild(o);
 };
-function fit(){
- if(!document.body.classList.contains('un-home'))return;
- var a=document.getElementById('app'),pics=a.querySelectorAll('.fpl .un-pic,.ffl .un-pic'),n=document.getElementById('unBottomNav'),room=innerHeight-(n?n.offsetHeight:0)-4;
- for(var x=84;x>=30;x-=6){
-  [].forEach.call(pics,function(p){p.style.setProperty('height',x+'px','important')});
-  if(a.getBoundingClientRect().bottom+scrollY<=room)break;
- }
-}
 var base=window.render;
-window.render=render=function(){base.apply(this,arguments);fit();setTimeout(fit,300)};
-addEventListener('resize',fit);
+window.render=render=function(){base.apply(this,arguments);};
 render();
 })();
 </script>
