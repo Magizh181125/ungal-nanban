@@ -3203,7 +3203,7 @@ window.render=render=function(){r0.apply(this,arguments);var app=G2('app');
   app.querySelectorAll('button').forEach(function(b){if(/Saved-ல் சேமி|Save to Saved|Saved में रखें/.test(b.textContent))b.remove()});
   var s=document.createElement('button');s.type='button';s.className='add noprint';s.style.cssText='width:100%;margin-top:10px';s.textContent='💾 '+T('சேமி','Save');s.onclick=unBillSave;
   var ft=app.querySelector('.ft');app.insertBefore(s,ft);app.insertBefore(list(),ft);billUpd()}
- else{var on=app.querySelector('.un-chips [aria-pressed="true"]');if(on&&(on.textContent==='Bill'||on.textContent==='All'))app.querySelector('.un-nav-page').appendChild(list())}};
+ else{var on=app.querySelector('.un-chips [aria-pressed="true"]');if(on&&app.querySelector('.un-nav-page')&&(on.textContent==='Bill'||on.textContent==='All'))app.querySelector('.un-nav-page').appendChild(list())}};
 render();
 })();
 </script>
@@ -3337,9 +3337,325 @@ window.render=render=function(){base.apply(this,arguments);
  var c=app.querySelector('.un-sub');if(c)c.after(d);else app.appendChild(d)};
 render();})();</script>
 <!-- Firebase connection for Ungal Nanban -->
+<style id="un-v2-style">
+/* bottom bar: Home, Apps, History, Profile */
+#unBottomNav{display:flex!important;left:10px!important;right:10px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;border:1.5px solid #e2e2e5!important;border-radius:28px!important;padding:6px!important;background:#fcfcfc!important;transform:none!important;width:auto!important;max-width:700px;margin:0 auto}
+#unBottomNav button{flex:1;border:0!important;background:transparent!important;color:#000!important;font-size:13px!important;font-weight:700!important;gap:6px!important}
+#unBottomNav button.active{background:#eef1f6!important;border-radius:20px!important}
+#unBottomNav button:nth-child(3),#unBottomNav button:nth-child(4){display:none!important}
+#unBottomNav button:nth-child(1){order:1;--c:#2563eb}#unBottomNav button:nth-child(2){order:2;--c:#7c3aed}#unBottomNav button.h{order:3;--c:#ea580c}#unBottomNav button:nth-child(5){order:4;--c:#16a34a}
+#unBottomNav svg{width:26px;height:26px;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body{padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
+/* apps: 4 per row, phone style icons */
+#app.un-apps .grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:20px 6px!important}
+#app.un-apps .grid .tile:nth-child(n),#app .un-hist .tile{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:0!important;justify-content:flex-start!important;font-size:.72rem!important;gap:6px!important}
+#app .grid .tile .ic.v2,#app .un-hist .tile .ic{width:62px!important;height:62px!important;border-radius:23%!important;display:flex!important;align-items:center;justify-content:center;background:var(--g)!important;color:#fff;box-shadow:0 2px 5px #0003!important;flex:none}
+.ic.v2 svg{width:36px;height:36px;fill:currentColor}
+#app .un-hist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 6px;margin-top:16px}
+#app .un-hist .tile{display:flex;flex-direction:column;align-items:center;color:var(--ink);font-weight:600;line-height:1.3;text-align:center;overflow-wrap:anywhere}
+#app .un-find{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1px solid #ccd3e0;margin:10px 0 16px}
+/* home: nothing twice */
+body .mini button.add,body .mini button[onclick="themeTog()"],#app button[onclick="themeTog()"].un-tool{display:none!important}
+/* place and food photos */
+#app .fpl>a.chp,#app .fpl>a,#app .ffl>a{background:#fff!important;color:#14213D!important;border:1px solid #e3e7ee!important;box-shadow:0 2px 8px #0000000f!important;min-height:0!important;margin:0!important;padding:0!important;align-items:stretch!important;justify-content:flex-start!important;flex:initial!important}
+body #app .fpl.fpl,body #app .ffl{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:1fr;overflow:visible!important}
+#app .fpl .un-pic,#app .ffl .un-pic{height:auto!important;aspect-ratio:4/3;flex:none;background-size:cover!important;background-position:center!important}
+#app .fpl .un-cap,#app .ffl .un-cap{flex:1;display:flex;align-items:center;justify-content:center;background:#fff;color:#14213D;font-size:.8rem;font-weight:700;line-height:1.3;min-height:44px}
+/* moi: date reminder box */
+.moi .pc label.chp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;box-sizing:border-box;border-radius:12px!important;padding:8px 10px}
+.moi .pc label.chp input{flex:1;min-width:140px;width:auto;margin:0}
+/* profile */
+.p2{color:#17134a}
+.p2 *{box-sizing:border-box}
+.p2-top{background:linear-gradient(180deg,#0b5ed7,#5cc0f2);border-radius:22px;padding:14px;color:#fff;position:relative}
+.p2-brand{font-size:1.35rem;font-weight:800}.p2-tag{color:#ffe34d;font-weight:700;font-size:.8rem}
+.p2-top .dots{color:#fff;background:#17239a}
+.p2-top .mnu{color:#17134a}
+.p2-me{display:flex;gap:14px;align-items:center;margin-top:14px}
+.p2-me .un-ph{background:none!important;padding:0!important;position:relative;flex:none}
+.p2-me .un-ph div,.p2-me .un-ph small{display:none}
+.p2-me .un-ph label{width:96px;height:96px;margin:0;border:4px solid #fff;overflow:hidden}
+.p2-me .un-ph:after{content:"📷";position:absolute;right:-2px;bottom:0;background:#1d3fd1;border:2px solid #fff;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;font-size:15px;pointer-events:none}
+.p2-me b{font-size:1.15rem;display:block;overflow-wrap:anywhere}
+.p2-badge{display:inline-block;background:#5b21d6;border-radius:99px;padding:5px 12px;font-size:.8rem;font-weight:700;margin-top:6px}
+.p2-st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.p2-st button{background:#fff;color:#17134a;border:0;border-radius:14px;padding:9px 2px;font:600 .75rem inherit}.p2-st b{display:block;font-size:1.1rem}
+.p2-sub{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:16px;padding:12px;margin-top:12px;background:linear-gradient(100deg,#8b14e0,#4b2bd8);color:#fff;text-align:left;font:inherit}
+.p2-sub span{flex:1;font-size:.75rem}.p2-sub strong{display:block;color:#ffe34d;font-size:1rem}.p2-sub i{font-style:normal;background:#ffd21f;color:#17134a;border-radius:99px;padding:8px 12px;font-weight:800}
+.p2-row{display:flex;align-items:center;gap:14px;width:100%;border:1px solid #0000000d;border-radius:18px;padding:10px 14px;margin-top:8px;background:var(--b);color:#17134a;text-align:left;font:inherit}
+.p2-row em{font-style:normal;width:46px;height:46px;border-radius:14px;background:var(--c);display:grid;place-items:center;font-size:22px;color:#fff;flex:none}
+.p2-row span{flex:1;font-size:.78rem}.p2-row b{display:block;font-size:.98rem}
+.p2-sw{width:52px;height:30px;border-radius:99px;background:#b9bfd0;position:relative}.p2-sw:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff}.p2-sw.on{background:#1d4ed8}.p2-sw.on:after{left:25px}
+.p2-lang{display:flex;gap:8px;margin-top:6px}.p2-lang button{flex:1;padding:9px;border-radius:12px;border:1.5px solid #6d28d9;background:#fff;color:#17134a;font:700 .85rem inherit}.p2-lang button[aria-pressed=true]{background:#6d28d9;color:#fff}
+.p2 form{background:var(--card);color:var(--ink);border-radius:16px;padding:12px;margin-top:8px}
+</style>
+<script id="un-v2-script">
+(function(){
+var ICONS={"exp":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M216,64H56a8,8,0,0,1,0-16H192a8,8,0,0,0,0-16H56A24,24,0,0,0,32,56V184a24,24,0,0,0,24,24H216a16,16,0,0,0,16-16V80A16,16,0,0,0,216,64Zm-36,80a12,12,0,1,1,12-12A12,12,0,0,1,180,144Z\"><\/path><\/svg>","moi":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M216,72H180.92c.39-.33.79-.65,1.17-1A29.53,29.53,0,0,0,192,49.57,32.62,32.62,0,0,0,158.44,16,29.53,29.53,0,0,0,137,25.91a54.94,54.94,0,0,0-9,14.48,54.94,54.94,0,0,0-9-14.48A29.53,29.53,0,0,0,97.56,16,32.62,32.62,0,0,0,64,49.57,29.53,29.53,0,0,0,73.91,71c.38.33.78.65,1.17,1H40A16,16,0,0,0,24,88v32a16,16,0,0,0,16,16v64a16,16,0,0,0,16,16h60a4,4,0,0,0,4-4V120H40V88h80v32h16V88h80v32H136v92a4,4,0,0,0,4,4h60a16,16,0,0,0,16-16V136a16,16,0,0,0,16-16V88A16,16,0,0,0,216,72ZM84.51,59a13.69,13.69,0,0,1-4.5-10A16.62,16.62,0,0,1,96.59,32h.49a13.69,13.69,0,0,1,10,4.5c8.39,9.48,11.35,25.2,12.39,34.92C109.71,70.39,94,67.43,84.51,59Zm87,0c-9.49,8.4-25.24,11.36-35,12.4C137.7,60.89,141,45.5,149,36.51a13.69,13.69,0,0,1,10-4.5h.49A16.62,16.62,0,0,1,176,49.08,13.69,13.69,0,0,1,171.49,59Z\"><\/path><\/svg>","cal":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm0,48H48V48H72v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24Z\"><\/path><\/svg>","bill":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M216,40H40A16,16,0,0,0,24,56V208a8,8,0,0,0,11.58,7.15L64,200.94l28.42,14.21a8,8,0,0,0,7.16,0L128,200.94l28.42,14.21a8,8,0,0,0,7.16,0L192,200.94l28.42,14.21A8,8,0,0,0,232,208V56A16,16,0,0,0,216,40ZM176,144H80a8,8,0,0,1,0-16h96a8,8,0,0,1,0,16Zm0-32H80a8,8,0,0,1,0-16h96a8,8,0,0,1,0,16Z\"><\/path><\/svg>","sqft":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M235.32,96,96,235.31a16,16,0,0,1-22.63,0L20.68,182.63a16,16,0,0,1,0-22.63l29.17-29.17a4,4,0,0,1,5.66,0l34.83,34.83a8,8,0,0,0,11.71-.43,8.18,8.18,0,0,0-.6-11.09L66.82,119.51a4,4,0,0,1,0-5.65l15-15a4,4,0,0,1,5.66,0l34.83,34.83a8,8,0,0,0,11.71-.43,8.18,8.18,0,0,0-.6-11.09L98.83,87.51a4,4,0,0,1,0-5.65l15-15a4,4,0,0,1,5.65,0l34.83,34.83a8,8,0,0,0,11.72-.43,8.18,8.18,0,0,0-.61-11.09L130.83,55.51a4,4,0,0,1,0-5.65L160,20.69a16,16,0,0,1,22.63,0l52.69,52.68A16,16,0,0,1,235.32,96Z\"><\/path><\/svg>","land":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M228.92,49.69a8,8,0,0,0-6.86-1.45L160.93,63.52,99.58,32.84a8,8,0,0,0-5.52-.6l-64,16A8,8,0,0,0,24,56V200a8,8,0,0,0,9.94,7.76l61.13-15.28,61.35,30.68A8.15,8.15,0,0,0,160,224a8,8,0,0,0,1.94-.24l64-16A8,8,0,0,0,232,200V56A8,8,0,0,0,228.92,49.69ZM96,176a8,8,0,0,0-1.94.24L40,189.75V62.25L95.07,48.48l.93.46Zm120,17.75-55.07,13.77-.93-.46V80a8,8,0,0,0,1.94-.23L216,66.25Z\"><\/path><\/svg>","eb":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M176,232a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,232Zm40-128a87.55,87.55,0,0,1-33.64,69.21A16.24,16.24,0,0,0,176,186v6a16,16,0,0,1-16,16H96a16,16,0,0,1-16-16v-6a16,16,0,0,0-6.23-12.66A87.59,87.59,0,0,1,40,104.49C39.74,56.83,78.26,17.14,125.88,16A88,88,0,0,1,216,104Zm-32.11-9.34a57.6,57.6,0,0,0-46.56-46.55,8,8,0,0,0-2.66,15.78c16.57,2.79,30.63,16.85,33.44,33.45A8,8,0,0,0,176,104a9,9,0,0,0,1.35-.11A8,8,0,0,0,183.89,94.66Z\"><\/path><\/svg>","int":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M248,208a8,8,0,0,1-8,8H16a8,8,0,0,1,0-16H240A8,8,0,0,1,248,208ZM16.3,98.18a8,8,0,0,1,3.51-9l104-64a8,8,0,0,1,8.38,0l104,64A8,8,0,0,1,232,104H208v64h16a8,8,0,0,1,0,16H32a8,8,0,0,1,0-16H48V104H24A8,8,0,0,1,16.3,98.18ZM144,160a8,8,0,0,0,16,0V112a8,8,0,0,0-16,0Zm-48,0a8,8,0,0,0,16,0V112a8,8,0,0,0-16,0Z\"><\/path><\/svg>","tips":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M88,48V16a8,8,0,0,1,16,0V48a8,8,0,0,1-16,0Zm40,8a8,8,0,0,0,8-8V16a8,8,0,0,0-16,0V48A8,8,0,0,0,128,56Zm32,0a8,8,0,0,0,8-8V16a8,8,0,0,0-16,0V48A8,8,0,0,0,160,56Zm94.4,35.2a8,8,0,0,0-11.2-1.6L224,104V80a8,8,0,0,0-8-8H40a8,8,0,0,0-8,8v24L12.8,89.6a8,8,0,0,0-9.6,12.8L32,124v60a32,32,0,0,0,32,32H192a32,32,0,0,0,32-32V124l28.8-21.6A8,8,0,0,0,254.4,91.2Z\"><\/path><\/svg>","sos":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M255.43,117l-14-35A15.93,15.93,0,0,0,226.58,72H192V64a8,8,0,0,0-8-8H32A16,16,0,0,0,16,72V184a16,16,0,0,0,16,16H49a32,32,0,0,0,62,0h50a32,32,0,0,0,62,0h17a16,16,0,0,0,16-16V120A7.92,7.92,0,0,0,255.43,117ZM80,208a16,16,0,1,1,16-16A16,16,0,0,1,80,208Zm56-80H120v16a8,8,0,0,1-16,0V128H88a8,8,0,0,1,0-16h16V96a8,8,0,0,1,16,0v16h16a8,8,0,0,1,0,16Zm56,80a16,16,0,1,1,16-16A16,16,0,0,1,192,208Zm0-96V88h34.58l9.6,24Z\"><\/path><\/svg>","near":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M128,16a88.1,88.1,0,0,0-88,88c0,75.3,80,132.17,83.41,134.55a8,8,0,0,0,9.18,0C136,236.17,216,179.3,216,104A88.1,88.1,0,0,0,128,16Zm0,56a32,32,0,1,1-32,32A32,32,0,0,1,128,72Z\"><\/path><\/svg>","trv":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M248,80v24a8,8,0,0,1-16,0V80a8,8,0,0,1,16,0ZM16,72a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V80A8,8,0,0,0,16,72Zm200-8V208a16,16,0,0,1-16,16H184a16,16,0,0,1-16-16v-8H88v8a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V64A32,32,0,0,1,72,32H184A32,32,0,0,1,216,64ZM104,148a12,12,0,1,0-12,12A12,12,0,0,0,104,148Zm72,0a12,12,0,1,0-12,12A12,12,0,0,0,176,148Zm24-76H56v40H200Z\"><\/path><\/svg>","gas":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M173.79,51.48a221.25,221.25,0,0,0-41.67-34.34,8,8,0,0,0-8.24,0A221.25,221.25,0,0,0,82.21,51.48C54.59,80.48,40,112.47,40,144a88,88,0,0,0,176,0C216,112.47,201.41,80.48,173.79,51.48ZM96,184c0-27.67,22.53-47.28,32-54.3,9.48,7,32,26.63,32,54.3a32,32,0,0,1-64,0Z\"><\/path><\/svg>","bnk":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM136,176H120a8,8,0,0,1,0-16h16a8,8,0,0,1,0,16Zm64,0H168a8,8,0,0,1,0-16h32a8,8,0,0,1,0,16ZM32,88V64H224V88Z\"><\/path><\/svg>","rat":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M112,120a16,16,0,1,1-16-16A16,16,0,0,1,112,120ZM232,56V200a16,16,0,0,1-16,16H40a16,16,0,0,1-16-16V56A16,16,0,0,1,40,40H216A16,16,0,0,1,232,56ZM135.75,166a39.76,39.76,0,0,0-17.19-23.34,32,32,0,1,0-45.12,0A39.84,39.84,0,0,0,56.25,166a8,8,0,0,0,15.5,4c2.64-10.25,13.06-18,24.25-18s21.62,7.73,24.25,18a8,8,0,1,0,15.5-4ZM200,144a8,8,0,0,0-8-8H152a8,8,0,0,0,0,16h40A8,8,0,0,0,200,144Zm0-32a8,8,0,0,0-8-8H152a8,8,0,0,0,0,16h40A8,8,0,0,0,200,112Z\"><\/path><\/svg>","scan":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm-44,76a36,36,0,1,1-36-36A36,36,0,0,1,164,132Z\"><\/path><\/svg>","pass":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M224,40V76a8,8,0,0,1-16,0V48H180a8,8,0,0,1,0-16h36A8,8,0,0,1,224,40Zm-8,132a8,8,0,0,0-8,8v28H180a8,8,0,0,0,0,16h36a8,8,0,0,0,8-8V180A8,8,0,0,0,216,172ZM76,208H48V180a8,8,0,0,0-16,0v36a8,8,0,0,0,8,8H76a8,8,0,0,0,0-16ZM40,84a8,8,0,0,0,8-8V48H76a8,8,0,0,0,0-16H40a8,8,0,0,0-8,8V76A8,8,0,0,0,40,84Zm61,57.51A67.94,67.94,0,0,0,73.6,163.19,8,8,0,0,0,80,176h96a8,8,0,0,0,6.4-12.81A67.94,67.94,0,0,0,155,141.51a40,40,0,1,0-53.94,0Z\"><\/path><\/svg>","sig":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M80.3,120.26A58.29,58.29,0,0,1,81,97.07C83.32,87,87.89,80,92.1,80c2.57,0,2.94.67,3.12,1,.88,1.61,4,10.93-12.63,46.52A28.87,28.87,0,0,1,80.3,120.26ZM232,56V200a16,16,0,0,1-16,16H40a16,16,0,0,1-16-16V56A16,16,0,0,1,40,40H216A16,16,0,0,1,232,56ZM84,160c2-3.59,3.94-7.32,5.9-11.14,10.34-.32,22.21-7.57,35.47-21.68,5,9.69,11.38,15.25,18.87,16.55,8,1.38,16-2.38,23.94-11.2,6,5.53,16.15,11.47,31.8,11.47a8,8,0,0,0,0-16c-17.91,0-24.3-10.88-24.84-11.86a7.83,7.83,0,0,0-6.54-4.51,8,8,0,0,0-7.25,3.6c-6.78,10-11.87,13.16-14.39,12.73-4-.69-9.15-10-11.23-18a8,8,0,0,0-14-3c-8.88,10.94-16.3,17.79-22.13,21.66,15.8-35.65,13.27-48.59,9.6-55.3C107.35,69.84,102.59,64,92.1,64,79.66,64,69.68,75,65.41,93.46a75,75,0,0,0-.83,29.81c1.7,8.9,5.17,15.73,10.16,20.12-3,5.81-6.09,11.43-9,16.61H56a8,8,0,0,0,0,16h.44c-4.26,7.12-7.11,11.59-7.18,11.69a8,8,0,0,0,13.48,8.62c.36-.55,5.47-8.57,12.29-20.31H200a8,8,0,0,0,0-16Z\"><\/path><\/svg>","trd":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M232,96a72,72,0,0,1-100.94,66L79,222.22c-.12.14-.26.29-.39.42a32,32,0,0,1-45.26-45.26c.14-.13.28-.27.43-.39L94,124.94a72.07,72.07,0,0,1,83.54-98.78,8,8,0,0,1,3.93,13.19L144,80l5.66,26.35L176,112l40.65-37.52a8,8,0,0,1,13.19,3.93A72.6,72.6,0,0,1,232,96Z\"><\/path><\/svg>","agr":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M205.41,159.07a60.9,60.9,0,0,1-31.83,8.86,71.71,71.71,0,0,1-27.36-5.66A55.55,55.55,0,0,0,136,194.51V224a8,8,0,0,1-8.53,8,8.18,8.18,0,0,1-7.47-8.25V211.31L81.38,172.69A52.5,52.5,0,0,1,63.44,176a45.82,45.82,0,0,1-23.92-6.67C17.73,156.09,6,125.62,8.27,87.79a8,8,0,0,1,7.52-7.52c37.83-2.23,68.3,9.46,81.5,31.25A46,46,0,0,1,103.74,140a4,4,0,0,1-6.89,2.43l-19.2-20.1a8,8,0,0,0-11.31,11.31l53.88,55.25c.06-.78.13-1.56.21-2.33a68.56,68.56,0,0,1,18.64-39.46l50.59-53.46a8,8,0,0,0-11.31-11.32l-49,51.82a4,4,0,0,1-6.78-1.74c-4.74-17.48-2.65-34.88,6.4-49.82,17.86-29.48,59.42-45.26,111.18-42.22a8,8,0,0,1,7.52,7.52C250.67,99.65,234.89,141.21,205.41,159.07Z\"><\/path><\/svg>","liv":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M104,192a8,8,0,0,1-8,8H80a8,8,0,0,1,0-16H96A8,8,0,0,1,104,192Zm72-8H160a8,8,0,0,0,0,16h16a8,8,0,0,0,0-16Zm68.39-61.88A16,16,0,0,1,232,128H200v32a40,40,0,0,1-24,72H80a40,40,0,0,1-24-72V128H24A16,16,0,0,1,8.31,109,56.13,56.13,0,0,1,63.22,64h1.64A55.83,55.83,0,0,1,48,24a8,8,0,0,1,16,0,40,40,0,0,0,40,40h48a40,40,0,0,0,40-40,8,8,0,0,1,16,0,55.83,55.83,0,0,1-16.86,40h1.64a56.13,56.13,0,0,1,54.91,45A15.82,15.82,0,0,1,244.39,122.12ZM144,124a12,12,0,1,0,12-12A12,12,0,0,0,144,124Zm-56,0a12,12,0,1,0,12-12A12,12,0,0,0,88,124ZM56,112v-8a39.81,39.81,0,0,1,8-24h-.8A40.09,40.09,0,0,0,24,112Zm144,80a24,24,0,0,0-24-24H80a24,24,0,0,0,0,48h96A24,24,0,0,0,200,192Zm32-80a40.08,40.08,0,0,0-39.2-32H192a39.81,39.81,0,0,1,8,24v8Z\"><\/path><\/svg>","tlr":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M236.52,187.09l-143-97.87a36,36,0,1,0-14.38,17.27l21.39,21.69L79.15,149.54l0,0a35.91,35.91,0,1,0,14.38,17.27l26.91-18.41L170,198.64a32.26,32.26,0,0,0,22.7,9.37,31.52,31.52,0,0,0,4.11-.27l.28,0,36.27-6.11a8,8,0,0,0,3.19-14.5Zm-162.38-97A20,20,0,1,1,80,76,20,20,0,0,1,74.14,90.13Zm0,104A20,20,0,1,1,80,180,20,20,0,0,1,74.14,194.15Zm61-101.5L169.94,57.4a32.19,32.19,0,0,1,26.84-9.14l.28,0,36,6.07a8.21,8.21,0,0,1,6.09,4.42,8,8,0,0,1-2.67,10.12l-69.93,47.85a4,4,0,0,1-4.51,0l-26.31-18A4,4,0,0,1,135.18,92.65Z\"><\/path><\/svg>","mth":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM146.34,77.66a8,8,0,0,1,11.32-11.32L168,76.69l10.34-10.35a8,8,0,0,1,11.32,11.32L179.31,88l10.35,10.34a8,8,0,0,1-11.32,11.32L168,99.31l-10.34,10.35a8,8,0,0,1-11.32-11.32L156.69,88ZM112,176H96v16a8,8,0,0,1-16,0V176H64a8,8,0,0,1,0-16H80V144a8,8,0,0,1,16,0v16h16a8,8,0,0,1,0,16Zm0-80H64a8,8,0,0,1,0-16h48a8,8,0,0,1,0,16Zm80,96H144a8,8,0,0,1,0-16h48a8,8,0,0,1,0,16Zm0-32H144a8,8,0,0,1,0-16h48a8,8,0,0,1,0,16Z\"><\/path><\/svg>","drv":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M240,104H229.2L201.42,41.5A16,16,0,0,0,186.8,32H69.2a16,16,0,0,0-14.62,9.5L26.8,104H16a8,8,0,0,0,0,16h8v80a16,16,0,0,0,16,16H64a16,16,0,0,0,16-16v-8h96v8a16,16,0,0,0,16,16h24a16,16,0,0,0,16-16V120h8a8,8,0,0,0,0-16ZM80,152H56a8,8,0,0,1,0-16H80a8,8,0,0,1,0,16Zm120,0H176a8,8,0,0,1,0-16h24a8,8,0,0,1,0,16ZM44.31,104,69.2,48H186.8l24.89,56Z\"><\/path><\/svg>","jwl":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M240,128a15.85,15.85,0,0,1-4.67,11.28l-96.05,96.06a16,16,0,0,1-22.56,0h0l-96-96.06a16,16,0,0,1,0-22.56l96.05-96.06a16,16,0,0,1,22.56,0l96.05,96.06A15.85,15.85,0,0,1,240,128Z\"><\/path><\/svg>","dic":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M240,56V200a8,8,0,0,1-8,8H160a24,24,0,0,0-24,23.94,7.9,7.9,0,0,1-5.12,7.55A8,8,0,0,1,120,232a24,24,0,0,0-24-24H24a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8H88a32,32,0,0,1,32,32v87.73a8.17,8.17,0,0,0,7.47,8.25,8,8,0,0,0,8.53-8V80a32,32,0,0,1,32-32h64A8,8,0,0,1,240,56Z\"><\/path><\/svg>","kid":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M134.16,24.1a4,4,0,0,0-3.56,1.81C120.3,41.48,120,55.79,120,56a8,8,0,0,0,9.68,7.79A8.24,8.24,0,0,0,136,55.68,8,8,0,0,1,144.8,48a8.14,8.14,0,0,1,7.2,8.23,24,24,0,0,1-48-.27c0-.63.09-10.78,5.44-24a4,4,0,0,0-4.59-5.39A104.16,104.16,0,0,0,24.07,131.66C26,186.72,71.23,231,126.32,231.9a104,104,0,0,0,7.84-207.8ZM80,127.91a12,12,0,1,1,12,12A12,12,0,0,1,80,127.91Zm80.27,54.77a61,61,0,0,1-64.54,0,8,8,0,0,1,8.54-13.54,45,45,0,0,0,47.46,0,8,8,0,0,1,8.54,13.54ZM164,139.91a12,12,0,1,1,12-12A12,12,0,0,1,164,139.91Z\"><\/path><\/svg>","hom":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z\"><\/path><\/svg>","cur":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm12,152h-4v8a8,8,0,0,1-16,0v-8H104a8,8,0,0,1,0-16h36a12,12,0,0,0,0-24H116a28,28,0,0,1,0-56h4V72a8,8,0,0,1,16,0v8h16a8,8,0,0,1,0,16H116a12,12,0,0,0,0,24h24a28,28,0,0,1,0,56Z\"><\/path><\/svg>","rem":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M61.66,37.66l-32,32A8,8,0,0,1,18.34,58.34l32-32A8,8,0,0,1,61.66,37.66Zm176,20.68-32-32a8,8,0,0,0-11.32,11.32l32,32a8,8,0,0,0,11.32-11.32ZM224,136a96,96,0,1,1-96-96A96.11,96.11,0,0,1,224,136Zm-32,0a8,8,0,0,0-8-8H136V80a8,8,0,0,0-16,0v56a8,8,0,0,0,8,8h56A8,8,0,0,0,192,136Z\"><\/path><\/svg>","med":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M216.43,39.6a53.27,53.27,0,0,0-75.33,0L39.6,141.09a53.26,53.26,0,0,0,75.32,75.31L216.43,114.91A53.32,53.32,0,0,0,216.43,39.6Zm-11.32,64-50.75,50.74-52.69-52.68,50.75-50.75a37.26,37.26,0,0,1,52.69,52.69ZM189.68,82.34a8,8,0,0,1,0,11.32l-24,24a8,8,0,1,1-11.31-11.32l24-24A8,8,0,0,1,189.68,82.34Z\"><\/path><\/svg>","kdn":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM80,208H48V48H80Zm96-56H112a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Zm0-32H112a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Z\"><\/path><\/svg>","pay":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M168,128a40,40,0,1,1-40-40A40,40,0,0,1,168,128Zm80-64V192a8,8,0,0,1-8,8H16a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H240A8,8,0,0,1,248,64Zm-16,46.35A56.78,56.78,0,0,1,193.65,72H62.35A56.78,56.78,0,0,1,24,110.35v35.3A56.78,56.78,0,0,1,62.35,184h131.3A56.78,56.78,0,0,1,232,145.65Z\"><\/path><\/svg>","pdfx":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M44,120H212a4,4,0,0,0,4-4V88a8,8,0,0,0-2.34-5.66l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40v76A4,4,0,0,0,44,120ZM152,44l44,44H152Zm72,108.53a8.18,8.18,0,0,1-8.25,7.47H192v16h15.73a8.17,8.17,0,0,1,8.25,7.47,8,8,0,0,1-8,8.53H192v15.73a8.17,8.17,0,0,1-7.47,8.25,8,8,0,0,1-8.53-8V152a8,8,0,0,1,8-8h32A8,8,0,0,1,224,152.53ZM64,144H48a8,8,0,0,0-8,8v55.73A8.17,8.17,0,0,0,47.47,216,8,8,0,0,0,56,208v-8h7.4c15.24,0,28.14-11.92,28.59-27.15A28,28,0,0,0,64,144Zm-.35,40H56V160h8a12,12,0,0,1,12,13.16A12.25,12.25,0,0,1,63.65,184ZM128,144H112a8,8,0,0,0-8,8v56a8,8,0,0,0,8,8h15.32c19.66,0,36.21-15.48,36.67-35.13A36,36,0,0,0,128,144Zm-.49,56H120V160h8a20,20,0,0,1,20,20.77C147.58,191.59,138.34,200,127.51,200Z\"><\/path><\/svg>","ocrx":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM184,96a8,8,0,0,1-16,0V88H136v88h12a8,8,0,0,1,0,16H108a8,8,0,0,1,0-16h12V88H88v8a8,8,0,0,1-16,0V80a8,8,0,0,1,8-8h96a8,8,0,0,1,8,8Z\"><\/path><\/svg>","qrx":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M120,56v48a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V56A16,16,0,0,1,56,40h48A16,16,0,0,1,120,56Zm-16,80H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm96-96H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40ZM144,184a8,8,0,0,0,8-8V144a8,8,0,0,0-16,0v32A8,8,0,0,0,144,184Zm64-32H184v-8a8,8,0,0,0-16,0v56H144a8,8,0,0,0,0,16h32a8,8,0,0,0,8-8V168h24a8,8,0,0,0,0-16Zm0,32a8,8,0,0,0-8,8v16a8,8,0,0,0,16,0V192A8,8,0,0,0,208,184Z\"><\/path><\/svg>","lockx":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80Zm-72,78.63V184a8,8,0,0,1-16,0V158.63a24,24,0,1,1,16,0ZM160,80H96V56a32,32,0,0,1,64,0Z\"><\/path><\/svg>","wx":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M164,72a76.2,76.2,0,0,0-20.26,2.73,55.63,55.63,0,0,0-9.41-11.54l9.51-13.57a8,8,0,1,0-13.11-9.18L121.22,54A55.9,55.9,0,0,0,96,48c-.59,0-1.16,0-1.74,0L91.37,31.71a8,8,0,1,0-15.75,2.77L78.5,50.82A56.1,56.1,0,0,0,55.23,65.67L41.61,56.14a8,8,0,1,0-9.17,13.11L46,78.77A55.55,55.55,0,0,0,40,104c0,.57,0,1.15,0,1.72L23.71,108.6a8,8,0,0,0,1.38,15.88,8.24,8.24,0,0,0,1.39-.12l16.32-2.88a55.74,55.74,0,0,0,5.86,12.42A52,52,0,0,0,84,224h80a76,76,0,0,0,0-152ZM92.92,120.76a52.14,52.14,0,0,0-31,4.17,40,40,0,0,1,66.62-44.17A76.26,76.26,0,0,0,92.92,120.76Z\"><\/path><\/svg>","aix":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M200,48H136V16a8,8,0,0,0-16,0V48H56A32,32,0,0,0,24,80V192a32,32,0,0,0,32,32H200a32,32,0,0,0,32-32V80A32,32,0,0,0,200,48ZM172,96a12,12,0,1,1-12,12A12,12,0,0,1,172,96ZM96,184H80a16,16,0,0,1,0-32H96ZM84,120a12,12,0,1,1,12-12A12,12,0,0,1,84,120Zm60,64H112V152h32Zm32,0H160V152h16a16,16,0,0,1,0,32Z\"><\/path><\/svg>","talk":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M232.07,186.76a80,80,0,0,0-62.5-114.17A80,80,0,1,0,23.93,138.76l-7.27,24.71a16,16,0,0,0,19.87,19.87l24.71-7.27a80.39,80.39,0,0,0,25.18,7.35,80,80,0,0,0,108.34,40.65l24.71,7.27a16,16,0,0,0,19.87-19.86Zm-16.25,1.47L224,216l-27.76-8.17a8,8,0,0,0-6,.63,64.05,64.05,0,0,1-85.87-24.88A79.93,79.93,0,0,0,174.7,89.71a64,64,0,0,1,41.75,92.48A8,8,0,0,0,215.82,188.23Z\"><\/path><\/svg>","gov":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M239.73,208H224V96a16,16,0,0,0-16-16H164a4,4,0,0,0-4,4V208H144V32.41a16.43,16.43,0,0,0-6.16-13,16,16,0,0,0-18.72-.69L39.12,72A16,16,0,0,0,32,85.34V208H16.27A8.18,8.18,0,0,0,8,215.47,8,8,0,0,0,16,224H240a8,8,0,0,0,8-8.53A8.18,8.18,0,0,0,239.73,208ZM76,184a8,8,0,0,1-8.53,8A8.18,8.18,0,0,1,60,183.72V168.27A8.19,8.19,0,0,1,67.47,160,8,8,0,0,1,76,168Zm0-56a8,8,0,0,1-8.53,8A8.19,8.19,0,0,1,60,127.72V112.27A8.19,8.19,0,0,1,67.47,104,8,8,0,0,1,76,112Zm40,56a8,8,0,0,1-8.53,8,8.18,8.18,0,0,1-7.47-8.26V168.27a8.19,8.19,0,0,1,7.47-8.26,8,8,0,0,1,8.53,8Zm0-56a8,8,0,0,1-8.53,8,8.19,8.19,0,0,1-7.47-8.26V112.27a8.19,8.19,0,0,1,7.47-8.26,8,8,0,0,1,8.53,8Z\"><\/path><\/svg>","res":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,176H96a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Zm0-32H96a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Zm-8-56V44l44,44Z\"><\/path><\/svg>","imgx":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM156,88a12,12,0,1,1-12,12A12,12,0,0,1,156,88Zm60,112H40V160.69l46.34-46.35a8,8,0,0,1,11.32,0h0L165,181.66a8,8,0,0,0,11.32-11.32l-17.66-17.65L173,138.34a8,8,0,0,1,11.31,0L216,170.07V200Z\"><\/path><\/svg>","vehicleSec":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm-34.32,69.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z\"><\/path><\/svg>","familyTrack":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M64.12,147.8a4,4,0,0,1-4,4.2H16a8,8,0,0,1-7.8-6.17,8.35,8.35,0,0,1,1.62-6.93A67.79,67.79,0,0,1,37,117.51a40,40,0,1,1,66.46-35.8,3.94,3.94,0,0,1-2.27,4.18A64.08,64.08,0,0,0,64,144C64,145.28,64,146.54,64.12,147.8Zm182-8.91A67.76,67.76,0,0,0,219,117.51a40,40,0,1,0-66.46-35.8,3.94,3.94,0,0,0,2.27,4.18A64.08,64.08,0,0,1,192,144c0,1.28,0,2.54-.12,3.8a4,4,0,0,0,4,4.2H240a8,8,0,0,0,7.8-6.17A8.33,8.33,0,0,0,246.17,138.89Zm-89,43.18a48,48,0,1,0-58.37,0A72.13,72.13,0,0,0,65.07,212,8,8,0,0,0,72,224H184a8,8,0,0,0,6.93-12A72.15,72.15,0,0,0,157.19,182.07Z\"><\/path><\/svg>","dflt":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M120,56v48a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V56A16,16,0,0,1,56,40h48A16,16,0,0,1,120,56Zm80-16H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm-96,96H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm96,0H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Z\"><\/path><\/svg>","disaster":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M144,228a12,12,0,0,1-12,12H116a12,12,0,0,1,0-24h16A12,12,0,0,1,144,228ZM220,32H60a12,12,0,0,0,0,24,12,12,0,0,1,0,24H44a12,12,0,0,0,0,24H76a12,12,0,0,1,0,24,12,12,0,0,0,0,24h48a12,12,0,0,1,0,24,12,12,0,0,0,0,24h48a12,12,0,0,0,0-24,12,12,0,0,1,0-24h16a12,12,0,0,0,0-24H164a12,12,0,0,1,0-24,12,12,0,0,0,0-24,12,12,0,0,1,0-24h56a12,12,0,0,0,0-24Z\"><\/path><\/svg>","vid":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M200,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V40A16,16,0,0,0,200,24ZM96,48h64a8,8,0,0,1,0,16H96a8,8,0,0,1,0-16Zm84.81,150.4a8,8,0,0,1-11.21-1.6,52,52,0,0,0-83.2,0,8,8,0,1,1-12.8-9.6A67.88,67.88,0,0,1,101,165.51a40,40,0,1,1,53.94,0A67.88,67.88,0,0,1,182.4,187.2,8,8,0,0,1,180.81,198.4ZM152,136a24,24,0,1,1-24-24A24,24,0,0,1,152,136Z\"><\/path><\/svg>","park":"<svg stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"0\" viewBox=\"0 0 256 256\" height=\"34\" width=\"34\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M156,116a20,20,0,0,1-20,20H112V96h24A20,20,0,0,1,156,116Zm76,12A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-60-12a36,36,0,0,0-36-36H104a8,8,0,0,0-8,8v80a8,8,0,0,0,16,0V152h24A36,36,0,0,0,172,116Z\"><\/path><\/svg>"};
+var G=['#5ee27a,#14b53a','#ff6b63,#e0261c','#4fb4ff,#0a6cf0','#ffc04d,#ff8a00','#b78cff,#7233e0','#ff7fa5,#f0245a','#6fe0f5,#0aa3c9','#8d96a8,#4a5264'];
+var hist=false,langOpen=false,editOpen=false,apps={};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(t==='button')e.type='button';return e}
+function idOf(t){var m=(t.getAttribute('onclick')||'').match(/(?:go|favTap)\('(\w+)'\)/);return t.getAttribute('data-extra')||(m?m[1]:t.getAttribute('data-security-tile'))||''}
+function rec(){try{var a=JSON.parse(localStorage.getItem('un_recent'));return Array.isArray(a)?a:[]}catch(e){return []}}
+document.addEventListener('click',function(e){
+ var t=e.target.closest&&e.target.closest('#app .grid .tile');if(!t)return;var id=idOf(t);if(!id)return;
+ var a=rec().filter(function(r){return r.id!==id});a.unshift({id:id,t:Date.now()});
+ try{localStorage.setItem('un_recent',JSON.stringify(a.slice(0,24)))}catch(x){}},true);
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#unBottomNav button');if(b&&!b.classList.contains('h')){hist=false;editOpen=langOpen=false}},true);
+var SVG={home:'<path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',apps:'<path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18"/>',hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 3"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/>'};
+function ico(p){return '<span class="un-ico"><svg viewBox="0 0 24 24">'+p+'</svg></span>'}
+function nav(){
+ var n=document.getElementById('unBottomNav');if(!n)return;var b=n.children;
+ [[0,'home'],[1,'apps'],[4,'me']].forEach(function(x){if(b[x[0]])b[x[0]].querySelector('.un-ico').outerHTML=ico(SVG[x[1]])});
+ if(n.querySelector('.h'))return;
+ var h=el('button','h');h.innerHTML=ico(SVG.hist)+'<span></span>';h.lastChild.textContent=T3('வரலாறு','History','इतिहास');
+ h.onclick=function(){b[0].click();hist=true;render()};n.appendChild(h);
+ if(hist){[].forEach.call(b,function(x){x.classList.remove('active')});h.classList.add('active')}
+}
+function tiles(app){
+ [].forEach.call(app.querySelectorAll('.grid .tile'),function(t,i){
+  var id=idOf(t),ic=t.querySelector('.ic');if(!ic)return;
+  if(!ic.classList.contains('v2')){ic.classList.add('v2');ic.innerHTML=ICONS[id]||ICONS.dflt}
+  ic.style.setProperty('--g','linear-gradient(180deg,'+G[i%G.length]+')');
+  var c=t.cloneNode(true);c.querySelectorAll('.ic,.star,.un-fav-mark').forEach(function(x){x.remove()});
+  if(id)apps[id]={name:c.textContent.replace(/[☆★]/g,'').trim(),ic:ic,node:t};
+ });
+}
+function history_(app){
+ var s=el('section','un-nav-page');s.appendChild(el('h2','',T3('சமீபத்தில் பயன்படுத்தியவை','Recently used','हाल में इस्तेमाल')));
+ var g=el('div','un-hist');
+ rec().forEach(function(r){var a=apps[r.id];if(!a)return;var b=el('button','tile');b.appendChild(a.ic.cloneNode(true));b.appendChild(el('span','',a.name));
+  b.onclick=function(){hist=false;a.node.click()};g.appendChild(b)});
+ s.appendChild(g.children.length?g:el('p','empty',T3('இன்னும் எதையும் திறக்கவில்லை','Nothing opened yet','अभी कुछ नहीं खोला')));
+ app.innerHTML='';app.appendChild(s);
+}
+function profile(app){
+ var ph=app.querySelector('.un-ph'),form=app.querySelector('.ig')&&app.querySelector('form');if(!ph||!form)return;
+ var v={};try{v=JSON.parse(localStorage.getItem('un_prof_'+USR.p))||{}}catch(e){}
+ var tmp=document.createElement('div');tmp.innerHTML=head(T[lang]);
+ var dots=tmp.querySelector('.dots'),menu=tmp.querySelector('.mnu');
+ var p=el('section','p2 un-nav-page'),top=el('div','p2-top');
+ top.append(el('div','p2-brand','Ungal Nanban'),el('div','p2-tag',T3('தினசரி வாழ்க்கைக்கு உதவி','Your helper for daily life','रोज़मर्रा का साथी')),dots);
+ if(menu)top.appendChild(menu);
+ var me=el('div','p2-me'),info=el('div');
+ var paid=window.paidPro&&paidPro();
+ info.append(el('b','',v.name||USR.n),el('div','','📱 +91 '+(v.phone||USR.p)),el('div','p2-badge',paid?'👑 Premium Member':window.isPro&&isPro()?T3('இலவச சோதனை','Free trial','मुफ़्त ट्रायल'):T3('இலவச உறுப்பினர்','Free member','मुफ़्त सदस्य')));
+ me.append(ph,info);
+ var st=el('div','p2-st'),num={};
+ [['saved','❤️',T3('சேமித்தவை','Saved','सेव'),3],['photo','🖼️',T3('போட்டோ','Photos','फ़ोटो'),3],['veh','🚗',T3('வாகனம்','Vehicles','वाहन')]].forEach(function(x){
+  var b=el('button'),n=el('b','',x[1]+' 0');num[x[0]]=function(c){n.textContent=x[1]+' '+c};b.append(n,x[2]);
+  b.onclick=function(){if(x[3]!=null)document.querySelectorAll('#unBottomNav button')[x[3]].click();else go('vehicleSec')};st.appendChild(b)});
+ try{num.veh((JSON.parse(localStorage.getItem('un_vehicles'))||[]).length)}catch(e){}
+ var r=indexedDB.open('un_saved',1);r.onupgradeneeded=function(){r.result.createObjectStore('i',{keyPath:'id'})};
+ r.onsuccess=function(){var q=r.result.transaction('i').objectStore('i').getAll();q.onsuccess=function(){var m=q.result.filter(function(i){return i.u===USR.p});num.saved(m.length);num.photo(m.filter(function(i){return i.type==='photo'}).length)}};
+ top.append(me,st);p.appendChild(top);
+ var sub=el('button','p2-sub');sub.innerHTML='<b style="font-size:30px">👑</b><span><strong></strong><u style="text-decoration:none"></u></span><i>›</i>';
+ sub.querySelector('strong').textContent=T3('பிரீமியம் சந்தா','Premium Subscription','प्रीमियम सदस्यता');
+ sub.querySelector('u').textContent=window.proTxt&&window.isPro&&isPro()?proTxt():T3('எல்லா வசதிகளையும் பயன்படுத்துங்கள்','Unlock all features','सभी सुविधाएँ पाएँ');
+ sub.onclick=function(){go('sub')};p.appendChild(sub);
+ function row(ic,c,bg,title,note,fn){var b=el('button','p2-row');b.style.cssText='--c:'+c+';--b:'+bg;var s=el('span');s.append(el('b','',title),note);b.append(el('em','',ic),s,el('strong','','›'));b.onclick=fn;p.appendChild(b);return b}
+ form.hidden=!editOpen;form.style.display=editOpen?'':'none';form.addEventListener('submit',function(){editOpen=false},true);
+ row('✏️','#f0107a','#fde9f4',T3('சுயவிவரம் திருத்து','Edit Profile','प्रोफ़ाइल बदलें'),T3('உங்கள் விவரங்கள்','Update your details','अपना विवरण'),function(){editOpen=!editOpen;form.hidden=!editOpen;form.style.display=editOpen?'':'none'});
+ p.appendChild(form);
+ row('🌐','#8b2cf5','#f1e6fd','Language / மொழி','தமிழ் / English / हिन्दी',function(){langOpen=!langOpen;render()});
+ if(langOpen){var lw=el('div','p2-lang');[['ta','தமிழ்'],['en','English'],['hi','हिन्दी']].forEach(function(x){var b=el('button','',x[1]);b.setAttribute('aria-pressed',lang===x[0]);b.onclick=function(){langOpen=false;setLang(x[0])};lw.appendChild(b)});p.appendChild(lw)}
+ var dk=(document.documentElement.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark';
+ var d=row('🌙','#ff9800','#fdeed8',T3('டார்க் மோட்','Dark Mode','डार्क मोड'),T3('இருண்ட தீம்','Switch to dark theme','डार्क थीम'),function(){themeTog();render()});
+ d.lastChild.replaceWith(el('i','p2-sw'+(dk?' on':'')));
+ row('🎧','#0aa3b5','#e6f4fb',T3('உதவி & கருத்து','Help & Support','सहायता'),T3('உதவி, மதிப்பீடு','Get help and rate the app','मदद और रेटिंग'),function(){go('fb')});
+ row('ℹ️','#5aa80f','#eef7df',T3('எங்களைப் பற்றி','About Us','हमारे बारे में'),'Ungal Nanban',function(){go('abt')});
+ app.innerHTML='';app.appendChild(p);
+}
+/* ⋮ menu: remove items already on screen elsewhere */
+function menu(app){[].forEach.call(app.querySelectorAll('.mnu button'),function(b){if(/^(go\('(abt|sub|fb)'\)|logout\(\))$/.test(b.getAttribute('onclick')||''))b.remove()})}
+/* square calculator: show every land unit, not only sq ft */
+var sq0=window.sqCalc;
+window.sqCalc=function(){
+ sq0();var box=G2('sqOut').querySelector('.sqc');if(!box)return;
+ var F={ft:1,m:3.280839895,cm:.03280839895,'in':1/12},v=function(i){return parseFloat(G2(i).value)};
+ var A=v('sqL')*F[G2('sqLu').value]*v('sqW')*F[G2('sqWu').value]*(v('sqN')||1)*(1+(v('sqX')||0)/100);
+ Object.keys(UNIT).forEach(function(k){if(k==='sqft')return;var d=el('div','l');d.append(el('span','',U[lang].un[k]),el('b','',f4(A/UNIT[k])));box.appendChild(d)});
+ box.appendChild(el('small','',T3('* குழி, மா, வேலி அளவு மாவட்டத்துக்கு மாவட்டம் மாறும் (இங்கே 1 குழி = 144 சதுர அடி).','* Kuzhi, Maa and Veli vary by district (here 1 kuzhi = 144 sq ft).','* कुझी, मा, वेली ज़िले के अनुसार बदलते हैं (यहाँ 1 कुझी = 144 वर्ग फुट)।')));
+};
+var base=window.render;
+window.render=render=function(){
+ base.apply(this,arguments);
+ var app=document.getElementById('app');if(!window.USR){hist=false;return}
+ nav();tiles(app);
+ var on=document.querySelector('#unBottomNav button.active'),n=on?[].indexOf.call(on.parentNode.children,on):-1;
+ if(view==='home'){
+  var lg=app.querySelector('header .lang');if(lg)lg.remove();
+  if(hist)history_(app);
+  else if(n===4)profile(app);
+  else if(n===1&&!app.querySelector('.un-find')){var g=app.querySelector('.grid'),f=el('input','un-find');f.type='search';f.placeholder='🔍 '+T3('ஆப் தேடு','Search apps','ऐप खोजें');
+   f.oninput=function(){var q=f.value.trim().toLowerCase();g.querySelectorAll('.tile').forEach(function(t){if(!t.hidden)t.style.setProperty('display',t.textContent.toLowerCase().indexOf(q)>=0?'flex':'none','important')})};g.before(f)}
+ }
+ menu(app);
+};
+render();
+})();
+</script>
+<style id="un-v3-style">
+.un-diag{font-size:.7rem;opacity:.65;text-align:center;margin:8px 0;overflow-wrap:anywhere}
+#moiList:not(.cards){display:none}
+.moi-x{overflow-x:auto;background:#fff;color:#111;border:1px solid #9bb0a0;margin:8px 0}
+.moi-x table{border-collapse:collapse;width:100%;min-width:560px;font-size:.78rem}
+.moi-x th,.moi-x td{border:1px solid #b7c4bb;padding:6px 5px;text-align:left;white-space:nowrap}
+.moi-x th{background:#1d6f42;color:#fff}.moi-x td.n{text-align:right}
+.moi-x tfoot td{font-weight:800;background:#e8f3ec}
+.moi-x tr.off td{text-decoration:line-through;opacity:.5}
+.moi-x button{border:0;background:none;color:#b00020;font-size:1rem;padding:0 4px}
+.moi-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.moi-bar button{margin:0!important;padding:10px 2px!important;font-size:.78rem!important}
+</style>
+<script id="un-v3-script">
+/* ===== login: never silent ===== */
+(function(){
+var f0=window.fbErr;
+window.fbErr=function(e){return e&&e.code==='timeout'?['20 நொடியில் server பதில் வரவில்லை. Internet-ஐ சரிபார்த்து மீண்டும் முயலுங்கள்.','No reply from the server in 20 seconds. Check internet and try again.','20 सेकंड में सर्वर से जवाब नहीं आया।']:f0(e)};
+var running=false;
+window.doLogin=async function(e){
+ if(e)e.preventDefault();if(running)return false;running=true;
+ var say=function(m){var x=G2('lerr');if(x)x.textContent=m},btn=document.querySelector('.lgf button[type=submit]');
+ var wait=lt(['காத்திருக்கவும்…','Please wait…','कृपया रुकें…']);
+ say(wait);if(btn)btn.disabled=true;
+ try{await doLogin2();var x=G2('lerr');if(x&&x.textContent===wait)x.textContent=''}
+ catch(err){console.error(err);say('Error: '+(err&&(err.message||err.code)||err))}
+ finally{running=false;if(btn)btn.disabled=false}
+ return false;
+};
+/* some viewers block form submit, so the button calls login directly */
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.lgf button[type=submit]');if(b){e.preventDefault();doLogin()}});
+window.addEventListener('error',function(e){var x=G2('lerr');if(x&&e.message&&e.message!=='Script error.')x.textContent='Error: '+e.message});
+function diag(){
+ var f=document.querySelector('.lgf');if(!f||USR)return;
+ var d=f.querySelector('.un-diag');if(!d){d=document.createElement('p');d.className='un-diag';f.appendChild(d)}
+ d.textContent='v4 · '+location.protocol+' · Server: '+(window.ungalNanbanFirebase?'ready':'not loaded');
+}
+var base=window.render;window.render=render=function(){base.apply(this,arguments);diag()};
+setInterval(diag,1500);
+})();
+/* ===== moi note: sheet, Excel, PDF, save, share ===== */
+(function(){
+var cards=false;
+function L(a,b){return T3(a,b,b)}
+function all(){try{var a=JSON.parse(localStorage.getItem('un_moi'));return Array.isArray(a)?a:[]}catch(e){return []}}
+function shown(){var q=((G2('mq')||{}).value||'').trim().toLowerCase();return all().filter(function(r){return !q||[r.n,r.v,r.e].join(' ').toLowerCase().indexOf(q)>=0})}
+function head_(){return ['#',L('தேதி','Date'),L('விசேஷம்','Function'),L('பெயர்','Name'),L('ஊர்','Village'),L('வந்தது ₹','Received ₹'),L('செய்தது ₹','Given ₹'),L('பொருள்','Item'),L('போன்','Phone')]}
+function data(){
+ var rows=shown().filter(function(r){return !r.x}).map(function(r,i){return [i+1,r.d.split('-').reverse().join('-'),r.e||'',r.n,r.v||'',r.t==='in'?r.a:'',r.t==='out'?r.a:'',r.g||'',r.ph||'']});
+ var sum=function(c){return rows.reduce(function(s,r){return s+(+r[c]||0)},0)};
+ return [head_()].concat(rows,[['','','',L('மொத்தம்','Total'),'',sum(5),sum(6),'','']]);
+}
+function sheet(){
+ var box=G2('moiSheet');if(!box)return;
+ var list=shown(),ti=0,to=0;
+ var t=document.createElement('table'),h=t.createTHead().insertRow();
+ head_().concat('').forEach(function(x){var c=document.createElement('th');c.textContent=x;h.appendChild(c)});
+ var b=t.createTBody();
+ list.forEach(function(r,i){
+  if(!r.x){if(r.t==='in')ti+=r.a;else to+=r.a}
+  var tr=b.insertRow();if(r.x)tr.className='off';
+  [i+1,r.d.split('-').reverse().join('-'),r.e||'',r.n,r.v||'',r.t==='in'?r.a.toLocaleString('en-IN'):'',r.t==='out'?r.a.toLocaleString('en-IN'):'',r.g||'',r.ph||''].forEach(function(v,k){var c=tr.insertCell();c.textContent=v;if(k===5||k===6)c.className='n'});
+  var x=document.createElement('button');x.type='button';x.textContent=r.x?'↩':'✕';x.onclick=function(){moiDel(r.id)};tr.insertCell().appendChild(x);
+ });
+ var f=t.createTFoot().insertRow();
+ ['','','',L('மொத்தம்','Total'),'',ti.toLocaleString('en-IN'),to.toLocaleString('en-IN'),'','',''].forEach(function(v,k){var c=f.insertCell();c.textContent=v;if(k===5||k===6)c.className='n'});
+ box.replaceChildren(t);
+}
+/* real .xlsx: a small uncompressed zip */
+function crc(u){var c=-1;for(var i=0;i<u.length;i++){c^=u[i];for(var k=0;k<8;k++)c=c>>>1^(0xEDB88320&-(c&1))}return (c^-1)>>>0}
+function zip(files){
+ var en=new TextEncoder(),parts=[],dir=[],off=0,size=0;
+ function hdr(n,list){var a=new Uint8Array(n),d=new DataView(a.buffer),p=0;list.forEach(function(x){if(x[0]===2)d.setUint16(p,x[1],true);else d.setUint32(p,x[1],true);p+=x[0]});return a}
+ files.forEach(function(f){
+  var name=en.encode(f[0]),body=en.encode(f[1]),c=crc(body),l=body.length;
+  var lh=hdr(30,[[4,0x04034b50],[2,20],[2,0x800],[2,0],[2,0],[2,33],[4,c],[4,l],[4,l],[2,name.length],[2,0]]);
+  parts.push(lh,name,body);
+  var ch=hdr(46,[[4,0x02014b50],[2,20],[2,20],[2,0x800],[2,0],[2,0],[2,33],[4,c],[4,l],[4,l],[2,name.length],[2,0],[2,0],[2,0],[2,0],[4,0],[4,off]]);
+  dir.push(ch,name);off+=30+name.length+l;size+=46+name.length;
+ });
+ var end=hdr(22,[[4,0x06054b50],[2,0],[2,0],[2,files.length],[2,files.length],[4,size],[4,off],[2,0]]);
+ return new Blob(parts.concat(dir,[end]),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function xlsx(){
+ var x=function(s){return String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')};
+ var rows=data().map(function(r,i){return '<row r="'+(i+1)+'">'+r.map(function(v,k){var ref=String.fromCharCode(65+k)+(i+1);return typeof v==='number'?'<c r="'+ref+'"><v>'+v+'</v></c>':'<c r="'+ref+'" t="inlineStr"><is><t>'+x(v)+'</t></is></c>'}).join('')+'</row>'}).join('');
+ var H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',M='http://schemas.openxmlformats.org/',R=M+'officeDocument/2006/relationships',CT='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+ return zip([
+  ['[Content_Types].xml',H+'<Types xmlns="'+M+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="'+CT+'sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="'+CT+'worksheet+xml"/></Types>'],
+  ['_rels/.rels',H+'<Relationships xmlns="'+M+'package/2006/relationships"><Relationship Id="rId1" Type="'+R+'/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+  ['xl/workbook.xml',H+'<workbook xmlns="'+M+'spreadsheetml/2006/main" xmlns:r="'+R+'"><sheets><sheet name="Moi" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+  ['xl/_rels/workbook.xml.rels',H+'<Relationships xmlns="'+M+'package/2006/relationships"><Relationship Id="rId1" Type="'+R+'/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
+  ['xl/worksheets/sheet1.xml',H+'<worksheet xmlns="'+M+'spreadsheetml/2006/main"><cols><col min="1" max="1" width="6" customWidth="1"/><col min="2" max="9" width="16" customWidth="1"/></cols><sheetData>'+rows+'</sheetData></worksheet>']
+ ]);
+}
+/* PDF drawn on canvas so Tamil letters come out right */
+function pdf(){
+ var d=data(),W=1754,H=1240,PER=24,w=[70,160,250,300,220,170,170,190,160],pages=[];
+ var body=d.slice(1);
+ for(var p=0;p<body.length;p+=PER){
+  var c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#111';g.font='bold 40px sans-serif';g.fillText(L('மொய் நோட்டு','Moi note'),32,62);
+  [d[0]].concat(body.slice(p,p+PER)).forEach(function(r,i){
+   var x=32,y=90+i*44;
+   r.forEach(function(v,k){
+    if(i===0){g.fillStyle='#1d6f42';g.fillRect(x,y,w[k],44)}
+    g.strokeStyle='#888';g.strokeRect(x,y,w[k],44);g.fillStyle=i===0?'#fff':'#111';
+    g.font=(i===0||r[3]===d[d.length-1][3]&&r[0]===''?'bold ':'')+'24px sans-serif';
+    g.fillText(typeof v==='number'&&k>4?v.toLocaleString('en-IN'):String(v),x+8,y+30,w[k]-16);x+=w[k];
+   });
+  });
+  pages.push(atob(c.toDataURL('image/jpeg',.9).split(',')[1]));
+ }
+ var out='%PDF-1.4\n',off=[],n=0;
+ function obj(id,s){off[id]=out.length;out+=id+' 0 obj\n'+s+'\nendobj\n';n=Math.max(n,id)}
+ obj(1,'<</Type/Catalog/Pages 2 0 R>>');
+ obj(2,'<</Type/Pages/Count '+pages.length+'/Kids['+pages.map(function(_,i){return (3+i*3)+' 0 R'}).join(' ')+']>>');
+ pages.forEach(function(j,i){var a=3+i*3,s='q 842 0 0 595 0 0 cm /I Do Q';
+  obj(a,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 842 595]/Resources<</XObject<</I '+(a+2)+' 0 R>>>>/Contents '+(a+1)+' 0 R>>');
+  obj(a+1,'<</Length '+s.length+'>>\nstream\n'+s+'\nendstream');
+  obj(a+2,'<</Type/XObject/Subtype/Image/Width '+W+'/Height '+H+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+j.length+'>>\nstream\n'+j+'\nendstream')});
+ var x=out.length;out+='xref\n0 '+(n+1)+'\n0000000000 65535 f \n';
+ for(var i=1;i<=n;i++)out+=String(off[i]).padStart(10,'0')+' 00000 n \n';
+ out+='trailer\n<</Size '+(n+1)+'/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF';
+ var u=new Uint8Array(out.length);for(i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;
+ return new Blob([u],{type:'application/pdf'});
+}
+function stamp(ext){return 'moi-note-'+new Date().toLocaleDateString('en-CA')+'.'+ext}
+function down(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function any(){if(shown().some(function(r){return !r.x}))return true;toast(L('முதலில் பதிவு சேருங்கள்','Add an entry first'));return false}
+function keep(){
+ var blob=pdf(),r=indexedDB.open('un_saved',1);
+ r.onupgradeneeded=function(){r.result.createObjectStore('i',{keyPath:'id'})};
+ r.onsuccess=function(){var tx=r.result.transaction('i','readwrite');tx.objectStore('i').put({id:Date.now(),u:USR.p,type:'pdf',name:stamp('pdf'),data:blob});
+  tx.oncomplete=function(){toast(L('Saved பகுதியில் சேமித்தாச்சு','Kept in Saved'))};tx.onabort=function(){toast(L('சேமிக்க முடியவில்லை','Could not save'))}};
+}
+function share(){
+ var f=new File([pdf()],stamp('pdf'),{type:'application/pdf'});
+ if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(e){if(e.name!=='AbortError')down(f,f.name)});
+ else{down(f,f.name);toast(L('PDF download ஆனது, அதை பகிருங்கள்','PDF downloaded, share it from your phone'))}
+}
+function build(){
+ var moi=document.querySelector('#app .moi'),list=G2('moiList');if(!moi||G2('moiSheet'))return;
+ [].forEach.call(moi.querySelectorAll('button[onclick="moiPdf()"],button[onclick="moiExcel()"]'),function(b){b.remove()});
+ var tabs=G2('moiTabs'),sheetBox=document.createElement('div');sheetBox.id='moiSheet';sheetBox.className='moi-x';
+ var bar=document.createElement('div');bar.className='moi-bar';
+ [['📊 Excel',function(){down(xlsx(),stamp('xlsx'))}],['📄 PDF',function(){down(pdf(),stamp('pdf'))}],['💾 '+L('சேமி','Save'),keep],['📤 '+L('பகிர்','Share'),share]].forEach(function(x){
+  var b=document.createElement('button');b.type='button';b.className='add';b.textContent=x[0];b.onclick=function(){if(any())x[1]()};bar.appendChild(b)});
+ var sw=document.createElement('button');sw.type='button';sw.className='add';sw.style.cssText='width:100%';
+ function mode(){list.classList.toggle('cards',cards);tabs.style.display=cards?'':'none';G2('moiTot').style.display=cards?'':'none';sheetBox.style.display=cards?'none':'';sw.textContent=cards?'▦ '+L('Excel அட்டவணை','Sheet view'):'👤 '+L('பெயர் வாரியாக பார்','View by person')}
+ sw.onclick=function(){cards=!cards;mode()};
+ var form=moi.querySelector('form');form.after(sheetBox,bar,sw);mode();
+ new MutationObserver(sheet).observe(list,{childList:true});sheet();
+}
+var base=window.render;window.render=render=function(){base.apply(this,arguments);if(window.USR&&view==='moi')build()};
+})();
+render();
+</script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-  import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+  
   import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
   import { getDatabase, ref, get, update } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
@@ -3376,6 +3692,11 @@ render();})();</script>
     },
     logout() { return signOut(auth); }
   };
+
+  for (const k of ["login", "register"]) {
+    const f = window.ungalNanbanFirebase[k];
+    window.ungalNanbanFirebase[k] = (...a) => Promise.race([f(...a), new Promise((_, no) => setTimeout(() => no({ code: "timeout" }), 20000))]);
+  }
 
   // ===== செலவு கணக்கு cloud sync: users/{uid}/expenses/{id} =====
   let busy = false, again = false, state = "";
@@ -3524,7 +3845,7 @@ render();})();</script>
   onAuthStateChanged(auth, () => dataSync());
   addEventListener("online", dataSync);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) dataSync(); });
-  isSupported().then(ok => { if (ok) getAnalytics(app); }).catch(() => {});
+  import("https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js").then(m => m.isSupported().then(ok => { if (ok) m.getAnalytics(app); })).catch(() => {});
 </script>
 </body>
 </html>
