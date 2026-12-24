@@ -468,9 +468,10 @@ function tri(a,b,c){var z=(a+b+c)/2;return Math.sqrt(Math.max(0,z*(z-a)*(z-b)*(z
 var area=tri(n,east,d)+tri(w,so,d);
 if(!isFinite(area)||area<=0){e.innerHTML='<p class="err">Invalid measurements</p>';return}
 function pt(a,b,c,sign){var x=(a*a+d*d-b*b)/(2*d),y2=a*a-x*x;if(y2<-.01)return null;return [x,sign*Math.sqrt(Math.max(0,y2))]}
-var ne=pt(n,east,d,-1),sw=pt(w,so,d,1);
+var ne=pt(n,east,d,1),sw=pt(w,so,d,-1);
 if(!ne||!sw){e.innerHTML='<p class="err">Invalid geometry</p>';return}
-var pts=[[0,0],ne,[d,0],sw],minX=Math.min.apply(null,pts.map(function(p){return p[0]})),maxX=Math.max.apply(null,pts.map(function(p){return p[0]})),minY=Math.min.apply(null,pts.map(function(p){return p[1]})),maxY=Math.max.apply(null,pts.map(function(p){return p[1]}));
+var t=Math.atan2(ne[1],ne[0]),c=Math.cos(t),sn=Math.sin(t);
+var pts=[[0,0],ne,[d,0],sw].map(function(p){return [p[0]*c+p[1]*sn,p[1]*c-p[0]*sn]}),minX=Math.min.apply(null,pts.map(function(p){return p[0]})),maxX=Math.max.apply(null,pts.map(function(p){return p[0]})),minY=Math.min.apply(null,pts.map(function(p){return p[1]})),maxY=Math.max.apply(null,pts.map(function(p){return p[1]}));
 var W=320,H=250,pad=42,scale=Math.min((W-2*pad)/Math.max(1,maxX-minX),(H-2*pad)/Math.max(1,maxY-minY));
 function xy(p){return [pad+(p[0]-minX)*scale,H-pad-(p[1]-minY)*scale]}
 var q=pts.map(xy),poly=q.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ');
@@ -479,8 +480,8 @@ svg+='<defs><pattern id="surveyGrid" width="10" height="10" patternUnits="userSp
 svg+='<polygon points="'+poly+'" fill="#dcefe4" fill-opacity=".75" stroke="#14213d" stroke-width="2.4"/>';
 svg+='<line x1="'+q[0][0]+'" y1="'+q[0][1]+'" x2="'+q[2][0]+'" y2="'+q[2][1]+'" stroke="#c0392b" stroke-width="1.8" stroke-dasharray="5 3"/>';
 q.forEach(function(p,i){svg+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="#14213d"/><text x="'+(p[0]+(i===1||i===2?7:-16))+'" y="'+(p[1]+(i>=2?16:-8))+'" font-size="10" font-weight="bold" fill="#14213d">'+['A','B','C','D'][i]+'</text>'});
-function label(i,j,t,dx,dy){var x=(q[i][0]+q[j][0])/2+dx,y=(q[i][1]+q[j][1])/2+dy;svg+='<rect x="'+(x-30)+'" y="'+(y-10)+'" width="60" height="18" rx="4" fill="white" stroke="#aab4c2"/><text x="'+x+'" y="'+(y+3)+'" text-anchor="middle" font-size="10" font-weight="bold" fill="#14213d">'+t+' m</text>'}
-label(0,1,f4(n),0,-12);label(1,2,f4(east),24,0);label(2,3,f4(so),0,18);label(3,0,f4(w),-22,0);label(0,2,'D '+f4(d),0,-3);
+function label(i,j,t,dx,dy){var x=(q[i][0]+q[j][0])/2+dx,y=(q[i][1]+q[j][1])/2+dy;svg+='<rect x="'+(x-(t.length>9?44:30))+'" y="'+(y-10)+'" width="'+(t.length>9?88:60)+'" height="18" rx="4" fill="white" stroke="#aab4c2"/><text x="'+x+'" y="'+(y+3)+'" text-anchor="middle" font-size="10" font-weight="bold" fill="#14213d">'+t+' m</text>'}
+label(0,1,f4(n),0,-12);label(1,2,f4(east),24,0);label(2,3,f4(so),0,18);label(3,0,f4(w),-22,0);label(0,2,(est?'A–C ≈ ':'A–C ')+f(d),0,-3);
 svg+='<text x="12" y="18" font-size="10" fill="#14213d">N ↑</text><text x="12" y="238" font-size="8" fill="#5b6783">NOT TO LEGAL SCALE</text></svg>';
 var sf=area*UNIT.sqm;var details=Object.keys(UNIT).map(function(k){return ln(U[lang].un[k],f4(sf/UNIT[k]))}).join('');details+=ln(T3('வடக்கு பக்கம் (A–B)','North boundary (A–B)','उत्तर सीमा (A–B)'),f4(n)+' m');
 details+=ln(T3('கிழக்கு பக்கம் (B–C)','East boundary (B–C)','पूर्व सीमा (B–C)'),f4(east)+' m');
@@ -2083,11 +2084,30 @@ el.setAttribute('data-d',unCur(k))}
 function unChoose(k,i){if(k==='bill')unBillDesign=i;else if(k==='res')unResumeDesign=i;else unCardDesign=i;document.querySelectorAll('.dg[data-k="'+k+'"] button').forEach(function(b,j){b.setAttribute('aria-pressed',i===j)});unApply(k);var t=document.querySelector(k==='bill'?'#bv':k==='res'?'#rv':'#unIdCard');if(t)t.scrollIntoView({behavior:'smooth',block:'nearest'})}
 function unPrint(id){var e=document.getElementById(id);if(!e||!e.querySelector('.sqc,.land-report')){toast(T3('முதலில் அளவுகளை உள்ளிடுங்கள்','Enter the measurements first','पहले माप भरें'));return}e.classList.add('un-p');document.body.classList.add('un-print');var done=function(){e.classList.remove('un-p');document.body.classList.remove('un-print');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);window.print()}
 function printLandReport(){unPrint('sres')}
-function sqCalc(){var F={ft:1,m:3.28084,cm:.0328084,in:1/12},v=function(i){return parseFloat(G2(i).value)},L=v('sqL')*F[G2('sqLu').value],W=v('sqW')*F[G2('sqWu').value],n=v('sqN')||1,x=v('sqX')||0,o=G2('sqOut');
-if(!(L>0&&W>0)){o.innerHTML='';return}var A=L*W*n*(1+x/100),r=function(a,b){return '<div class="l"><span>'+a+'</span><b>'+b+'</b></div>'};
-o.innerHTML='<div class="sqc"><div class="t">'+T3('பரப்பளவு (Area)','Area','क्षेत्रफल')+'<b>'+f4(A)+' sq ft</b></div>'+r(T3('நீளம் × அகலம்','Length × Width','लंबाई × चौड़ाई'),G2('sqL').value+' '+G2('sqLu').value+' × '+G2('sqW').value+' '+G2('sqWu').value)+(n>1?r(T3('எண்ணிக்கை','Count','संख्या'),n):'')+(x?r('Wastage',x+'%'):'')+'</div>'}
-function squareV(){var U_=function(id){return '<select id="'+id+'" onchange="sqCalc()"><option value="ft">ft</option><option value="m">m</option><option value="cm">cm</option><option value="in">inch</option></select>'},I=function(id,t,v){return '<label>'+t+'<input id="'+id+'" type="number" min="0" step="any" inputmode="decimal" value="'+(v||'')+'" oninput="sqCalc()" style="width:100%;box-sizing:border-box"></label>'};
-return '<section class="square-panel"><div class="sqh">🧮 '+T3('சதுர அடி கணக்கு','Square Calculation','वर्ग फुट गणना')+'</div><form onsubmit="return false" class="land-fields">'+I('sqL',T3('நீளம் (Length)','Length','लंबाई'))+I('sqW',T3('அகலம் (Width)','Width','चौड़ाई'))+U_('sqLu')+U_('sqWu')+'</form><details style="margin-top:8px"><summary>'+T3('மேலும் வசதிகள்','More options','और विकल्प')+'</summary><div class="land-fields">'+I('sqN',T3('எண்ணிக்கை','Count','संख्या'),1)+I('sqX','Wastage %')+'</div></details><button type="button" class="sqb" onclick="sqCalc()">🧮 '+T3('கணக்கிடு','Calculate','गणना करें')+'</button><div id="sqOut" aria-live="polite"></div><button type="button" class="sqb noprint" style="background:#0750a4!important" onclick="unPrint(\'sqOut\')">🖨️ Print / PDF</button></section>'}
+function sqCalc(){
+var F={ft:1,m:3.28084,cm:.0328084,in:1/12},o=G2('sqOut');if(!o)return;
+var row=function(a,b){return '<div class="l"><span>'+a+'</span><b>'+b+'</b></div>'},money=function(x){return '₹'+f(x)};
+var total=0,per=0,list='',draw='',skip=[];
+Array.prototype.forEach.call(document.querySelectorAll('#sqRooms .sqr'),function(el,i){
+var q=function(c){return el.querySelector('.'+c)},num=function(c){return parseFloat(q(c).value)||0};
+var side=function(k){var u=q(k+'u').value,inch=q(k+'i');inch.parentNode.style.visibility=u==='ft'?'visible':'hidden';return Math.max(0,num(k))*F[u]+(u==='ft'?Math.max(0,num(k+'i'))/12:0)};
+var L=side('sl'),W=side('sw'),name=T3('அறை','Room','कमरा')+' '+(i+1);
+if(!(L>0&&W>0)){if(L>0||W>0)skip.push(name);return}
+total+=L*W;per+=2*(L+W);
+list+=row(name+': '+f(L)+' × '+f(W)+' ft',f4(L*W)+' sq ft');
+draw+='<div style="margin-top:10px;text-align:center"><b>'+name+'</b>'+squareDrawing(+L.toFixed(2),+W.toFixed(2))+'<small>'+T3('சுற்றளவு','Perimeter','परिमाप')+': '+f(2*(L+W))+' ft</small></div>'});
+var warn=skip.length?'<p class="err">'+skip.join(', ')+': '+T3('நீளம், அகலம் இரண்டையும் உள்ளிடுங்கள். மொத்தத்தில் சேர்க்கப்படவில்லை.','Enter both length and width. Not included in the total.','लंबाई और चौड़ाई दोनों भरें। कुल में शामिल नहीं।')+'</p>':'';
+if(!total){o.innerHTML=warn;return}
+var n=Math.max(1,Math.floor(parseFloat(G2('sqN').value)||1)),x=Math.max(0,parseFloat(G2('sqX').value)||0),rate=Math.max(0,parseFloat(G2('sqR').value)||0),A=total*n*(1+x/100);
+o.innerHTML=warn+'<div class="sqc"><div class="t">'+T3('மொத்த பரப்பளவு','Total area','कुल क्षेत्रफल')+'<b>'+f4(A)+' sq ft</b></div>'+list+(n>1?row(T3('எண்ணிக்கை','Count','संख्या'),n):'')+(x?row('Wastage',x+'%'):'')+row(T3('மொத்த சுற்றளவு','Total perimeter','कुल परिमाप'),f(per*n)+' ft')+(rate?row(T3('1 sq ft விலை','Rate per sq ft','प्रति sq ft दर'),money(rate))+row(T3('மொத்த செலவு','Total cost','कुल लागत'),money(A*rate)):'')+'</div>'+draw}
+function sqRoom(){
+var unit=T3('அலகு','Unit','इकाई'),inp=function(c,t){return '<label>'+t+'<input class="'+c+'" type="number" min="0" step="any" inputmode="decimal" oninput="sqCalc()" style="width:100%;box-sizing:border-box"></label>'},sel=function(c,t){return '<label>'+t+'<select class="'+c+'" onchange="sqCalc()"><option value="ft">ft</option><option value="m">m</option><option value="cm">cm</option><option value="in">inch</option></select></label>'};
+var L=T3('நீளம்','Length','लंबाई'),W=T3('அகலம்','Width','चौड़ाई');
+return '<div class="sqr" style="border-top:1px solid #c8d8f2;padding-top:8px;margin-top:8px"><div class="land-fields">'+inp('sl',L)+inp('sli',L+' (inch)')+inp('sw',W)+inp('swi',W+' (inch)')+sel('slu',L+' '+unit)+sel('swu',W+' '+unit)+'</div></div>'}
+function sqAdd(){G2('sqRooms').insertAdjacentHTML('beforeend',sqRoom())}
+function sqRemove(){var r=document.querySelectorAll('#sqRooms .sqr');if(r.length>1){r[r.length-1].remove();sqCalc()}}
+function squareV(){var I=function(id,t,v){return '<label>'+t+'<input id="'+id+'" type="number" min="0" step="any" inputmode="decimal" value="'+(v||'')+'" oninput="sqCalc()" style="width:100%;box-sizing:border-box"></label>'},B=function(fn,t){return '<button type="button" class="sqb" onclick="'+fn+'()">'+t+'</button>'};
+return '<section class="square-panel"><div class="sqh">🧮 '+T3('சதுர அடி கணக்கு','Square Calculation','वर्ग फुट गणना')+'</div><form onsubmit="return false"><div id="sqRooms">'+sqRoom()+'</div>'+B('sqAdd','➕ '+T3('அறை சேர்','Add room','कमरा जोड़ें'))+B('sqRemove','➖ '+T3('கடைசி அறையை நீக்கு','Remove last room','आखिरी कमरा हटाएँ'))+'<div class="land-fields">'+I('sqR',T3('1 sq ft விலை (₹)','Rate per sq ft (₹)','प्रति sq ft दर (₹)'))+'</div><details style="margin-top:8px"><summary>'+T3('மேலும் வசதிகள்','More options','और विकल्प')+'</summary><div class="land-fields">'+I('sqN',T3('எண்ணிக்கை','Count','संख्या'),1)+I('sqX','Wastage %')+'</div></details></form>'+B('sqCalc','🧮 '+T3('கணக்கிடு','Calculate','गणना करें'))+'<div id="sqOut" aria-live="polite"></div><button type="button" class="sqb noprint" style="background:#0750a4!important" onclick="unPrint(\'sqOut\')">🖨️ Print / PDF</button></section>'}
 (function(){var b=billUpd;billUpd=function(){b();unApply('bill')};var r=resUpd;resUpd=function(){r();unApply('res')};window.unSetResumeDesign=function(){unApply('res')};
 var p=window.unIdPreview;window.unIdPreview=function(){p();unApply('card')};
 var rn=render;render=function(){rn();if(view==='vid')unIdPreview();if(view==='bill')unApply('bill');if(view==='res')unApply('res')}})();
