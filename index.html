@@ -1359,16 +1359,26 @@ function gcal(title,date,time,rule){var d=date.replace(/-/g,''),r;if(time){var t
 return '<a class="chp" target="_blank" rel="noopener" style="color:#14213D;text-decoration:none" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+'&dates='+r+(rule?'&recur='+encodeURIComponent('RRULE:'+rule):'')+'">📅 '+(time||T3('Calendar-ல் சேர்','Add to calendar','कैलेंडर में जोड़ें'))+'</a>'}
 
 /* reminders */
+function addDays(d,n){var p=d.split('-');var x=new Date(+p[0],p[1]-1,+p[2]+n);return cIso(x.getFullYear(),x.getMonth(),x.getDate())}
+function remType(){var t=G2('ry').value,p=G2('rp').value;G2('rbox').style.display=t==='r'?'':'none';G2('rcd').style.display=p==='c'?'':'none';G2('rrbox').style.display=t==='o'?'':'none';
+G2('rn').placeholder=t==='r'?T3('எந்த எண் / யாருடைய ரீசார்ஜ்?','Whose recharge / number?','किसका रिचार्ज?'):t==='b'?T3('யாருடைய பிறந்தநாள்?','Whose birthday?','किसका जन्मदिन?'):t==='w'?T3('யாருடைய திருமண நாள்?','Whose wedding day?','किसकी सालगिरह?'):T3('எதை நினைவூட்ட வேண்டும்?','Remind me about','क्या याद दिलाएँ?');
+G2('rhint').textContent=t==='r'?T3('கீழே உள்ள தேதியில் ரீசார்ஜ் செய்த நாளை போடுங்கள்','Enter the day you recharged as the date','तारीख में रिचार्ज का दिन डालें'):t==='b'?T3('பிறந்த தேதியை போடுங்கள். ஆண்டுதோறும் வரும்.','Enter the birth date. Repeats every year.','जन्म तारीख डालें। हर साल आएगा।'):t==='w'?T3('திருமண தேதியை போடுங்கள். ஆண்டுதோறும் வரும்.','Enter the wedding date. Repeats every year.','शादी की तारीख डालें। हर साल आएगा।'):''}
 function remAdd(){var n=G2('rn').value.trim(),d=G2('rd').value,a=jg('un_rem');if(!n||!d){toast(T3('பெயர், தேதி உள்ளிடவும்','Enter name and date','नाम और तारीख डालें'));return false}
-a.push({i:newId(),n:n,d:d,day:+d.slice(8),r:G2('rr').value,t:G2('rt').value||'09:00'});if(js('un_rem',a))render();return false}
-function nextDate(x){var y=+x.d.slice(0,4),m=+x.d.slice(5,7)-1;if(x.r==='y')y++;else m++;y+=Math.floor(m/12);m%=12;return cIso(y,m,Math.min(x.day,new Date(y,m+1,0).getDate()))}
+var ty=G2('ry').value,r=G2('rr').value,bf=0,am='';
+if(ty==='b'||ty==='w')r='y';
+if(ty==='r'){r=G2('rp').value;if(r==='c')r=String(Math.min(3650,Math.max(1,parseInt(G2('rcd').value)||30)));bf=Math.min(30,Math.max(0,parseInt(G2('rbf').value)||0));am=G2('ram').value}
+var x={i:newId(),n:(ty==='b'?'🎂 ':ty==='w'?'💍 ':ty==='r'?'📱 ':'')+n,d:d,day:+d.slice(8),r:r,t:G2('rt').value||'09:00',bf:bf,am:am};
+if(ty==='r')x.d=nextDate(x);
+if(ty!=='o')while(x.d<today())x.d=nextDate(x);
+a.push(x);if(js('un_rem',a))render();return false}
+function nextDate(x){if(+x.r)return addDays(x.d,+x.r);var y=+x.d.slice(0,4),m=+x.d.slice(5,7)-1;if(x.r==='y')y++;else m++;y+=Math.floor(m/12);m%=12;return cIso(y,m,Math.min(x.day,new Date(y,m+1,0).getDate()))}
 function remDone(id){var a=jg('un_rem');a=a.filter(function(x){if(x.i!==id)return true;if(!x.r)return false;x.d=nextDate(x);return true});js('un_rem',a);render()}
 function remDel(id){if(!confirm(T3('நீக்கவா?','Delete?','हटाएँ?')))return;js('un_rem',jg('un_rem').filter(function(x){return x.i!==id}));render()}
 function remSet(n){G2('rn').value=n}
 NV.rem=function(){var a=jg('un_rem').sort(function(x,y){return x.d<y.d?-1:1});
-return '<div>'+[T3('EB பில்','EB bill','बिजली बिल'),T3('கேஸ் புக்கிங்','Gas booking','गैस बुकिंग'),'EMI',T3('ரேஷன்','Ration','राशन'),T3('வாகன இன்சூரன்ஸ்','Vehicle Insurance','वाहन बीमा'),T3('PUC Renewal','PUC Renewal','PUC नवीनीकरण'),T3('Driving Licence Renewal','Driving Licence Renewal','ड्राइविंग लाइसेंस नवीनीकरण'),T3('வாகன சர்வீஸ்','Vehicle Service','वाहन सर्विस')].map(function(n){return '<button type="button" class="chp" onclick="remSet(\''+n+'\')">'+n+'</button>'}).join('')+'</div><form onsubmit="return remAdd()">'+inpX('rn','text',T3('எதை நினைவூட்ட வேண்டும்?','Remind me about','क्या याद दिलाएँ?'),'maxlength="60"')+inpX('rd','date',T3('தேதி','Date','तारीख'),'value="'+today()+'"')+inpX('rt','time',T3('நேரம்','Time','समय'),'value="09:00"')+
-s2('rr',[['',T3('ஒரு முறை','Once','एक बार')],['m',T3('மாதம்தோறும்','Monthly','हर महीने')],['y',T3('ஆண்டுதோறும்','Yearly','हर साल')]],'')+'<button class="add" type="submit">'+T3('சேர்','Add','जोड़ें')+'</button></form>'+
-a.map(function(x){return '<div class="row"><div class="m"><b>'+esc(x.n)+'</b><span>'+x.d+' ⏰ '+(x.t||'09:00')+'</span><div>'+gcal(x.n,x.d,x.t||'09:00',x.r==='m'?'FREQ=MONTHLY':x.r==='y'?'FREQ=YEARLY':'')+'</div></div>'+btn('selfWa('+x.i+')','💬')+btn('remDone('+x.i+')','✅')+btn('remDel('+x.i+')','✕')+'</div>'}).join('')+
+return '<div>'+[T3('EB பில்','EB bill','बिजली बिल'),T3('கேஸ் புக்கிங்','Gas booking','गैस बुकिंग'),'EMI',T3('ரேஷன்','Ration','राशन'),T3('வாகன இன்சூரன்ஸ்','Vehicle Insurance','वाहन बीमा'),T3('PUC Renewal','PUC Renewal','PUC नवीनीकरण'),T3('Driving Licence Renewal','Driving Licence Renewal','ड्राइविंग लाइसेंस नवीनीकरण'),T3('வாகன சர்வீஸ்','Vehicle Service','वाहन सर्विस')].map(function(n){return '<button type="button" class="chp" onclick="remSet(\''+n+'\')">'+n+'</button>'}).join('')+'</div><form onsubmit="return remAdd()"><div onchange="remType()">'+s2('ry',[['o',T3('📝 மற்றவை','📝 Other','📝 अन्य')],['r',T3('📱 ரீசார்ஜ்','📱 Recharge','📱 रिचार्ज')],['b',T3('🎂 பிறந்தநாள்','🎂 Birthday','🎂 जन्मदिन')],['w',T3('💍 திருமண நாள்','💍 Wedding day','💍 सालगिरह')]],'')+'<div id="rbox" style="display:none">'+s2('rp',[['m',T3('மாதம் (அதே தேதி)','Monthly (same date)','हर महीने')],['28','28'],['56','56'],['84','84'],['365','365'],['c',T3('✏️ நானே போடுகிறேன்','✏️ Custom days','✏️ अपने दिन')]],'')+'<input id="rcd" type="number" min="1" max="3650" style="display:none" placeholder="'+T3('எத்தனை நாள் பிளான்?','Plan days','कितने दिन?')+'"><label for="rbf">'+T3('எத்தனை நாள் முன்னாடி நினைவூட்டணும்?','Remind how many days before?','कितने दिन पहले?')+'</label><input id="rbf" type="number" min="0" max="30" value="2" aria-label="days before" placeholder="'+T3('எத்தனை நாள் முன்னாடி?','Remind days before','कितने दिन पहले?')+'"><input id="ram" type="number" min="0" placeholder="'+T3('தொகை ₹ (விருப்பம்)','Amount ₹ (optional)','रकम ₹')+'"></div></div><p id="rhint" class="mu2"></p>'+inpX('rn','text',T3('எதை நினைவூட்ட வேண்டும்?','Remind me about','क्या याद दिलाएँ?'),'maxlength="60"')+inpX('rd','date',T3('தேதி','Date','तारीख'),'value="'+today()+'"')+inpX('rt','time',T3('நேரம்','Time','समय'),'value="09:00"')+
+'<div id="rrbox">'+s2('rr',[['',T3('ஒரு முறை','Once','एक बार')],['m',T3('மாதம்தோறும்','Monthly','हर महीने')],['y',T3('ஆண்டுதோறும்','Yearly','हर साल')]],'')+'</div>'+'<button class="add" type="submit">'+T3('சேர்','Add','जोड़ें')+'</button></form>'+
+a.map(function(x){return '<div class="row"><div class="m"><b>'+esc(x.n)+'</b><span>'+x.d+' ⏰ '+(x.t||'09:00')+(x.am?' · ₹'+esc(x.am):'')+(+x.r?' · '+x.r+' '+T3('நாள்','days','दिन'):'')+'</span><div>'+gcal(x.n,x.d,x.t||'09:00',+x.r?'FREQ=DAILY;INTERVAL='+x.r:x.r==='m'?'FREQ=MONTHLY':x.r==='y'?'FREQ=YEARLY':'')+'</div></div>'+btn('selfWa('+x.i+')','💬')+btn('remDone('+x.i+')','✅')+btn('remDel('+x.i+')','✕')+'</div>'}).join('')+
 '<p class="mu2">'+T3('ஆப் மூடியிருக்கும்போது அலாரம் வர, Calendar-ல் சேர்க்கவும்.','To be alerted while the app is closed, add it to your calendar.','ऐप बंद होने पर अलर्ट के लिए कैलेंडर में जोड़ें।')+'</p>'};
 
 /* Smart Government Form Filler, Weather & News, AI Assistant */
@@ -1404,7 +1414,7 @@ function beep(){try{if(navigator.vibrate)navigator.vibrate([400,200,400]);if(!AC
 function hm(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
 function mins(t){return +t.slice(0,2)*60+ +t.slice(3)}
 function alDue(){var d=today(),n=hm(),o=[];
-jg('un_rem').forEach(function(x){var t=x.t||'09:00';if(x.d<d||(x.d===d&&t<=n))o.push({k:'r'+x.i+'|'+x.d+'|'+d,s:'⏰ '+x.n})});
+jg('un_rem').forEach(function(x){var t=x.t||'09:00';if(x.d<d||(x.d===d&&t<=n))o.push({k:'r'+x.i+'|'+x.d+'|'+d,s:'⏰ '+x.n});else if(x.bf&&x.d>d&&addDays(x.d,-x.bf)<=d&&t<=n)o.push({k:'r'+x.i+'|'+x.d+'|pre',s:'⏰ '+x.n+' — '+x.d})});
 jg('un_med').forEach(function(x){if(!medLive(x))return;x.t.forEach(function(t){var late=mins(n)-mins(t);if(late>=0&&late<=60&&(x.got[d]||[]).indexOf(t)<0)o.push({k:'m'+x.i+'|'+t+'|'+d,s:'💊 '+x.n+' — '+t})})});
 jg('un_kdn').forEach(function(x){var t=x.t||'09:00';if(x.due&&(x.due<d||(x.due===d&&t<=n)))o.push({k:'k'+x.i+'|'+d,s:(x.k==='g'?'💰 ':'💸 ')+x.n+' — '+money(x.a),id:x.k==='g'?x.i:0})});
 return o}
@@ -1461,7 +1471,7 @@ return L.map(function(x){return '<a class="row" style="color:inherit;text-decora
 '<p class="mu2">'+T3('பணம் அந்த அரசு தளத்திலேயே கட்டப்படும். இந்த ஆப் பணம் வாங்காது, கட்டண விவரம் சேமிக்காது.','You pay on the government site itself. This app does not take money or store payment details.','भुगतान सरकारी साइट पर होता है। यह ऐप पैसे नहीं लेता।')+'</p>'};
 
 /* என் பதிவுகள்: முகப்பிலும் நாள்காட்டியிலும் */
-function repeatsOn(x,iso){if(x.d===iso)return true;if(!x.r||iso<x.d)return false;var day=x.day||+x.d.slice(8),last=new Date(+iso.slice(0,4),+iso.slice(5,7),0).getDate();return +iso.slice(8)===Math.min(day,last)&&(x.r==='m'||iso.slice(5,7)===x.d.slice(5,7))}
+function repeatsOn(x,iso){if(x.d===iso)return true;if(!x.r||iso<x.d)return false;if(+x.r)return Math.round((Date.parse(iso)-Date.parse(x.d))/864e5)%+x.r===0;var day=x.day||+x.d.slice(8),last=new Date(+iso.slice(0,4),+iso.slice(5,7),0).getDate();return +iso.slice(8)===Math.min(day,last)&&(x.r==='m'||iso.slice(5,7)===x.d.slice(5,7))}
 function myDay(iso){var o=[];
 jg('un_rem').forEach(function(x){if(repeatsOn(x,iso))o.push({v:'rem',s:'⏰ '+x.n+' — '+(x.t||'09:00')})});
 jg('un_med').forEach(function(x){if(iso>=x.s&&iso<addDays(x.s,x.k))o.push({v:'med',s:'💊 '+x.n+' — '+x.t.join(', ')})});
