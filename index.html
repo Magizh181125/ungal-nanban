@@ -958,6 +958,8 @@ var OWNH='9c50f0d36062b22fc3dde642b299e8e035b8f7359c0fd57ebcaf8e5910642dd7';
 var LIFEOK='';
 var OWNP={'4e0b9782aea90e4d95c69057a23f278c4b4df969a338bc927a4b142d71c18e2d':'m','33baa140b68b4fd64084522558149dfccbbed56856fa2168f53dc45798a844ce':'q','a19ba48c0506e5fa952f784b9900261a24d9f88bedfddac019c7996069dc6651':'h'};
 function isLife(){return !!(USR&&LIFEOK===USR.p)}
+var PLN={m:'🥈 Silver',q:'🥇 Gold',h:'💠 Platinum',l:'💎 Diamond'};
+function planKey(){if(isLife())return 'l';try{var c=(localStorage.getItem('un_lic')||'').match(/^([tmqhl])(\d+)\./);if(c&&+c[2]*36e5===PRO)return c[1];for(var k in SUB.plans){var st=+localStorage.getItem('un_own_'+k)||0;if(st&&st+SUB.plans[k][0]*864e5===PRO)return k}}catch(e){}return ''}
 function lifeChk(){if(!USR)return;var p=USR.p;Promise.resolve(hsh('UNL|'+p)).then(function(k){var o='';try{o=localStorage.getItem('un_own')||''}catch(e){}if(USR&&USR.p===p&&(LIFE.indexOf(p)>=0||LIFE.indexOf(k)>=0||o===OWNH)){LIFEOK=p;render()}})}
 setTimeout(lifeChk,0);
 function isPro(){return isLife()||PRO>Date.now()}
@@ -997,7 +999,7 @@ if(isPro())return '<div class="total"><div class="amt">⭐ Pro</div><small>'+pro
 var img=function(src){return '<img src="'+src+'" alt="UPI QR" style="display:block;width:100%;max-width:260px;margin:8px auto;background:#fff;border-radius:12px">'};
 var pay=SUB.upi?'<div class="total"><small>'+PN[SBP]+'</small><div class="amt">₹'+pl[1]+'</div></div>'+upiBtns(pl[1])+img(QR[SBP])+'<a class="add" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px" download="pay-'+pl[1]+'.png" href="'+QR[SBP]+'">⬇️ '+L('QR சேமி','Save QR','QR सेव करें')+'</a>'+nt(L('வேறு போனில் ஸ்கேன் செய்யுங்கள், அல்லது QR சேமித்து GPay / PhonePe ஸ்கேனரில் gallery-லிருந்து தேர்வு செய்யுங்கள்.','Scan from another phone, or save the QR and pick it from the gallery in your GPay / PhonePe scanner.','दूसरे फ़ोन से स्कैन करें, या QR सेव करके GPay / PhonePe स्कैनर में गैलरी से चुनें।'))+'<details style="margin:8px 0"><summary>'+L('மேலே உள்ள QR வேலை செய்யவில்லையா?','QR above not working?','ऊपर वाला QR काम नहीं कर रहा?')+'</summary>'+img(QR0)+nt(L('இதை ஸ்கேன் செய்து ₹'+pl[1]+' நீங்களே டைப் செய்யுங்கள்.','Scan this and type ₹'+pl[1]+' yourself.','इसे स्कैन करें और ₹'+pl[1]+' खुद लिखें।'))+'</details><button type="button" class="add" style="width:100%" onclick="cpy(\''+esc(SUB.upi)+'\')">📋 '+L('UPI ID நகலெடு: ','Copy UPI ID: ','UPI ID कॉपी: ')+esc(SUB.upi)+'</button>'+nt(L('GPay / PhonePe திறந்து, இந்த UPI ID-க்கு ₹'+pl[1]+' அனுப்புங்கள்.','Open GPay / PhonePe and send ₹'+pl[1]+' to this UPI ID.','GPay / PhonePe खोलें और इस UPI ID पर ₹'+pl[1]+' भेजें।')):nt(L('பணம் செலுத்தும் வசதி இன்னும் அமைக்கப்படவில்லை.','Payment is not set up yet.','भुगतान की सुविधा अभी सेट नहीं है।'));
 return '<div class="total"><div style="font-weight:700;font-size:1.1rem">⭐ '+L('எல்லா வசதிகளையும் திறக்க','Unlock every feature','सभी सुविधाएँ खोलें')+'</div></div>'+
-'<h2>'+L('திட்டம்','Plan','प्लान')+'</h2><div style="display:flex;flex-wrap:wrap;gap:8px">'+chip('m',L('30 நாள்','30 days','30 दिन'))+chip('q',L('3 மாதம்','3 months','3 महीने'))+chip('h',L('6 மாதம்','6 months','6 महीने'))+chip('l',L('⭐ வாழ்நாள்','⭐ Lifetime','⭐ आजीवन'))+'</div>'+
+'<h2>'+L('திட்டம்','Plan','प्लान')+'</h2><div style="display:flex;flex-wrap:wrap;gap:8px">'+chip('m',PLN.m+'<br>'+L('30 நாள்','30 days','30 दिन'))+chip('q',PLN.q+'<br>'+L('3 மாதம்','3 months','3 महीने'))+chip('h',PLN.h+'<br>'+L('6 மாதம்','6 months','6 महीने'))+chip('l',PLN.l+'<br>'+L('⭐ வாழ்நாள்','⭐ Lifetime','⭐ आजीवन'))+'</div>'+
 '<div class="total"><small>Phone ID</small><div class="amt">'+devId()+'</div></div>'+
 '<h2>1. '+L('பணம் செலுத்துங்கள்','Pay','भुगतान करें')+'</h2>'+pay+
 '<h2>2. '+L('UTR எண் உள்ளிடுங்கள்','Enter your UTR number','UTR नंबर डालें')+'</h2><form onsubmit="return false"><input id="su" type="tel" inputmode="numeric" maxlength="12" placeholder="'+L('12 இலக்க UTR / Ref எண்','12-digit UTR / reference number','12 अंक का UTR / रेफ़रेंस नंबर')+'"><button type="button" class="add" onclick="subWa()">'+L('உரிமையாளருக்கு அனுப்பு','Send to owner','मालिक को भेजें')+'</button></form>'+
@@ -3320,7 +3322,7 @@ window.subWa=function(){var u=G2('su'),n=u?u.value.replace(/\D/g,''):'';
 NV.sub=function(u){if(paidPro()||!SUB.upi)return old(u);
  var L=function(a,b,c){return lt([a,b,c])},amt=SUB.plans[SBP][1];
  var chip=function(k,t){return '<button type="button" aria-pressed="'+(k===SBP)+'" onclick="subPlan(\''+k+'\')" style="flex:1 1 28%;border:1.5px solid var(--line);border-radius:12px;padding:10px 4px;font:inherit;font-weight:700;cursor:pointer;background:'+(k===SBP?'var(--accent);color:var(--accent-ink)':'var(--card);color:var(--ink)')+'">'+t+'<br>₹'+SUB.plans[k][1]+'</button>'};
- return '<h2>1. '+L('திட்டம் தேர்வு செய்யுங்கள்','Choose a plan','प्लान चुनें')+'</h2><div style="display:flex;flex-wrap:wrap;gap:8px">'+chip('m',L('30 நாள்','30 days','30 दिन'))+chip('q',L('3 மாதம்','3 months','3 महीने'))+chip('h',L('6 மாதம்','6 months','6 महीने'))+chip('l',L('⭐ வாழ்நாள்','⭐ Lifetime','⭐ आजीवन'))+'</div>'+
+ return '<h2>1. '+L('திட்டம் தேர்வு செய்யுங்கள்','Choose a plan','प्लान चुनें')+'</h2><div style="display:flex;flex-wrap:wrap;gap:8px">'+chip('m',PLN.m+'<br>'+L('30 நாள்','30 days','30 दिन'))+chip('q',PLN.q+'<br>'+L('3 மாதம்','3 months','3 महीने'))+chip('h',PLN.h+'<br>'+L('6 மாதம்','6 months','6 महीने'))+chip('l',PLN.l+'<br>'+L('⭐ வாழ்நாள்','⭐ Lifetime','⭐ आजीवन'))+'</div>'+
  '<h2>2. '+L('பணம் செலுத்துங்கள்','Pay','भुगतान करें')+'</h2><div class="total"><div class="amt">₹'+amt+'</div></div>'+
   '<img src="'+QR[SBP]+'" alt="UPI QR" style="display:block;width:100%;max-width:260px;margin:8px auto;background:#fff;border-radius:12px">'+
   '<a class="add" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px" download="pay-'+amt+'.png" href="'+QR[SBP]+'">⬇️ '+L('QR சேமி','Save QR','QR सेव करें')+'</a>'+
@@ -3340,10 +3342,10 @@ var NM={t:['1 நாள் சோதனை','1-day trial','1 दिन ट्र
 function info(){var code='';try{code=localStorage.getItem('un_lic')||''}catch(e){}
  if(isLife())return {k:'l'};
  if(!paidPro())return trialLeft()>0?{k:'trial',end:Date.now()+trialLeft(),pro:1}:{k:''};
- return {k:NM[code.charAt(0)]?code.charAt(0):'',end:PRO,pro:1}}
+ return {k:planKey(),end:PRO,pro:1}}
 function rows(){var x=info(),L=function(a,b,c){return lt([a,b,c])},r=[];
  if(!x.k&&!x.pro){r.push([L('திட்டம்','Plan','प्लान'),L('இலவசம் (சந்தா இல்லை)','Free (no subscription)','मुफ़्त (सदस्यता नहीं)')]);return r}
- r.push([L('திட்டம்','Plan','प्लान'),x.k==='trial'?L('11 மணி நேர இலவசம்','11-hour free trial','11 घंटे मुफ़्त'):x.k?lt(NM[x.k])+' · ₹'+SUB.plans[x.k][1]:'Pro']);
+ r.push([L('திட்டம்','Plan','प्लान'),x.k==='trial'?L('11 மணி நேர இலவசம்','11-hour free trial','11 घंटे मुफ़्त'):x.k?(PLN[x.k]?PLN[x.k]+' · ':'')+lt(NM[x.k])+' · ₹'+SUB.plans[x.k][1]:'Pro']);
  r.push([L('நிலை','Status','स्थिति'),'✅ '+L('செயலில் உள்ளது','Active','चालू')]);
  if(x.k==='l')r.push([L('முடிவு','Ends','समाप्ति'),L('முடிவு இல்லை','Never','कभी नहीं')]);
  else{r.push([L('முடிவு தேதி','Ends on','समाप्ति तारीख'),new Date(x.end).toLocaleDateString('en-IN')]);
@@ -3368,7 +3370,7 @@ window.render=render=function(){base.apply(this,arguments);
  var row=function(a,b){return '<div><span>'+a+'</span><b>'+b+'</b></div>'};
  d.innerHTML='<b>⭐ '+L('அனைத்து சந்தா திட்டங்கள்','All subscription plans','सभी प्लान')+'</b>'+
  row('🎁 '+L('முதல் 11 மணி நேரம்','First 11 hours','पहले 11 घंटे'),L('இலவசம்','Free','मुफ़्त'))+
- [['m',L('30 நாள்','30 days','30 दिन')],['q',L('3 மாதம் (91 நாள்)','3 months (91 days)','3 महीने (91 दिन)')],['h',L('6 மாதம் (183 நாள்)','6 months (183 days)','6 महीने (183 दिन)')],['l',L('வாழ்நாள்','Lifetime','आजीवन')]].map(function(x){return row(x[1],'₹'+SUB.plans[x[0]][1])}).join('')+
+ [['m',L('30 நாள்','30 days','30 दिन')],['q',L('3 மாதம் (91 நாள்)','3 months (91 days)','3 महीने (91 दिन)')],['h',L('6 மாதம் (183 நாள்)','6 months (183 days)','6 महीने (183 दिन)')],['l',L('வாழ்நாள்','Lifetime','आजीवन')]].map(function(x){return row(PLN[x[0]]+' · '+x[1],'₹'+SUB.plans[x[0]][1])}).join('')+
  '<p style="margin:8px 0 0;font-size:.85rem">✅ '+L('எல்லா திட்டத்திலும் எல்லா வசதிகளும் திறக்கும்.','Every plan unlocks all features.','हर प्लान में सभी सुविधाएँ।')+'</p>';
  var c=app.querySelector('.un-sub');if(c)c.after(d);else app.appendChild(d)};
 render();})();</script>
@@ -3480,7 +3482,7 @@ function profile(app){
  if(menu)top.appendChild(menu);
  var me=el('div','p2-me'),info=el('div');
  var paid=window.paidPro&&paidPro();
- info.append(el('b','',v.name||USR.n),el('div','','📱 +91 '+(v.phone||USR.p)),el('div','p2-badge',paid?'👑 Premium Member':window.isPro&&isPro()?T3('இலவச சோதனை','Free trial','मुफ़्त ट्रायल'):T3('⏳ திட்டம் முடிந்தது · புதுப்பிக்கவும்','⏳ Plan ended · Renew','⏳ प्लान खत्म · रिन्यू करें')));
+ info.append(el('b','',v.name||USR.n),el('div','','📱 +91 '+(v.phone||USR.p)),el('div','p2-badge',paid?(PLN[planKey()]?PLN[planKey()]+' Member':'👑 Premium Member'):window.isPro&&isPro()?T3('இலவச சோதனை','Free trial','मुफ़्त ट्रायल'):T3('⏳ திட்டம் முடிந்தது · புதுப்பிக்கவும்','⏳ Plan ended · Renew','⏳ प्लान खत्म · रिन्यू करें')));
  if(!paid&&!(window.isPro&&isPro())){var bd=info.querySelector('.p2-badge');bd.style.cursor='pointer';bd.setAttribute('role','button');bd.tabIndex=0;bd.onclick=function(){go('sub')}}
  me.append(ph,info);
  var st=el('div','p2-st'),num={};
@@ -3493,7 +3495,7 @@ function profile(app){
  top.append(me,st);p.appendChild(top);
  var sub=el('button','p2-sub');sub.innerHTML='<b style="font-size:30px">👑</b><span><strong></strong><u style="text-decoration:none"></u></span><i>›</i>';
  sub.querySelector('strong').textContent=T3('பிரீமியம் சந்தா','Premium Subscription','प्रीमियम सदस्यता');
- sub.querySelector('u').textContent=window.proTxt&&window.isPro&&isPro()?proTxt():T3('எல்லா வசதிகளையும் பயன்படுத்துங்கள்','Unlock all features','सभी सुविधाएँ पाएँ');
+ sub.querySelector('u').innerHTML=window.proTxt&&window.isPro&&isPro()?proTxt():T3('எல்லா வசதிகளையும் பயன்படுத்துங்கள்','Unlock all features','सभी सुविधाएँ पाएँ');
  sub.onclick=function(){go('sub')};p.appendChild(sub);
  function row(ic,c,bg,title,note,fn){var b=el('button','p2-row');b.style.cssText='--c:'+c+';--b:'+bg;var s=el('span');s.append(el('b','',title),note);b.append(el('em','',ic),s,el('strong','','›'));b.onclick=fn;p.appendChild(b);return b}
  form.hidden=!editOpen;form.style.display=editOpen?'':'none';form.addEventListener('submit',function(){editOpen=false},true);
@@ -4233,5 +4235,36 @@ nav();
 html body .un-page button span:not(.ic),html body .un-page button b,html body #app .grid .tile .lb,html body.drw #app .grid .tile .lb{display:block!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-height:none!important;height:auto!important;-webkit-line-clamp:unset!important;line-clamp:unset!important;width:100%!important;line-height:1.35!important;overflow-wrap:anywhere}
 html body .un-page button,html body #app .grid .tile{height:auto!important;max-height:none!important;overflow:visible!important}
 </style>
+<script>(function(){
+/* English voice greeting: once a day, on/off in profile */
+if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
+var busy=0;
+function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function greet(force){
+ if(!USR||(!force&&(busy||get('un_voice')==='off'||get('un_greet')===new Date().toDateString())))return;
+ var v={};try{v=JSON.parse(get('un_prof_'+USR.p))||{}}catch(e){}
+ var h=new Date().getHours(),w=h<12?'Good morning':h<16?'Good afternoon':'Good evening';
+ var m=new SpeechSynthesisUtterance(w+', '+String(v.name||USR.n||'').toLowerCase()+'. Welcome to Ungal Nanban.');
+ m.lang='en-IN';m.rate=0.9;busy=1;
+ m.onstart=function(){set('un_greet',new Date().toDateString())};
+ m.onend=m.onerror=function(){busy=0};
+ speechSynthesis.cancel();speechSynthesis.speak(m);
+ setTimeout(function(){busy=0},8000)}
+/* some phones allow sound only after a touch */
+document.addEventListener('click',function(){greet()});
+var base=window.render;
+window.render=render=function(){base.apply(this,arguments);
+ if(!USR){set('un_greet','');busy=0}
+ greet();
+ var p=document.querySelector('#app .p2');if(!p||p.querySelector('.un-voice'))return;
+ var b=document.createElement('button');b.type='button';b.className='p2-row un-voice';b.style.cssText='--c:#0a9d6e;--b:#e3f7ef';
+ var i=document.createElement('em'),t=document.createElement('span'),n=document.createElement('b'),o=document.createElement('strong');
+ i.textContent='🔊';n.textContent='Voice Greeting';o.textContent=get('un_voice')==='off'?'OFF':'ON';
+ t.append(n,'English');b.append(i,t,o);
+ b.onclick=function(e){e.stopPropagation();var off=get('un_voice')!=='off';set('un_voice',off?'off':'on');o.textContent=off?'OFF':'ON';if(off)speechSynthesis.cancel();else greet(true)};
+ p.appendChild(b)};
+render();
+})();</script>
 </body>
 </html>
