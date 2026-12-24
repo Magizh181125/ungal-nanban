@@ -947,7 +947,7 @@ card(lt(['கவனிக்க','Please note','ध्यान दें']),[lt
 
 /* ---- subscription ---- */
 A3('sub',['சந்தா','Subscription','सब्सक्रिप्शन']);
-var SUB={upi:'8610618661@ybl',payee:'Ungal Nanban',wa:'918610618661',pub:{"kty":"EC","crv":"P-256","x":"JFB5YIPLTYE3NI5dwg5gmtM35MMimQM3glzM6lz1S9E","y":"-dfP8nDEtLSETibBerNoNEvGJ_82-G92BhFvRjOp6Vw"},pub2:{"kty":"EC","crv":"P-256","x":"3iI2nBTO8XXxCYYy5mIhxcD8q1cYs64rJqcgex2Ypvg","y":"wqrwd_k5-rMM-aEYG0TFdBb-2Tizs-foBdpwIF97weg"},plans:{t:[1,1],m:[30,30],q:[91,90],h:[183,180],l:[36500,250]},free:['exp','cal','sos','near','gov','bill','res','vid','eb','gas','bnk','rat']};
+var SUB={upi:'8610618661@ybl',payee:'Ungal Nanban',wa:'918610618661',pub:{"kty":"EC","crv":"P-256","x":"JFB5YIPLTYE3NI5dwg5gmtM35MMimQM3glzM6lz1S9E","y":"-dfP8nDEtLSETibBerNoNEvGJ_82-G92BhFvRjOp6Vw"},pub2:{"kty":"EC","crv":"P-256","x":"3iI2nBTO8XXxCYYy5mIhxcD8q1cYs64rJqcgex2Ypvg","y":"wqrwd_k5-rMM-aEYG0TFdBb-2Tizs-foBdpwIF97weg"},plans:{t:[1,1],m:[30,30],q:[91,90],h:[183,180],l:[36500,250]},free:['sos']};
 var PRO=0;
 function proTxt(){return isLife()||PRO>Date.now()+3650*864e5?lt(['வாழ்நாள் சந்தா','Lifetime','आजीवन']):lt(['செல்லுபடி: ','Valid till ','वैध: '])+new Date(PRO).toLocaleDateString(cLoc())}
 /* வாழ்நாள் சந்தா கொடுத்த எண்கள். இங்கே சேர்க்கவும், உதாரணம்: var LIFE=['9876543210','9123456780'];
@@ -3267,7 +3267,7 @@ render();})();</script>
 <script>(function(){
 /* 11 hours free from the first login on this phone */
 var HRS=11,KEY='un_trial';
-window.trialLeft=function(){if(!USR)return 0;var t=0;try{t=+localStorage.getItem(KEY)||0;if(!t){t=Date.now();localStorage.setItem(KEY,String(t))}}catch(e){return 0}
+window.trialLeft=function(){if(!USR)return 0;var t=0;try{var k=KEY+'_'+USR.p;t=+localStorage.getItem('un_created_'+USR.p)||+localStorage.getItem(k)||0;if(!t){t=Date.now();localStorage.setItem(k,String(t))}}catch(e){return 0}
  var n=Date.now();return n<t-6e5?0:Math.max(0,t+HRS*36e5-n)};
 window.paidPro=function(){return isLife()||PRO>Date.now()};
 window.isPro=isPro=function(){return paidPro()||trialLeft()>0};
@@ -3795,6 +3795,8 @@ render();
     if (stop) { stop(); stop = null; }
     const u = auth.currentUser;
     if (!u || claiming) return;
+    const made = Date.parse(u.metadata.creationTime), key = "un_created_" + u.email.split("@")[0];
+    if (made && localStorage.getItem(key) !== String(made)) { localStorage.setItem(key, String(made)); if (USR && view === "home") render(); }
     stop = onValue(ref(db, "users/" + u.uid), async snap => {
       const v = snap.val() || {};
       if (claiming || auth.currentUser !== u) return;
@@ -4055,6 +4057,35 @@ window.render=render=function(){base.apply(this,arguments);
  var x=document.querySelector('#app button[onclick="unOpenPark()"]');
  if(view==='park'&&x&&!document.getElementById('unShareP')){var b=document.createElement('button');b.type='button';b.id='unShareP';b.className='add';b.style.cssText='width:100%;margin-top:8px';b.textContent='📤 நண்பருக்கு Share செய்';b.onclick=unSharePark;x.after(b)}
 };
+render();
+})();
+</script>
+<script id="un-time-left">
+(function(){
+function info(){
+ if(!window.USR||isLife())return null;
+ var paid=PRO>Date.now(),ms=paid?PRO-Date.now():trialLeft();
+ if(paid&&ms>3650*864e5)return null;
+ var d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.ceil(ms/6e4)%60;
+ var t=(d?d+' நாள் ':'')+(h?h+' மணி ':'')+(d?'':m+' நிமிடம்');
+ return {paid:paid,ms:ms,soon:ms<(paid?3*864e5:36e5),text:ms<=0?'🔒 இலவச நேரம் முடிந்தது. சந்தா எடுக்கவும்.':(paid?'⭐ சந்தா':'🎁 இலவசம்')+' · இன்னும் '+t+' இருக்கு'};
+}
+function show(){
+ var a=document.getElementById('app'),b=document.getElementById('unLeft'),x=info(),hd=a.querySelector('header');
+ if(!x||view!=='home'||!hd){if(b)b.remove();if(!x)return}
+ else{
+  if(!b){b=document.createElement('button');b.type='button';b.id='unLeft';b.onclick=function(){go('sub')};hd.after(b)}
+  b.textContent=x.text;
+  b.style.cssText='display:block;width:100%;margin:6px 0;padding:8px 10px;border:0;border-radius:12px;font:700 .85rem inherit;color:#fff;background:'+(x.soon?'#c0392b':'#0a3fd1');
+ }
+ if(x.soon&&x.ms>0){
+  var k='un_warned_'+USR.p+'_'+(x.paid?new Date().toLocaleDateString('en-CA'):'trial');
+  if(!localStorage.getItem(k)){localStorage.setItem(k,'1');alert('⏰ '+x.text+'. முடியும் முன் சந்தா எடுக்கவும்.')}
+ }
+}
+var base=window.render;
+window.render=render=function(){base.apply(this,arguments);show()};
+setInterval(show,30000);
 render();
 })();
 </script>
