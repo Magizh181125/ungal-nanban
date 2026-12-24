@@ -1408,14 +1408,17 @@ jg('un_rem').forEach(function(x){var t=x.t||'09:00';if(x.d<d||(x.d===d&&t<=n))o.
 jg('un_med').forEach(function(x){if(!medLive(x))return;x.t.forEach(function(t){var late=mins(n)-mins(t);if(late>=0&&late<=60&&(x.got[d]||[]).indexOf(t)<0)o.push({k:'m'+x.i+'|'+t+'|'+d,s:'💊 '+x.n+' — '+t})})});
 jg('un_kdn').forEach(function(x){var t=x.t||'09:00';if(x.due&&(x.due<d||(x.due===d&&t<=n)))o.push({k:'k'+x.i+'|'+d,s:(x.k==='g'?'💰 ':'💸 ')+x.n+' — '+money(x.a),id:x.k==='g'?x.i:0})});
 return o}
+function remSpeak(){var S=window.speechSynthesis;if(!S||!G2('alm'))return;try{if(localStorage.getItem('un_voice')==='off')return}catch(e){}
+var say=function(t,l){var m=new SpeechSynthesisUtterance(t);m.lang=l;m.rate=0.9;S.speak(m)};S.cancel();say('You have a reminder.','en-IN');
+ALQ.forEach(function(x){var t=x.s.replace(/[\u2600-\u27BF]|[\uD800-\uDFFF]|\uFE0F/g,'').trim();say(t,/[\u0B80-\u0BFF]/.test(t)?'ta-IN':/[\u0900-\u097F]/.test(t)?'hi-IN':'en-IN')})}
 function alTick(){if(!USR||G2('alm')||!allowed('rem'))return;var rung=jg('un_rung'),q=alDue().filter(function(x){return rung.indexOf(x.k)<0});if(!q.length)return;
 ALQ=q;js('un_rung',rung.concat(q.map(function(x){return x.k})).slice(-300));
 var v=document.createElement('div');v.id='alm';v.setAttribute('role','alertdialog');v.style.cssText='position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:16px';
 v.innerHTML='<div style="background:var(--card);color:var(--ink);border-radius:16px;padding:20px;width:100%;max-width:400px;max-height:90vh;overflow:auto;text-align:center"><div style="font-size:3rem">⏰</div>'+q.map(function(x){return '<p><b>'+esc(x.s)+'</b></p>'+(x.id?btn('kdWa('+x.id+')','💬 '+esc(T3('அவருக்கு WhatsApp','WhatsApp them','उन्हें WhatsApp')),'add'):'')}).join('')+
 '<p>'+btn('alWa()','💬 '+T3('எனக்கு WhatsApp','WhatsApp me','मुझे WhatsApp'),'add')+' '+btn('alStop()',T3('நிறுத்து','Stop','बंद करें'),'add')+'</p></div>';
-document.body.appendChild(v);var c=0;beep();ALT=setInterval(function(){if(++c>40)clearInterval(ALT);else beep()},1500);
+document.body.appendChild(v);var c=0;beep();setTimeout(remSpeak,900);ALT=setInterval(function(){if(++c>40){clearInterval(ALT);return}if(c%10===0)remSpeak();else if(!(window.speechSynthesis&&speechSynthesis.speaking))beep()},1500);
 try{if(window.Notification&&Notification.permission==='granted')new Notification('Ungal Nanban',{body:q.map(function(x){return x.s}).join(', ')})}catch(e){}}
-function alStop(){clearInterval(ALT);var v=G2('alm');if(v)v.remove();if(USR)render()}
+function alStop(){clearInterval(ALT);if(window.speechSynthesis)speechSynthesis.cancel();var v=G2('alm');if(v)v.remove();if(USR)render()}
 function waSelf(m){if(USR)window.open('https://wa.me/91'+USR.p+'?text='+encodeURIComponent(m),'_blank','noopener')}
 function alWa(){waSelf('Ungal Nanban ⏰\n'+ALQ.map(function(x){return x.s}).join('\n'))}
 function selfWa(id){var x=jg('un_rem').filter(function(y){return y.i===id})[0];if(x)waSelf('Ungal Nanban ⏰\n'+x.n+' — '+x.d+' '+(x.t||'09:00'))}
