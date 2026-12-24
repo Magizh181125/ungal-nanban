@@ -1333,7 +1333,7 @@ render();
 <style>.mnu{max-height:70vh;overflow:auto}</style>
 <script>
 /* ===== 3-dot menu extras ===== */
-var APP_VER='1.1',APP_URL=''; /* APP_URL: app-ai host seidha link-ai inge podavum */
+var APP_VER='1.2',APP_URL=''; /* APP_URL: app-ai host seidha link-ai inge podavum */
 function mx(){var b=function(fn,t){return '<button type="button" role="menuitem" onclick="'+fn+'">'+t+'</button>'};
 return b('shApp()','📤 '+T3('ஆப் பகிர்','Share app','ऐप शेयर करें'))+b("go('fb')",'⭐ '+T3('மதிப்பிடு / கருத்து','Rate us, support & feedback','रेटिंग व सहायता'))+b('upd()','🔄 '+T3('புதுப்பிப்பு பார்','Check for updates','अपडेट जाँचें'))+b('bkp()','💾 '+T3('தரவு பேக்கப்','Backup data','डेटा बैकअप'))+b('rstr()','📂 '+T3('பேக்கப் மீட்டெடு','Restore backup','बैकअप लौटाएँ'))+b("go('prv')",'🔒 '+T3('தனியுரிமை','Privacy','गोपनीयता'))+(USR?b('logout()','🚪 '+T3('வெளியேறு','Logout','लॉगआउट')):'')}
 function appLink(){return APP_URL||(location.protocol.indexOf('http')===0?location.href.split('#')[0]:'')}
@@ -4323,5 +4323,12 @@ var has=false;try{has=!!localStorage.getItem('un_pin')}catch(e){}
 row('🔒','#3949ab','#e8eafc',has?T3('பூட்டு நீக்கு','Remove lock','लॉक हटाएँ'):T3('PIN பூட்டு','PIN lock','PIN लॉक'),T3('ஆப் பாதுகாப்பு','App security','ऐप सुरक्षा'),function(e){e.stopPropagation();pinSet()});
 row('🚪','#d32f2f','#fdeaea',T3('வெளியேறு','Logout','लॉगआउट'),T3('கணக்கிலிருந்து வெளியேற','Sign out','साइन आउट'),function(e){e.stopPropagation();var h=document.querySelector('#unBottomNav button');if(h)h.click();logout()})};
 render();})();</script>
+<style id="un-no-select">/* long press must not select/copy app text; typing boxes still work */
+html,body,body *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+body input,body textarea,body [contenteditable="true"],body [contenteditable="true"] *{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}
+body img,body a{-webkit-user-drag:none}</style>
+<script>(function(){function typing(t){return t&&t.closest&&t.closest('input,textarea,[contenteditable="true"]')}
+['contextmenu','selectstart','copy','cut','dragstart'].forEach(function(ev){document.addEventListener(ev,function(e){var t=e.target&&e.target.nodeType===3?e.target.parentNode:e.target;
+if(ev==='copy'||ev==='cut'){if(typing(t)||typing(document.activeElement))return}else if(typing(t))return;e.preventDefault()},true)})})();</script>
 </body>
 </html>
