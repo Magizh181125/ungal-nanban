@@ -953,9 +953,11 @@ function proTxt(){return isLife()||PRO>Date.now()+3650*864e5?lt(['வாழ்�
 /* வாழ்நாள் சந்தா கொடுத்த எண்கள். இங்கே சேர்க்கவும், உதாரணம்: var LIFE=['9876543210','9123456780'];
    எண்ணை மறைக்க அதன் SHA-256 ('UNL|'+எண்) கூட போடலாம். */
 var LIFE=[];
+var OWNH='9c50f0d36062b22fc3dde642b299e8e035b8f7359c0fd57ebcaf8e5910642dd7';
 var LIFEOK='';
+var OWNP={'4e0b9782aea90e4d95c69057a23f278c4b4df969a338bc927a4b142d71c18e2d':'m','33baa140b68b4fd64084522558149dfccbbed56856fa2168f53dc45798a844ce':'q','a19ba48c0506e5fa952f784b9900261a24d9f88bedfddac019c7996069dc6651':'h'};
 function isLife(){return !!(USR&&LIFEOK===USR.p)}
-function lifeChk(){if(!USR)return;var p=USR.p;Promise.resolve(hsh('UNL|'+p)).then(function(k){if(USR&&USR.p===p&&(LIFE.indexOf(p)>=0||LIFE.indexOf(k)>=0)){LIFEOK=p;render()}})}
+function lifeChk(){if(!USR)return;var p=USR.p;Promise.resolve(hsh('UNL|'+p)).then(function(k){var o='';try{o=localStorage.getItem('un_own')||''}catch(e){}if(USR&&USR.p===p&&(LIFE.indexOf(p)>=0||LIFE.indexOf(k)>=0||o===OWNH)){LIFEOK=p;render()}})}
 setTimeout(lifeChk,0);
 function isPro(){return isLife()||PRO>Date.now()}
 function allowed(v){return isPro()||['home','sub','abt','loc'].concat(SUB.free).indexOf(v)>=0}
@@ -974,11 +976,16 @@ try{var sig=Uint8Array.from(atob(m[3].replace(/-/g,'+').replace(/_/g,'/')+'=='),
 for(var i=0;i<ks.length;i++){var key=await crypto.subtle.importKey('jwk',ks[i],{name:'ECDSA',namedCurve:'P-256'},false,['verify']);if(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,sig,msg))return end}
 return 0}catch(e){return 0}}
 /* இந்த போனில் சேமித்த சந்தாவை மீண்டும் படிக்கும் (திறக்கும்போதும் login-லும்) */
-function licLoad(){var c='';try{c=localStorage.getItem('un_lic')||''}catch(e){}licChk(c).then(function(t){if(t){PRO=t;render()}})}
+function licLoad(){var c='';try{c=localStorage.getItem('un_lic')||''}catch(e){}licChk(c).then(function(t){if(t&&t>PRO){PRO=t;render()}});var oe=0;try{oe=+localStorage.getItem('un_ownEnd')||0}catch(e){}if(oe>Date.now()&&oe>PRO){PRO=oe;render()}}
 setTimeout(licLoad,0);
 async function subUnlock(){var c=G2('sc2').value.replace(/\s/g,''),t;
 if(!c){toast(lt(['குறியீட்டை உள்ளிடவும்','Enter the code','कोड डालें']));return}
 if(!(window.crypto&&crypto.subtle)){toast(lt(['பாதுகாப்பான (https) பக்கத்தில் திறக்கவும்','Open this on a secure (https) page','सुरक्षित (https) पेज पर खोलें']));return}
+if(await hsh('OWN|'+c.toUpperCase())===OWNH){try{localStorage.setItem('un_own',OWNH)}catch(e){}LIFEOK=USR?USR.p:'';toast('⭐ Pro');go('home');return}
+var oh=await hsh('OWN|'+c.toUpperCase()),ok=OWNP[oh];
+if(ok){var now=Date.now(),st=0,end;try{st=+localStorage.getItem('un_own_'+ok)||0}catch(e){}if(!st){st=now;try{localStorage.setItem('un_own_'+ok,st)}catch(e){}}
+end=st+SUB.plans[ok][0]*864e5;if(end<=now){toast(lt(['இந்த குறியீடு காலாவதி','This code has expired','यह कोड समाप्त हो गया']));return}
+if(end>PRO)PRO=end;try{localStorage.setItem('un_ownEnd',PRO)}catch(e){}render();toast('⭐ Pro');go('home');return}
 t=await licChk(c);if(!t){toast(lt(['குறியீடு தவறு / காலாவதி / வேறு போனுக்கானது','Code is wrong, expired, or for another phone','कोड गलत, पुराना या दूसरे फ़ोन का है']));return}
 PRO=t;try{localStorage.setItem('un_lic',c)}catch(e){}if(window.unLicSave)unLicSave(c);toast('⭐ Pro');go('home')}
 function upiBtns(a){var q='pay?pa='+SUB.upi+'&pn=Mr%20Gobinath%20Samikkannu&am='+a+'&cu=INR',b=function(h,t,w){return '<a class="add" style="flex:1 1 '+w+';display:block;text-align:center;text-decoration:none;margin:0" href="'+esc(h)+'">'+t+'</a>'};
