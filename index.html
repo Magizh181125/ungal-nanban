@@ -4330,5 +4330,95 @@ body img,body a{-webkit-user-drag:none}</style>
 <script>(function(){function typing(t){return t&&t.closest&&t.closest('input,textarea,[contenteditable="true"]')}
 ['contextmenu','selectstart','copy','cut','dragstart'].forEach(function(ev){document.addEventListener(ev,function(e){var t=e.target&&e.target.nodeType===3?e.target.parentNode:e.target;
 if(ev==='copy'||ev==='cut'){if(typing(t)||typing(document.activeElement))return}else if(typing(t))return;e.preventDefault()},true)})})();</script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},X=function(a,b,c){return T3(a,b,c||b)};
+function E(s){return String(s).replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
+function M(n){return '₹'+(Math.round(n*100)/100).toLocaleString('en-IN')}
+function fi(i,l,t,v){return '<label style="display:block;margin:8px 0">'+l+'<input id="'+i+'" type="'+(t||'number')+'" value="'+(v||'')+'" style="width:100%;box-sizing:border-box;padding:12px"></label>'}
+function btn(l,f){return '<button type="button" class="add" style="width:100%;margin-top:8px" onclick="'+f+'">'+l+'</button>'}
+function today(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
+function N(i){return parseFloat($(i).value)}
+var B=null;
+function show(title,rows){B={t:title,r:[[X('பெயர்','Name'),$('xn').value||'-'],[X('தேதி','Date'),$('xd').value.split('-').reverse().join('-')]].concat(rows)};
+$('xb').innerHTML='<div style="background:#fff;color:#111;border:2px solid #111;padding:12px;margin-top:12px"><h3 style="text-align:center;margin:0 0 8px">'+E(title)+'</h3><table style="width:100%;border-collapse:collapse">'+B.r.map(function(r){return '<tr><td style="border:1px solid #999;padding:6px">'+E(r[0])+'</td><td style="border:1px solid #999;padding:6px;text-align:right">'+E(r[1])+'</td></tr>'}).join('')+'</table></div>'+btn('📄 PDF / Print','xPrint()')+btn('📤 Share','xShare()')}
+window.xPrint=function(){var w=window.open('','_blank');if(!w){toast('Allow pop-ups');return}w.document.write('<meta charset="utf-8"><title>'+E(B.t)+'</title>'+$('xb').firstChild.outerHTML);w.document.close();setTimeout(function(){w.print()},400)};
+window.xShare=function(){var s=B.t+'\n'+B.r.map(function(r){return r[0]+': '+r[1]}).join('\n');if(navigator.share)navigator.share({text:s}).catch(function(){});else window.open('https://wa.me/?text='+encodeURIComponent(s))};
+window.xEb=function(){var p=N('xp'),c=N('xc');if(!(c>=p&&p>=0)){toast(X('ரீடிங் சரிபார்க்கவும்','Check readings'));return}
+var u=c-p,com=$('xt').value==='c',amt=com?u*(u>100?10.45:6.65):ebBill(u);
+show('TNEB '+X('மின் கட்டண விவரம் (தோராயம்)','Electricity bill (estimate)'),[[X('வகை','Type'),com?'Commercial':'Domestic'],[X('முந்தைய ரீடிங்','Previous reading'),p],[X('தற்போதைய ரீடிங்','Current reading'),c],[X('பயன்படுத்திய யூனிட்','Units used'),u],[X('மின் கட்டணம்','Energy charge'),M(amt)]])};
+window.xType=function(){var t=$('xt').value,P=N('xa'),r=N('xr'),m=N('xm');if(!(P>0&&r>=0&&m>0)){toast(X('சரியான எண்கள் தரவும்','Enter valid numbers'));return}
+var i=r/1200,rows=[[t==='sip'?'Monthly SIP':'Amount',M(P)],['Rate % (year)',r],['Months',m]],tot,inv=P;
+if(t==='si'){tot=P+P*r*m/1200}else if(t==='ci'){tot=P*Math.pow(1+r/100,m/12)}
+else if(t==='emi'){var e=i?P*i/(1-Math.pow(1+i,-m)):P/m;tot=e*m;rows.push(['Monthly EMI',M(e)])}
+else{inv=P*m;tot=i?P*(Math.pow(1+i,m)-1)/i*(1+i):inv}
+if(t==='sip')rows.push(['Invested',M(inv)],['Estimated returns',M(tot-inv)],['Maturity value',M(tot)]);else rows.push(['Interest',M(tot-inv)],['Total',M(tot)]);
+show({si:'Simple Interest',ci:'Compound Interest (yearly)',emi:'EMI',sip:'SIP'}[t],rows)};
+var cimg,sel,start;
+function draw(){var v=$('xcv'),g=v.getContext('2d');g.drawImage(cimg,0,0,v.width,v.height);if(sel){g.strokeStyle='#e00';g.lineWidth=3;g.strokeRect(sel[0],sel[1],sel[2],sel[3])}}
+function pos(e){var v=$('xcv'),r=v.getBoundingClientRect();return[(e.clientX-r.left)*v.width/r.width,(e.clientY-r.top)*v.height/r.height]}
+function load(src){var i=new Image();i.onload=function(){cimg=i;sel=null;var v=$('xcv'),k=Math.min(1,1200/Math.max(i.width,i.height));v.width=i.width*k;v.height=i.height*k;draw()};i.src=src}
+window.xPick=function(el){if(el.files[0])load(URL.createObjectURL(el.files[0]))};
+window.xCrop=function(){if(!sel||Math.abs(sel[2])<10){toast('Photo மேல் விரலால் கட்டம் வரையவும்');return}draw();var v=$('xcv'),x=Math.min(sel[0],sel[0]+sel[2]),y=Math.min(sel[1],sel[1]+sel[3]),w=Math.abs(sel[2]),h=Math.abs(sel[3]),s=sel;sel=null;draw();var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(v,x,y,w,h,0,0,w,h);load(c.toDataURL())};
+window.xBg=async function(){if(!cimg)return;toast('Background நீக்குகிறது… (முதல் முறை நேரமாகும்)');try{var m=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm');var blob=await(await fetch($('xcv').toDataURL())).blob();load(URL.createObjectURL(await(m.removeBackground||m.default)(blob)))}catch(e){toast('Background remove ஆகவில்லை. Internet சரிபார்க்கவும்')}};
+window.xSave=function(){if(!cimg)return;sel=null;draw();var a=document.createElement('a');a.href=$('xcv').toDataURL('image/png');a.download='photo.png';a.click()};
+window.xDelHist=function(){if(confirm('Location history முழுவதும் அழிக்கவா?')){localStorage.removeItem('un_vehicle_history');toast('History அழிக்கப்பட்டது')}};
+function patch(){var a=$('app');if(!a)return;var back='<button class="back" onclick="go(\'home\')">←</button>';
+var tile=a.querySelector('[data-extra="disaster"]');if(tile)tile.innerHTML='<span class="ic">🌪️</span>'+X('பேரிடர் எச்சரிக்கை','Disaster Alerts','आपदा चेतावनी');
+if(view==='eb')a.innerHTML=back+'<h2>💡 EB Bill</h2>'+fi('xn',X('பெயர்','Name'),'text')+fi('xd',X('தேதி','Date'),'date',today())+'<select id="xt" style="width:100%;padding:12px"><option value="d">Domestic</option><option value="c">Commercial</option></select>'+fi('xp',X('முந்தைய ரீடிங்','Previous reading'))+fi('xc',X('தற்போதைய ரீடிங்','Current reading'))+btn(X('கணக்கிடு','Calculate'),'xEb()')+'<div id="xb"></div>';
+if(view==='int')a.innerHTML=back+'<h2>💰 '+X('வட்டி','Interest')+'</h2><select id="xt" style="width:100%;padding:12px"><option value="si">Simple</option><option value="ci">Compound</option><option value="emi">EMI</option><option value="sip">SIP</option></select>'+fi('xn',X('பெயர்','Name'),'text')+fi('xd',X('தேதி','Date'),'date',today())+fi('xa',X('தொகை (SIP என்றால் மாதத் தொகை)','Amount (monthly for SIP)'))+fi('xr',X('வருட வட்டி %','Yearly rate %'))+fi('xm',X('மாதங்கள்','Months'))+btn(X('கணக்கிடு','Calculate'),'xType()')+'<div id="xb"></div>';
+if(view==='vehicleSec'&&!$('xdh'))a.insertAdjacentHTML('beforeend','<div id="xdh">'+btn('🗑️ '+X('History அழி','Delete history'),'xDelHist()')+'</div>');
+if(view==='imgx'&&!$('xcv')){a.insertAdjacentHTML('beforeend','<div><h3>✂️ Crop & Background remove</h3><input type="file" accept="image/*" onchange="xPick(this)"><canvas id="xcv" style="width:100%;touch-action:none;margin-top:8px"></canvas>'+btn('✂️ Crop','xCrop()')+btn('🪄 Background remove','xBg()')+btn('⬇️ Save','xSave()')+'</div>');cimg=null;var v=$('xcv');v.onpointerdown=function(e){if(!cimg)return;v.setPointerCapture(e.pointerId);start=pos(e)};v.onpointermove=function(e){if(!start)return;var p=pos(e);sel=[start[0],start[1],p[0]-start[0],p[1]-start[1]];draw()};v.onpointerup=v.onpointercancel=function(){start=null}}}
+var R=render;render=function(){R.apply(this,arguments);patch()};
+var O=window.ocrRun;if(O)window.ocrRun=async function(){var f=window._ocrImage;if(f instanceof Blob){try{var im=await createImageBitmap(f),k=Math.min(3,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;var g=c.getContext('2d');g.filter='grayscale(1) contrast(1.4)';g.drawImage(im,0,0,c.width,c.height);window._ocrImage=c}catch(e){}}var s=$('ocrLang');if(s&&!s.dataset.x){s.dataset.x=1;s.add(new Option('தமிழ் + English','tam+eng'),0);s.value='tam+eng'}try{await O()}finally{window._ocrImage=f}};
+patch();
+})();
+</script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},X=function(a,b){return T3(a,b,b)};
+function db(mode,fn){return new Promise(function(ok,no){var r=indexedDB.open('un_locker2',1);r.onupgradeneeded=function(){r.result.createObjectStore('d',{keyPath:'id'})};r.onerror=no;r.onsuccess=function(){var t=r.result.transaction('d',mode),q=fn(t.objectStore('d'));t.oncomplete=function(){r.result.close();ok(q.result)};t.onerror=t.onabort=no}})}
+function old(){try{return JSON.parse(localStorage.getItem('un_locked_docs')||'[]')}catch(e){return[]}}
+async function all(){return old().concat(await db('readonly',function(s){return s.getAll()}))}
+function un(v){return typeof v==='string'?Uint8Array.from(atob(v),function(c){return c.charCodeAt(0)}):v}
+async function key(p,salt){var b=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:180000,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function list(){var a=await all(),box=$('kl');if(!box)return;box.textContent=a.length?'':X('இன்னும் ஆவணங்கள் இல்லை','No documents yet');a.forEach(function(x){var d=document.createElement('div');d.style.cssText='display:flex;gap:8px;align-items:center;padding:8px 0';var n=document.createElement('span');n.textContent='🔐 '+x.name;n.style.cssText='flex:1;overflow-wrap:anywhere';d.appendChild(n);[['🔓',function(){open1(x)}],['✕',function(){del(x)}]].forEach(function(b){var e=document.createElement('button');e.className='add';e.textContent=b[0];e.onclick=b[1];d.appendChild(e)});box.appendChild(d)})}
+window.kSave=async function(){var p=$('kp').value,f=$('kf').files[0];if(p.length<8||!f){toast(X('8+ எழுத்து Password, கோப்பு தேவை','Need 8+ character password and a file'));return}
+if(!window.crypto||!crypto.subtle){toast('HTTPS link-ல் திறக்கவும்');return}
+try{var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),data=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},await key(p,salt),await f.arrayBuffer());await db('readwrite',function(s){return s.put({id:Date.now(),name:f.name,type:f.type||'application/octet-stream',salt:salt,iv:iv,data:data})});$('kf').value='';toast(X('சேமிக்கப்பட்டது','Saved'));list()}catch(e){toast(X('சேமிக்க முடியவில்லை','Could not save'))}};
+async function open1(x){var p=$('kp').value,v=$('kv');if(!p){toast(X('மேலே Password டைப் செய்து 🔓 அழுத்தவும்','Type the password above, then press 🔓'));$('kp').focus();return}
+try{var plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:un(x.iv)},await key(p,un(x.salt)),un(x.data)),file=new File([plain],x.name,{type:x.type}),u=URL.createObjectURL(file);v.textContent='';
+if(/^image\//.test(x.type)){var i=new Image();i.src=u;i.style.width='100%';v.appendChild(i)}
+var a=document.createElement('a');a.href=u;a.download=x.name;a.textContent='⬇️ Download: '+x.name;a.style.display='block';v.appendChild(a);
+var btn=function(l,fn){var e=document.createElement('button');e.className='add';e.style.cssText='width:100%;margin-top:8px';e.textContent=l;e.onclick=fn;v.appendChild(e)};
+btn('🖨️ Print',function(){var img=/^image\//.test(x.type),txt=/^text\//.test(x.type),pdf=x.type==='application/pdf';if(!img&&!txt&&!pdf){toast(X('Download செய்து பிறகு print பண்ணுங்க','Download it first, then print'));return}var w=window.open(pdf?u:'','_blank');if(!w){toast('Allow pop-ups');return}if(pdf)return;var d=w.document,el=d.createElement(img?'img':'pre');var go=function(){setTimeout(function(){w.print()},300)};if(img){el.style.maxWidth='100%';el.onload=go;el.src=u;d.body.appendChild(el)}else file.text().then(function(t){el.style.whiteSpace='pre-wrap';el.textContent=t;d.body.appendChild(el);go()})});
+btn('📤 Share',function(){if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(function(){});else toast(X('Share ஆகவில்லை. Download செய்து share பண்ணுங்க','Sharing not supported here. Download and share'))})}catch(e){toast(X('Password தவறு','Wrong password'))}}
+async function del(x){if(!confirm(X('இந்த ஆவணத்தை நீக்கவா?','Delete this document?')))return;localStorage.setItem('un_locked_docs',JSON.stringify(old().filter(function(z){return z.id!==x.id})));await db('readwrite',function(s){return s.delete(x.id)});$('kv').textContent='';list()}
+function patch(){var a=$('app');if(!a)return;
+var w=document.createTreeWalker(a,4),n;while(n=w.nextNode())if(/Server:\s*(not )?loaded/.test(n.nodeValue))n.parentNode.style.display='none';
+if(view==='lockx'&&!$('kl')){a.innerHTML='<button class="back" onclick="go(\'home\')">←</button><h2>🔐 '+X('ஆவணப் பாதுகாப்பகம்','Document Locker')+'</h2><input id="kp" type="password" placeholder="Password (8+)" style="width:100%;box-sizing:border-box;padding:12px"><input id="kf" type="file" style="margin:8px 0;max-width:100%"><button class="add" style="width:100%" onclick="kSave()">🔒 '+X('பாதுகாப்பாக சேமி','Encrypt and save')+'</button><div id="kl"></div><div id="kv"></div>';list()}}
+var R=render;render=function(){R.apply(this,arguments);patch()};patch();
+})();
+</script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},X=function(a,b){return T3(a,b,b)};
+var lv=1,ans='',hint='';try{lv=+localStorage.getItem('un_escape')||1}catch(e){}
+function R(n){return Math.floor(Math.random()*n)}
+function make(){var h=Math.min(lv,200),t=(lv-1)%5,q,a,b,i;
+if(t===0){a=R(10+h)+2;b=R(10+h)+2;var c=R(9)+2;q=a+' + '+b+' × '+c+' = ?';ans=a+b*c;hint=X('முதலில் பெருக்குங்கள்','Multiply first')}
+else if(t===1){a=R(9)+1;b=R(3+h/5|0)+2;var s=[];for(i=0;i<5;i++)s.push(a+b*i+i*(i-1)/2);q=s.join(', ')+', ?';ans=a+b*5+10;hint=X('வித்தியாசம் ஒவ்வொரு முறையும் 1 கூடுகிறது','The gap grows by 1 each time')}
+else if(t===2){var w=['DOOR','KEY','LOCK','ROOM','LIGHT','WINDOW','TEMPLE','RIVER','MARKET','SCHOOL','GARDEN','BRIDGE'][R(12)],k=R(3)+1;q=X('ரகசியச் சொல்: ','Secret word: ')+w.replace(/./g,function(x){return String.fromCharCode((x.charCodeAt(0)-65+k)%26+65)});ans=w;hint=X('ஒவ்வொரு எழுத்தையும் '+k+' பின்னால் நகர்த்துங்கள்','Move each letter back by '+k)}
+else if(t===3){a=R(20+h)+5;b=R(20+h)+5;q=X('இரண்டு எண்களின் கூட்டல் '+(a+b+b)+', வித்தியாசம் '+a+'. சிறிய எண்?','Two numbers add to '+(a+b+b)+' and differ by '+a+'. The smaller one?');ans=b;hint='('+X('கூட்டல் − வித்தியாசம்','sum − difference')+') ÷ 2'}
+else{var code=String(1000+R(9000));q=X('பூட்டு குறியீடு தலைகீழாக: ','Lock code is written backwards: ')+code.split('').reverse().join('')+X('. ஒவ்வொரு இலக்கத்தோடும் 1 கூட்டுங்கள் (9 → 0)','. Then add 1 to each digit (9 → 0)');ans=code.replace(/\d/g,function(d){return (+d+1)%10});hint=X('முதலில் திருப்புங்கள்','Reverse it first')}
+ans=String(ans);return q}
+window.esOpen=function(){var q=make(),room=['🚪','🏚️','🏰','🛕','🚀'][(lv-1)%5];
+$('app').innerHTML='<button class="back" onclick="go(\'home\')">←</button><h2>🗝️ Escape Room</h2><p style="text-align:center;font-size:3rem;margin:8px">'+room+'</p><h3 style="text-align:center">Level '+lv+'</h3><p style="font-size:1.2rem;overflow-wrap:anywhere">'+q+'</p><input id="esa" autocomplete="off" placeholder="'+X('பதில்','Answer')+'" style="width:100%;box-sizing:border-box;padding:12px"><button class="add" style="width:100%;margin-top:8px" onclick="esCheck()">🔓 '+X('கதவைத் திற','Open the door')+'</button><button class="add" style="width:100%;margin-top:8px" onclick="toast(esHint())">💡 Hint</button>'};
+window.esHint=function(){return hint};
+window.esCheck=function(){if($('esa').value.trim().toUpperCase()!==ans){toast(X('தவறு, மறுபடி முயற்சி','Wrong, try again'));return}lv++;try{localStorage.setItem('un_escape',lv)}catch(e){}toast(X('தப்பித்தீர்கள்!','You escaped!'));esOpen()};
+function tile(){var g=document.querySelector('#app .grid');if(view!=='home'||!g||g.querySelector('[data-es]'))return;var b=document.createElement('button');b.className='tile';b.setAttribute('data-es',1);b.innerHTML='<span class="ic">🗝️</span>Escape Room';b.onclick=esOpen;g.appendChild(b)}
+var O=render;render=function(){O.apply(this,arguments);tile()};tile();
+})();
+</script>
 </body>
 </html>
