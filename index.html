@@ -3120,7 +3120,7 @@ window.render=function(){
  var on=document.querySelector('#unBottomNav button.active');
  if(view==='home'&&on&&on.parentNode.firstChild===on){
   var t=new Date().toLocaleDateString('en-CA'),end=new Date(Date.now()+7*864e5).toLocaleDateString('en-CA');
-  rd('un_moi_rem').filter(function(r){return r.d>=t&&r.d<=end}).forEach(function(r){var b=document.createElement('button');b.type='button';b.className='due';b.textContent='🔔 '+decodeURIComponent(r.k).split('|')[0]+' – '+r.d.split('-').reverse().join('-')+' '+T3('விசேஷம்','function','समारोह');b.onclick=function(){go('moi')};var ft=app.querySelector('header');if(ft)ft.after(b)})}
+  rd('un_moi_rem').filter(function(r){return r.d>=t&&r.d<=end}).forEach(function(r){var b=document.createElement('button');b.type='button';b.className='due';b.textContent='🔔 '+decodeURIComponent(r.k).split('|')[0]+' – '+r.d.split('-').reverse().join('-')+' '+T3('விசேஷம்','function','समारोह');b.onclick=function(){unFn(r.k,r.d)};var ft=app.querySelector('header');if(ft)ft.after(b)})}
  if(view==='familyTrack'){
   var ps=app.querySelectorAll('p.empty');
   if(ps[0])ps[0].textContent=T3('உங்கள் இப்போதைய இடத்தை WhatsApp-ல் குடும்பத்துக்கு அனுப்பலாம்.','Send your current location to family on WhatsApp.','अपनी अभी की लोकेशन WhatsApp पर परिवार को भेजें।');
@@ -3922,6 +3922,43 @@ render();
   addEventListener("online", dataSync);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) dataSync(); });
   import("https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js").then(m => m.isSupported().then(ok => { if (ok) m.getAnalytics(app); })).catch(() => {});
+</script>
+<style id="un-fix-dec">
+#app .grid .tile .ic,#app .grid .tile .ic.v2,#app .un-hist .tile .ic,.un-page .ic{border-radius:50%!important}
+#app.un-apps .grid,.un-page{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+body.un-home #app .un-sp{font-size:.7rem;line-height:1.35;padding:6px 10px;margin-top:6px;border-radius:10px}
+body.un-home #app .fpl .un-pic,body.un-home #app .ffl .un-pic{height:clamp(34px,6vh,54px)!important}
+#unFnBox{position:fixed;inset:0;z-index:9999;background:#0008;display:flex;align-items:center;justify-content:center;padding:18px}
+#unFnBox>div{background:#fff;color:#14213D;border-radius:18px;padding:18px;width:100%;max-width:380px;max-height:80vh;overflow:auto}
+#unFnBox a,#unFnBox button{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:11px;border:0;border-radius:12px;background:#0a3fd1;color:#fff;font:700 .95rem inherit;text-align:center;text-decoration:none}
+</style>
+<script id="un-fix-dec-script">
+(function(){
+function h(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+window.unFn=function(k,d){
+ var p=decodeURIComponent(k).split('|'),all=[];
+ try{all=JSON.parse(localStorage.getItem('un_moi'))||[]}catch(e){}
+ var l=all.filter(function(r){return !r.x&&r.n===p[0]&&(r.v||'')===(p[1]||'')}),ph='';
+ var rows=l.map(function(r){if(r.ph)ph=String(r.ph).replace(/\D/g,'');
+  return '<p>'+(r.t==='in'?T3('அவங்க செய்தது','They gave','उन्होंने दिया'):T3('நாம் செய்தது','We gave','हमने दिया'))+': <b>₹'+Number(r.a||0).toLocaleString('en-IN')+'</b>'+(r.g?' + '+h(r.g):'')+(r.e?'<br><small>'+h(r.e)+'</small>':'')+'</p>'}).join('');
+ var o=document.createElement('div');o.id='unFnBox';
+ o.innerHTML='<div><h3>🔔 '+h(p[0])+'</h3><p>📍 '+h(p[1]||'-')+'<br>📅 '+h(d.split('-').reverse().join('-'))+'</p>'+(rows||'<p>'+T3('மொய் பதிவு இல்லை','No moi entries','कोई प्रविष्टि नहीं')+'</p>')+
+ (ph?'<a href="tel:'+ph+'">📞 '+T3('அழைக்க','Call','कॉल')+'</a><a target="_blank" rel="noopener" href="https://wa.me/'+(ph.length===10?'91'+ph:ph)+'">WhatsApp</a>':'')+
+ '<button type="button" data-m>'+T3('மொய் கணக்கு திற','Open moi book','मोई खाता खोलें')+'</button><button type="button" data-c>'+T3('மூடு','Close','बंद करें')+'</button></div>';
+ o.onclick=function(e){if(e.target.hasAttribute('data-m')){o.remove();go('moi')}else if(e.target===o||e.target.hasAttribute('data-c'))o.remove()};
+ document.body.appendChild(o);
+};
+function fit(){
+ var a=document.getElementById('app');a.style.zoom='';
+ if(!document.body.classList.contains('un-home'))return;
+ var n=document.getElementById('unBottomNav'),room=innerHeight-(n?n.offsetHeight:0)-4,need=a.getBoundingClientRect().bottom+scrollY;
+ if(need>room)a.style.zoom=Math.max(.72,room/need);
+}
+var base=window.render;
+window.render=render=function(){base.apply(this,arguments);fit();setTimeout(fit,300)};
+addEventListener('resize',fit);
+render();
+})();
 </script>
 </body>
 </html>
