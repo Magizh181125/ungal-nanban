@@ -2108,20 +2108,24 @@ var row=function(a,b){return '<div class="l"><span>'+a+'</span><b>'+b+'</b></div
 var total=0,per=0,list='',draw='',skip=[];
 Array.prototype.forEach.call(document.querySelectorAll('#sqRooms .sqr'),function(el,i){
 var q=function(c){return el.querySelector('.'+c)},num=function(c){return parseFloat(q(c).value)||0};
-var side=function(k){var u=q(k+'u').value,inch=q(k+'i');inch.parentNode.style.visibility=u==='ft'?'visible':'hidden';return Math.max(0,num(k))*F[u]+(u==='ft'?Math.max(0,num(k+'i'))/12:0)};
+var side=function(k){var u=q(k+'u').value,inch=q(k+'i');return Math.max(0,num(k))*F[u]+Math.max(0,num(k+'i'))/12};
 var L=side('sl'),W=side('sw'),name=T3('அறை','Room','कमरा')+' '+(i+1);
 if(!(L>0&&W>0)){if(L>0||W>0)skip.push(name);return}
 total+=L*W;per+=2*(L+W);
 list+=row(name+': '+f(L)+' × '+f(W)+' ft',f4(L*W)+' sq ft');
-draw+='<div style="margin-top:10px;text-align:center"><b>'+name+'</b>'+squareDrawing(+L.toFixed(2),+W.toFixed(2))+'<small>'+T3('சுற்றளவு','Perimeter','परिमाप')+': '+f(2*(L+W))+' ft</small></div>'});
+draw+='<div style="margin-top:10px;text-align:center"><b>'+name+'</b>'+sqPic(L,W)+'<small>'+T3('சுற்றளவு','Perimeter','परिमाप')+': '+f(2*(L+W))+' ft</small></div>'});
 var warn=skip.length?'<p class="err">'+skip.join(', ')+': '+T3('நீளம், அகலம் இரண்டையும் உள்ளிடுங்கள். மொத்தத்தில் சேர்க்கப்படவில்லை.','Enter both length and width. Not included in the total.','लंबाई और चौड़ाई दोनों भरें। कुल में शामिल नहीं।')+'</p>':'';
 if(!total){o.innerHTML=warn;return}
 var n=Math.max(1,Math.floor(parseFloat(G2('sqN').value)||1)),x=Math.max(0,parseFloat(G2('sqX').value)||0),rate=Math.max(0,parseFloat(G2('sqR').value)||0),A=total*n*(1+x/100);
 o.innerHTML=warn+'<div class="sqc"><div class="t">'+T3('மொத்த பரப்பளவு','Total area','कुल क्षेत्रफल')+'<b>'+f4(A)+' sq ft</b></div>'+list+(n>1?row(T3('எண்ணிக்கை','Count','संख्या'),n):'')+(x?row('Wastage',x+'%'):'')+row(T3('மொத்த சுற்றளவு','Total perimeter','कुल परिमाप'),f(per*n)+' ft')+(rate?row(T3('1 sq ft விலை','Rate per sq ft','प्रति sq ft दर'),money(rate))+row(T3('மொத்த செலவு','Total cost','कुल लागत'),money(A*rate)):'')+'</div>'+draw}
 function sqRoom(){
-var unit=T3('அலகு','Unit','इकाई'),inp=function(c,t){return '<label>'+t+'<input class="'+c+'" type="number" min="0" step="any" inputmode="decimal" oninput="sqCalc()" style="width:100%;box-sizing:border-box"></label>'},sel=function(c,t){return '<label>'+t+'<select class="'+c+'" onchange="sqCalc()"><option value="ft">ft</option><option value="m">m</option><option value="cm">cm</option><option value="in">inch</option></select></label>'};
-var L=T3('நீளம்','Length','लंबाई'),W=T3('அகலம்','Width','चौड़ाई');
-return '<div class="sqr" style="border-top:1px solid #c8d8f2;padding-top:8px;margin-top:8px"><div class="land-fields">'+inp('sl',L)+inp('sli',L+' (inch)')+inp('sw',W)+inp('swi',W+' (inch)')+sel('slu',L+' '+unit)+sel('swu',W+' '+unit)+'</div></div>'}
+var box=function(k,t){return '<label>'+t+'<span style="display:flex;gap:6px"><input class="'+k+'" type="number" min="0" step="any" inputmode="decimal" oninput="sqCalc()" style="width:100%;min-width:0;box-sizing:border-box"><select class="'+k+'u" aria-label="'+t+' unit" onchange="sqCalc()" style="width:auto;flex:none"><option value="ft">ft</option><option value="m">m</option><option value="cm">cm</option></select></span></label>'},inch=function(k,t){return '<label>'+t+'<input class="'+k+'i" type="number" min="0" step="any" inputmode="decimal" oninput="sqCalc()" style="width:100%;box-sizing:border-box"></label>'};
+var L=T3('நீளம்','Length','लंबाई'),W=T3('அகலம்','Width','चौड़ाई'),I=T3('இஞ்ச்','Inch','इंच');
+return '<div class="sqr" style="border-top:1px solid #c8d8f2;padding-top:8px;margin-top:8px"><div class="land-fields" style="grid-template-columns:3fr 2fr">'+box('sl',L)+inch('sl',I)+box('sw',W)+inch('sw',I)+'</div></div>'}
+/* large room drawing: length across, width down, to scale */
+function sqPic(l,w){var fi=function(x){var t=Math.round(x*12);return Math.floor(t/12)+"'"+(t%12?' '+t%12+'"':'')};
+var k=Math.min(300/l,400/w),W=l*k,H=w*k,x=(360-W)/2+18,y=46,t=function(px,py,v,r){return '<text x="'+px+'" y="'+py+'" text-anchor="middle" font-size="24" font-weight="700" fill="currentColor"'+(r?' transform="rotate(-90 '+px+' '+py+')"':'')+'>'+v+'</text>'};
+return '<svg viewBox="0 0 396 '+(H+70)+'" width="100%" style="display:block;margin:6px 0" role="img" aria-label="Room plan"><rect x="'+x+'" y="'+y+'" width="'+W+'" height="'+H+'" fill="#0a50a4" fill-opacity=".15" stroke="#0a50a4" stroke-width="4"/>'+t(x+W/2,30,fi(l))+t(x-12,y+H/2,fi(w),1)+(W>130&&H>60?t(x+W/2,y+H/2+8,(l*w).toFixed(2)+' sq ft'):'')+'</svg>'}
 function sqAdd(){G2('sqRooms').insertAdjacentHTML('beforeend',sqRoom())}
 function sqRemove(){var r=document.querySelectorAll('#sqRooms .sqr');if(r.length>1){r[r.length-1].remove();sqCalc()}}
 function squareV(){var I=function(id,t,v){return '<label>'+t+'<input id="'+id+'" type="number" min="0" step="any" inputmode="decimal" value="'+(v||'')+'" oninput="sqCalc()" style="width:100%;box-sizing:border-box"></label>'},B=function(fn,t){return '<button type="button" class="sqb" onclick="'+fn+'()">'+t+'</button>'};
