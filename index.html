@@ -3480,7 +3480,8 @@ function profile(app){
  if(menu)top.appendChild(menu);
  var me=el('div','p2-me'),info=el('div');
  var paid=window.paidPro&&paidPro();
- info.append(el('b','',v.name||USR.n),el('div','','📱 +91 '+(v.phone||USR.p)),el('div','p2-badge',paid?'👑 Premium Member':window.isPro&&isPro()?T3('இலவச சோதனை','Free trial','मुफ़्त ट्रायल'):T3('இலவச உறுப்பினர்','Free member','मुफ़्त सदस्य')));
+ info.append(el('b','',v.name||USR.n),el('div','','📱 +91 '+(v.phone||USR.p)),el('div','p2-badge',paid?'👑 Premium Member':window.isPro&&isPro()?T3('இலவச சோதனை','Free trial','मुफ़्त ट्रायल'):T3('⏳ திட்டம் முடிந்தது · புதுப்பிக்கவும்','⏳ Plan ended · Renew','⏳ प्लान खत्म · रिन्यू करें')));
+ if(!paid&&!(window.isPro&&isPro())){var bd=info.querySelector('.p2-badge');bd.style.cursor='pointer';bd.setAttribute('role','button');bd.tabIndex=0;bd.onclick=function(){go('sub')}}
  me.append(ph,info);
  var st=el('div','p2-st'),num={};
  [['saved','❤️',T3('சேமித்தவை','Saved','सेव'),3],['photo','🖼️',T3('போட்டோ','Photos','फ़ोटो'),3],['veh','🚗',T3('வாகனம்','Vehicles','वाहन')]].forEach(function(x){
