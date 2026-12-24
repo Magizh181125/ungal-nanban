@@ -1360,14 +1360,14 @@ return '<a class="chp" target="_blank" rel="noopener" style="color:#14213D;text-
 
 /* reminders */
 function addDays(d,n){var p=d.split('-');var x=new Date(+p[0],p[1]-1,+p[2]+n);return cIso(x.getFullYear(),x.getMonth(),x.getDate())}
-function remType(){var t=G2('ry').value,p=G2('rp').value;G2('rbox').style.display=t==='r'?'':'none';G2('rcd').style.display=p==='c'?'':'none';G2('rrbox').style.display=t==='o'?'':'none';
+function remType(){var t=G2('ry').value,p=G2('rp').value;G2('rbox').style.display=t==='r'?'':'none';G2('rcd').style.display=p==='c'?'':'none';G2('rrbox').style.display=t==='o'?'':'none';G2('rph').style.display=t==='b'||t==='w'?'':'none';
 G2('rn').placeholder=t==='r'?T3('எந்த எண் / யாருடைய ரீசார்ஜ்?','Whose recharge / number?','किसका रिचार्ज?'):t==='b'?T3('யாருடைய பிறந்தநாள்?','Whose birthday?','किसका जन्मदिन?'):t==='w'?T3('யாருடைய திருமண நாள்?','Whose wedding day?','किसकी सालगिरह?'):T3('எதை நினைவூட்ட வேண்டும்?','Remind me about','क्या याद दिलाएँ?');
 G2('rhint').textContent=t==='r'?T3('கீழே உள்ள தேதியில் ரீசார்ஜ் செய்த நாளை போடுங்கள்','Enter the day you recharged as the date','तारीख में रिचार्ज का दिन डालें'):t==='b'?T3('பிறந்த தேதியை போடுங்கள். ஆண்டுதோறும் வரும்.','Enter the birth date. Repeats every year.','जन्म तारीख डालें। हर साल आएगा।'):t==='w'?T3('திருமண தேதியை போடுங்கள். ஆண்டுதோறும் வரும்.','Enter the wedding date. Repeats every year.','शादी की तारीख डालें। हर साल आएगा।'):''}
 function remAdd(){var n=G2('rn').value.trim(),d=G2('rd').value,a=jg('un_rem');if(!n||!d){toast(T3('பெயர், தேதி உள்ளிடவும்','Enter name and date','नाम और तारीख डालें'));return false}
 var ty=G2('ry').value,r=G2('rr').value,bf=0,am='';
 if(ty==='b'||ty==='w')r='y';
 if(ty==='r'){r=G2('rp').value;if(r==='c')r=String(Math.min(3650,Math.max(1,parseInt(G2('rcd').value)||30)));bf=Math.min(30,Math.max(0,parseInt(G2('rbf').value)||0));am=G2('ram').value}
-var x={i:newId(),n:(ty==='b'?'🎂 ':ty==='w'?'💍 ':ty==='r'?'📱 ':'')+n,d:d,day:+d.slice(8),r:r,t:G2('rt').value||'09:00',bf:bf,am:am};
+var x={i:newId(),n:(ty==='b'?'🎂 ':ty==='w'?'💍 ':ty==='r'?'📱 ':'')+n,d:d,day:+d.slice(8),r:r,t:G2('rt').value||'09:00',bf:bf,am:am,p:ty==='b'||ty==='w'?G2('rph').value.trim():''};
 if(ty==='r')x.d=nextDate(x);
 if(ty!=='o')while(x.d<today())x.d=nextDate(x);
 a.push(x);if(js('un_rem',a))render();return false}
@@ -1376,9 +1376,9 @@ function remDone(id){var a=jg('un_rem');a=a.filter(function(x){if(x.i!==id)retur
 function remDel(id){if(!confirm(T3('நீக்கவா?','Delete?','हटाएँ?')))return;js('un_rem',jg('un_rem').filter(function(x){return x.i!==id}));render()}
 function remSet(n){G2('rn').value=n}
 NV.rem=function(){var a=jg('un_rem').sort(function(x,y){return x.d<y.d?-1:1});
-return '<div>'+[T3('EB பில்','EB bill','बिजली बिल'),T3('கேஸ் புக்கிங்','Gas booking','गैस बुकिंग'),'EMI',T3('ரேஷன்','Ration','राशन'),T3('வாகன இன்சூரன்ஸ்','Vehicle Insurance','वाहन बीमा'),T3('PUC Renewal','PUC Renewal','PUC नवीनीकरण'),T3('Driving Licence Renewal','Driving Licence Renewal','ड्राइविंग लाइसेंस नवीनीकरण'),T3('வாகன சர்வீஸ்','Vehicle Service','वाहन सर्विस')].map(function(n){return '<button type="button" class="chp" onclick="remSet(\''+n+'\')">'+n+'</button>'}).join('')+'</div><form onsubmit="return remAdd()"><div onchange="remType()">'+s2('ry',[['o',T3('📝 மற்றவை','📝 Other','📝 अन्य')],['r',T3('📱 ரீசார்ஜ்','📱 Recharge','📱 रिचार्ज')],['b',T3('🎂 பிறந்தநாள்','🎂 Birthday','🎂 जन्मदिन')],['w',T3('💍 திருமண நாள்','💍 Wedding day','💍 सालगिरह')]],'')+'<div id="rbox" style="display:none">'+s2('rp',[['m',T3('மாதம் (அதே தேதி)','Monthly (same date)','हर महीने')],['28','28'],['56','56'],['84','84'],['365','365'],['c',T3('✏️ நானே போடுகிறேன்','✏️ Custom days','✏️ अपने दिन')]],'')+'<input id="rcd" type="number" min="1" max="3650" style="display:none" placeholder="'+T3('எத்தனை நாள் பிளான்?','Plan days','कितने दिन?')+'"><label for="rbf">'+T3('எத்தனை நாள் முன்னாடி நினைவூட்டணும்?','Remind how many days before?','कितने दिन पहले?')+'</label><input id="rbf" type="number" min="0" max="30" value="2" aria-label="days before" placeholder="'+T3('எத்தனை நாள் முன்னாடி?','Remind days before','कितने दिन पहले?')+'"><input id="ram" type="number" min="0" placeholder="'+T3('தொகை ₹ (விருப்பம்)','Amount ₹ (optional)','रकम ₹')+'"></div></div><p id="rhint" class="mu2"></p>'+inpX('rn','text',T3('எதை நினைவூட்ட வேண்டும்?','Remind me about','क्या याद दिलाएँ?'),'maxlength="60"')+inpX('rd','date',T3('தேதி','Date','तारीख'),'value="'+today()+'"')+inpX('rt','time',T3('நேரம்','Time','समय'),'value="09:00"')+
+return '<div>'+[T3('EB பில்','EB bill','बिजली बिल'),T3('கேஸ் புக்கிங்','Gas booking','गैस बुकिंग'),'EMI',T3('ரேஷன்','Ration','राशन'),T3('வாகன இன்சூரன்ஸ்','Vehicle Insurance','वाहन बीमा'),T3('PUC Renewal','PUC Renewal','PUC नवीनीकरण'),T3('Driving Licence Renewal','Driving Licence Renewal','ड्राइविंग लाइसेंस नवीनीकरण'),T3('வாகன சர்வீஸ்','Vehicle Service','वाहन सर्विस')].map(function(n){return '<button type="button" class="chp" onclick="remSet(\''+n+'\')">'+n+'</button>'}).join('')+'</div><form onsubmit="return remAdd()"><div onchange="remType()">'+s2('ry',[['o',T3('📝 மற்றவை','📝 Other','📝 अन्य')],['r',T3('📱 ரீசார்ஜ்','📱 Recharge','📱 रिचार्ज')],['b',T3('🎂 பிறந்தநாள்','🎂 Birthday','🎂 जन्मदिन')],['w',T3('💍 திருமண நாள்','💍 Wedding day','💍 सालगिरह')]],'')+'<div id="rbox" style="display:none">'+s2('rp',[['m',T3('மாதம் (அதே தேதி)','Monthly (same date)','हर महीने')],['28','28'],['56','56'],['84','84'],['365','365'],['c',T3('✏️ நானே போடுகிறேன்','✏️ Custom days','✏️ अपने दिन')]],'')+'<input id="rcd" type="number" min="1" max="3650" style="display:none" placeholder="'+T3('எத்தனை நாள் பிளான்?','Plan days','कितने दिन?')+'"><label for="rbf">'+T3('எத்தனை நாள் முன்னாடி நினைவூட்டணும்?','Remind how many days before?','कितने दिन पहले?')+'</label><input id="rbf" type="number" min="0" max="30" value="2" aria-label="days before" placeholder="'+T3('எத்தனை நாள் முன்னாடி?','Remind days before','कितने दिन पहले?')+'"><input id="ram" type="number" min="0" placeholder="'+T3('தொகை ₹ (விருப்பம்)','Amount ₹ (optional)','रकम ₹')+'"></div></div><p id="rhint" class="mu2"></p><input id="rph" type="tel" style="display:none" placeholder="'+T3('WhatsApp எண் (விருப்பம்)','WhatsApp number (optional)','WhatsApp नंबर')+'">'+inpX('rn','text',T3('எதை நினைவூட்ட வேண்டும்?','Remind me about','क्या याद दिलाएँ?'),'maxlength="60"')+inpX('rd','date',T3('தேதி','Date','तारीख'),'value="'+today()+'"')+inpX('rt','time',T3('நேரம்','Time','समय'),'value="09:00"')+
 '<div id="rrbox">'+s2('rr',[['',T3('ஒரு முறை','Once','एक बार')],['m',T3('மாதம்தோறும்','Monthly','हर महीने')],['y',T3('ஆண்டுதோறும்','Yearly','हर साल')]],'')+'</div>'+'<button class="add" type="submit">'+T3('சேர்','Add','जोड़ें')+'</button></form>'+
-a.map(function(x){return '<div class="row"><div class="m"><b>'+esc(x.n)+'</b><span>'+x.d+' ⏰ '+(x.t||'09:00')+(x.am?' · ₹'+esc(x.am):'')+(+x.r?' · '+x.r+' '+T3('நாள்','days','दिन'):'')+'</span><div>'+gcal(x.n,x.d,x.t||'09:00',+x.r?'FREQ=DAILY;INTERVAL='+x.r:x.r==='m'?'FREQ=MONTHLY':x.r==='y'?'FREQ=YEARLY':'')+'</div></div>'+btn('selfWa('+x.i+')','💬')+btn('remDone('+x.i+')','✅')+btn('remDel('+x.i+')','✕')+'</div>'}).join('')+
+a.map(function(x){return '<div class="row"><div class="m"><b>'+esc(x.n)+'</b><span>'+x.d+' ⏰ '+(x.t||'09:00')+(x.am?' · ₹'+esc(x.am):'')+(+x.r?' · '+x.r+' '+T3('நாள்','days','दिन'):'')+'</span><div>'+gcal(x.n,x.d,x.t||'09:00',+x.r?'FREQ=DAILY;INTERVAL='+x.r:x.r==='m'?'FREQ=MONTHLY':x.r==='y'?'FREQ=YEARLY':'')+'</div></div>'+btn('selfWa('+x.i+')',/^(🎂|💍)/.test(x.n)?'💬 '+T3('வாழ்த்து','Wish','बधाई'):'💬')+btn('remDone('+x.i+')','✅')+btn('remDel('+x.i+')','✕')+'</div>'}).join('')+
 '<p class="mu2">'+T3('ஆப் மூடியிருக்கும்போது அலாரம் வர, Calendar-ல் சேர்க்கவும்.','To be alerted while the app is closed, add it to your calendar.','ऐप बंद होने पर अलर्ट के लिए कैलेंडर में जोड़ें।')+'</p>'};
 
 /* Smart Government Form Filler, Weather & News, AI Assistant */
@@ -1431,7 +1431,10 @@ try{if(window.Notification&&Notification.permission==='granted')new Notification
 function alStop(){clearInterval(ALT);if(window.speechSynthesis)speechSynthesis.cancel();var v=G2('alm');if(v)v.remove();if(USR)render()}
 function waSelf(m){if(USR)window.open('https://wa.me/91'+USR.p+'?text='+encodeURIComponent(m),'_blank','noopener')}
 function alWa(){waSelf('Ungal Nanban ⏰\n'+ALQ.map(function(x){return x.s}).join('\n'))}
-function selfWa(id){var x=jg('un_rem').filter(function(y){return y.i===id})[0];if(x)waSelf('Ungal Nanban ⏰\n'+x.n+' — '+x.d+' '+(x.t||'09:00'))}
+function selfWa(id){var x=jg('un_rem').filter(function(y){return y.i===id})[0];if(x&&/^(🎂|💍)/.test(x.n)){var ph=x.p;try{if(!ph)ph=(JSON.parse(localStorage.getItem('un_bday')||'[]').filter(function(o){return o.id===x.i})[0]||{}).p}catch(e){}
+ph=String(ph||'').replace(/\D/g,'');if(ph.length===10)ph='91'+ph;var w=x.n.indexOf('💍')===0,nm=x.n.replace(/^(🎂|💍)\s*/,'');
+window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(w?'இனிய திருமண நாள் நல்வாழ்த்துகள் '+nm+'! 💐 என்றும் மகிழ்ச்சியோடு வாழ வாழ்த்துகிறோம்.':'இனிய பிறந்தநாள் வாழ்த்துகள் '+nm+'! 🎂🎉 நலமும் மகிழ்ச்சியும் நிறைந்த வாழ்வு பெற வாழ்த்துகிறோம்.'),'_blank','noopener');return}
+if(x)waSelf('Ungal Nanban ⏰\n'+x.n+' — '+x.d+' '+(x.t||'09:00'))}
 document.addEventListener('click',function(){try{if(window.Notification&&Notification.permission==='default'&&['rem','med','kdn'].indexOf(view)>=0)Notification.requestPermission()}catch(e){}});
 setInterval(alTick,10000);setTimeout(alTick,1500);
 
@@ -2548,32 +2551,17 @@ var rn=render;render=function(){rn();if(view!=='home'||!USR)return;var g=documen
 })();
 </script>
 <script>
-/* ===== Birthday / wedding day reminders with WhatsApp greeting ===== */
+/* old birthday list: moved once into Reminders */
 (function(){
-var KEY='un_bday';
-function L(a,b){return T3(a,b,b)}
-function all(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
-function put(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){toast(L('சேமிக்க முடியவில்லை','Could not save'));return false}}
-function next(x){var n=new Date(),t=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()),p=x.d.split('-'),y=n.getFullYear(),z=Date.UTC(y,p[1]-1,+p[2]);if(z<t)z=Date.UTC(++y,p[1]-1,+p[2]);return {days:Math.round((z-t)/864e5),years:y-+p[0],date:new Date(z)}}
-function kind(x){return x.k==='w'?'💍 '+L('கல்யாண நாள்','Wedding day'):'🎂 '+L('பிறந்தநாள்','Birthday')}
-function wish(x){return x.k==='w'?'இனிய திருமண நாள் நல்வாழ்த்துகள் '+x.n+'! 💐 என்றும் மகிழ்ச்சியோடும் ஒற்றுமையோடும் வாழ வாழ்த்துகிறோம்.':'இனிய பிறந்தநாள் வாழ்த்துகள் '+x.n+'! 🎂🎉 நலமும் மகிழ்ச்சியும் நிறைந்த வாழ்வு பெற வாழ்த்துகிறோம்.'}
-function wa(x){var n=String(x.p||'').replace(/\D/g,'');if(n.length===10)n='91'+n;return 'https://wa.me/'+n+'?text='+encodeURIComponent(wish(x))}
-function card(x){var n=next(x),w=n.days===0?'🎉 '+L('இன்று!','Today!'):n.days===1?L('நாளை','Tomorrow'):n.days+' '+L('நாளில்','days left');
- return '<div class="pcg"><p><span><strong>'+esc(x.n)+'</strong><br><small>'+kind(x)+' · '+n.date.toLocaleDateString(cLoc(),{day:'numeric',month:'short',timeZone:'UTC'})+'</small></span><b>'+w+'</b></p><div style="display:flex;gap:6px;flex-wrap:wrap"><a class="chp" target="_blank" rel="noopener" href="'+wa(x)+'">💬 WhatsApp '+L('வாழ்த்து','wish')+'</a><button type="button" class="chp" onclick="bdIcs('+x.id+')">📅 '+L('Phone calendar-ல் சேர்','Add to phone calendar')+'</button><button type="button" class="del" aria-label="Delete" onclick="bdDel('+x.id+')">✕</button></div></div>'}
-function sorted(){return all().sort(function(a,b){return next(a).days-next(b).days})}
-function list(){var e=G2('bdList');if(e)e.innerHTML=sorted().map(card).join('')||'<div class="empty">'+L('இன்னும் யாரும் சேர்க்கவில்லை','Nobody added yet')+'</div>'}
-window.bdAdd=function(ev){ev.preventDefault();var n=G2('bdn').value.trim(),d=G2('bdd').value;if(!n||!d){toast(L('பெயரும் தேதியும் தேவை','Name and date needed'));return false}
- var a=all();a.push({id:Date.now(),n:n,k:G2('bdk').value,d:d,p:G2('bdp').value.trim()});if(put(a)){G2('bdn').value=G2('bdd').value=G2('bdp').value='';list();toast(L('சேர்த்தாச்சு','Added'))}return false};
-window.bdDel=function(id){if(!confirm(L('நீக்கவா?','Delete?')))return;put(all().filter(function(x){return x.id!==id}));list()};
-window.bdIcs=function(id){var x=all().filter(function(y){return y.id===id})[0];if(!x)return;var d=next(x).date.toISOString().slice(0,10).replace(/-/g,''),t=(x.k==='w'?'💍 ':'🎂 ')+x.n.replace(/[\\;,]/g,'\\$&')+' - '+(x.k==='w'?'கல்யாண நாள்':'பிறந்தநாள்');
- var ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ungal Nanban//EN','BEGIN:VEVENT','UID:bd'+x.id+'@ungalnanban','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d{3}/g,''),'DTSTART;VALUE=DATE:'+d,'RRULE:FREQ=YEARLY','SUMMARY:'+t,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+t,'TRIGGER:PT9H','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
- var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='reminder.ics';document.body.appendChild(a);a.click();a.remove()};
-function section(){setTimeout(list,0);return '<h2>🎂 '+L('பிறந்தநாள் / கல்யாண நாள்','Birthdays / wedding days')+'</h2><form onsubmit="return bdAdd(event)"><select id="bdk" aria-label="Type"><option value="b">🎂 '+L('பிறந்தநாள்','Birthday')+'</option><option value="w">💍 '+L('கல்யாண நாள்','Wedding day')+'</option></select><input id="bdn" placeholder="'+L('பெயர்','Name')+'" aria-label="Name"><input id="bdd" type="date" aria-label="Date"><input id="bdp" type="tel" placeholder="'+L('WhatsApp எண் (விருப்பம்)','WhatsApp number (optional)')+'" aria-label="Phone"><button type="submit" class="add">➕ '+L('சேர்','Add')+'</button></form><div id="bdList"></div>'}
-var tl2=tool;tool=function(v,t,u){return v==='rem'?tl2(v,t,u)+section():tl2(v,t,u)};
-/* today / tomorrow banner on the home screen */
-var rn=render;render=function(){rn();if(view!=='home'||!USR||document.querySelector('#app .bdb'))return;var g=document.querySelector('#app .grid');if(!g)return;
- var due=sorted().filter(function(x){return next(x).days<=1});if(!due.length)return;var d=document.createElement('div');d.className='bdb';d.innerHTML=due.map(card).join('');g.before(d);
- [].forEach.call(d.querySelectorAll('[aria-label=Delete]'),function(b){b.remove()})};
+var rn=render;render=function(){rn.apply(this,arguments);
+ try{if(!USR||localStorage.getItem('un_bdmig'))return;
+  var old=JSON.parse(localStorage.getItem('un_bday')||'[]');if(!old.length)return;
+  var a=jg('un_rem');
+  old.forEach(function(o){if(a.some(function(y){return y.i===o.id}))return;
+   var x={i:o.id,n:(o.k==='w'?'💍 ':'🎂 ')+o.n,d:o.d,day:+o.d.slice(8),r:'y',t:'09:00',p:o.p||''};
+   while(x.d<today())x.d=nextDate(x);a.push(x)});
+  if(js('un_rem',a)){localStorage.setItem('un_bdmig','1');render()}
+ }catch(e){}};
 })();
 </script>
 <script>
