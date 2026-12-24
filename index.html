@@ -4245,7 +4245,7 @@ function greet(force){
  if(!USR||(!force&&(busy||get('un_voice')==='off'||get('un_greet')===new Date().toDateString())))return;
  var v={};try{v=JSON.parse(get('un_prof_'+USR.p))||{}}catch(e){}
  var h=new Date().getHours(),w=h<12?'Good morning':h<16?'Good afternoon':'Good evening';
- var m=new SpeechSynthesisUtterance(w+', '+String(v.name||USR.n||'').toLowerCase()+'. Welcome to Ungal Nanban.');
+ var m=new SpeechSynthesisUtterance(w+', '+String(v.name||USR.n||'').toLowerCase()+'. Welcome to Oongal Nunbun.');
  m.lang='en-IN';m.rate=0.9;busy=1;
  m.onstart=function(){set('un_greet',new Date().toDateString())};
  m.onend=m.onerror=function(){busy=0};
