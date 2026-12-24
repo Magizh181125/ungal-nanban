@@ -4115,5 +4115,17 @@ window.render=render=function(){base.apply(this,arguments);
 render();
 })();
 </script>
+<script id="un-gate">
+(function(){
+var base=window.render;
+window.render=render=function(){
+ if(window.USR&&!allowed(view)){view='sub';toast(lt(['இதற்கு சந்தா தேவை','Subscription needed','इसके लिए सब्सक्रिप्शन चाहिए']));}
+ base.apply(this,arguments);
+ var t=document.querySelector('[data-security-tile="vehicleSec"]');
+ if(t&&!allowed('vehicleSec')&&t.innerHTML.indexOf('🔒')<0){t.insertAdjacentHTML('beforeend',' 🔒');t.style.opacity='.8';}
+};
+render();
+})();
+</script>
 </body>
 </html>
