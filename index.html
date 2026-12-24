@@ -4305,11 +4305,7 @@ b.type='button';b.className='un-pinp';b.textContent='🔒 '+(has?T3('பூட�
 var o=card.querySelector('#unNavLogout');card.insertBefore(b,o?o.parentNode:null)}return}
 if(view!=='home'||app.classList.contains('un-apps')||app.querySelector('.un-nav-page'))return;
 [].forEach.call(app.querySelectorAll('[onclick="pinSet()"],[onclick="logout()"]'),function(x){if(!x.closest('.mnu'))x.style.display='none'});
-if(app.querySelector('.un-day'))return;var hd=app.querySelector('header');if(!hd)return;
-var t=new Date(),n=Math.floor(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/864e5),d=document.createElement('div'),h=document.createElement('small'),x=document.createElement('div');d.className='un-day';
-if(n%3===2){h.textContent='💡 இன்றைய குறிப்பு';x.textContent=P[Math.floor(n/3)%P.length]}
-else{var k=K[(n-Math.floor((n+1)/3))%K.length];h.textContent='📜 இன்றைய திருக்குறள் · '+k[0];x.style.whiteSpace='pre-line';x.textContent=k[1]+'\n'+k[2]}
-d.append(h,x);hd.style.flexWrap='wrap';hd.appendChild(d)};
+if(window.unWx)unWx(app)};
 render();})();</script>
 <style>/* home: PIN lock & logout are only in Profile */
 #app .mini button[onclick="pinSet()"],#app .mini button[onclick="logout()"],#app .un-toolrow button[onclick="pinSet()"],#app .un-toolrow button[onclick="logout()"]{display:none!important}
@@ -4672,6 +4668,43 @@ if(demo){
  if(app){new MutationObserver(run).observe(app,{childList:true,subtree:true});run();
   setInterval(function(){app.querySelectorAll('.undl').forEach(function(el){if(el.dataset.th!==today())paint(el,today())})},30000)}
 }
+})();
+</script>
+<style>.un-wx{flex:0 0 100%;width:100%;overflow:hidden;margin-top:8px;border-radius:12px}.un-wx-run{display:flex;width:max-content;animation:unwx 14s linear infinite}.un-wx:active .un-wx-run{animation-play-state:paused}@keyframes unwx{to{transform:translateX(-50%)}}.un-wx-c{width:230px;margin-right:8px;box-sizing:border-box;padding:8px 12px;border-radius:12px;background:#0a5fd1;color:#fff;font-size:.85rem;line-height:1.5}.un-wx-c b{display:block;font-size:1.3rem}</style>
+<script>
+(function(){
+var W=null,at=0,key='',busy=false,pos=null,asked=0;
+function icon(c){return c===0?['☀️',T3('தெளிவான வானம்','Clear','साफ़')]:c<4?['⛅',T3('மேகமூட்டம்','Cloudy','बादल')]:c<50?['🌫️',T3('மூடுபனி','Fog','कोहरा')]:c<95?['🌧️',T3('மழை','Rain','बारिश')]:['⛈️',T3('இடியுடன் மழை','Thunderstorm','तूफ़ान')]}
+function json(u){return fetch(u).then(function(r){if(!r.ok)throw Error(r.status);return r.json()})}
+function load(){
+ var d=dist(),k=pos?'gps:'+pos.join(','):d[0];
+ if(busy||(k===key&&Date.now()-at<(W?1800000:60000)))return;
+ busy=true;
+ var where=pos?Promise.resolve(pos):json('https://geocoding-api.open-meteo.com/v1/search?count=1&countryCode=IN&name='+encodeURIComponent(d[5]||d[2])).then(function(j){return [j.results[0].latitude,j.results[0].longitude]});
+ where.then(function(p){return json('https://api.open-meteo.com/v1/forecast?latitude='+p[0]+'&longitude='+p[1]+'&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=auto&forecast_days=2')})
+ .then(function(j){W=j},function(){W=null}).then(function(){key=k;at=Date.now();busy=false;draw();load()});
+}
+function locate(){
+ if(!navigator.geolocation||Date.now()-asked<1800000)return;asked=Date.now();
+ navigator.geolocation.getCurrentPosition(function(g){pos=[g.coords.latitude.toFixed(2),g.coords.longitude.toFixed(2)];load()},function(){pos=null},{timeout:10000,maximumAge:600000});
+}
+function draw(){
+ var box=document.querySelector('#app .un-wx');if(!box)return;
+ var d=dist(),place=key.indexOf('gps:')===0?T3('உங்கள் இடம்','Your location','आपका स्थान'):T3(d[1],d[2],d[2]),cards;
+ function card(t,b,s){return '<div class="un-wx-c">'+t+'<b>'+b+'</b>'+s+'</div>'}
+ if(!W)cards=card('🌦️ '+T3('வானிலை','Weather','मौसम'),'--',at&&!busy?T3('Internet சரிபார்க்கவும்','Check internet','इंटरनेट जाँचें'):T3('ஏற்றுகிறது…','Loading…','लोड हो रहा है…'));
+ else{var c=W.current,y=W.daily,n=icon(c.weather_code),r=Math.round;
+  function day(i,name){var rain=y.precipitation_probability_max[i];return card(name,icon(y.weather_code[i])[0]+' '+r(y.temperature_2m_max[i])+'° / '+r(y.temperature_2m_min[i])+'°',T3('மழை வாய்ப்பு','Rain chance','बारिश')+' '+rain+'%'+(rain>=50?' ☂️':''))}
+  cards=card('📍 '+place+' · '+T3('இப்போது','Now','अभी'),n[0]+' '+r(c.temperature_2m)+'°C',n[1])+day(0,T3('இன்று','Today','आज'))+day(1,T3('நாளை','Tomorrow','कल'))}
+ box.innerHTML='<div class="un-wx-run">'+cards+(W?cards:'')+'</div>';
+ if(!W)box.firstChild.style.animation='none';
+}
+window.unWx=function(app){
+ var hd=app.querySelector('header');if(!hd||hd.querySelector('.un-wx'))return;
+ var d=document.createElement('div');d.className='un-wx';hd.style.flexWrap='wrap';hd.appendChild(d);draw();locate();load();
+};
+setInterval(function(){if(document.querySelector('#app .un-wx')){locate();load()}},60000);
+if(typeof render==='function')render();
 })();
 </script>
 </body>
