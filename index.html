@@ -4813,5 +4813,74 @@ function check(){if(!/^https?:$/.test(location.protocol)||document.hidden)return
 setTimeout(check,3000);setInterval(check,1800000);document.addEventListener('visibilitychange',check);
 })();
 </script>
+
+<style id="un-min-style">
+body.un-home{background:linear-gradient(180deg,#1e88f0 0,#a8dcff 35%,#fff1cf 75%,#ffd08a 100%) fixed!important}
+body.un-home #app header{background:linear-gradient(180deg,#d9141c,#8e0610)!important;border:3px solid #ffd23f;border-radius:20px}
+body.un-home #app label:has(select){background:#ffc4ef;border:3px solid #e32bb0;border-radius:18px;padding:6px 10px}
+body.un-home #app h2.fph{color:#10195c!important}
+body.un-home #app h2.ffh{display:inline-block;background:#ffd23f;border-radius:99px;padding:5px 16px}
+</style>
+<script id="un-min-script">
+(function(){
+function fix(){var app=document.getElementById('app');if(!app||view!=='home'||!window.USR)return;
+var p=app.querySelector('.mini');
+Array.from(app.querySelectorAll('div,button,p')).forEach(function(e){var t=e.textContent.trim();if(t.length<90&&/^(🎁|⭐)/.test(t)&&!e.closest('.mnu,.tile,.mini'))e.style.setProperty('display','none','important')});
+if(p)p.style.setProperty('display','none','important')}
+new MutationObserver(fix).observe(document.getElementById('app'),{childList:true,subtree:true});fix();
+})();
+</script>
+
+<style id="un-news-style">
+.un-news{display:flex;align-items:center;gap:8px;margin:8px 0;padding:8px 10px;border-radius:14px;background:#fff;border:2px solid #c4121a;color:#14213d;overflow:hidden;cursor:pointer}
+.un-news b{flex:none;background:#c4121a;color:#fff;border-radius:8px;padding:2px 8px;font-size:.78rem}
+.un-news div{flex:1;overflow:hidden;white-space:nowrap}
+.un-news span{display:inline-block;padding-left:100%;font-size:.86rem;font-weight:600;animation:unNews 30s linear infinite}
+@keyframes unNews{to{transform:translateX(-100%)}}
+</style>
+<script id="un-news-script">
+(function(){
+function code(){return lang==='en'||lang==='hi'?lang:'ta'}
+function q(){var c=code();return c==='en'?'hl=en-IN&gl=IN&ceid=IN:en':'hl='+c+'&gl=IN&ceid=IN:'+c}
+var D=null,busy=false,last=0;function get(){try{D=JSON.parse(localStorage.getItem('un_news_'+code()))}catch(e){D=null}}
+function text(){return D&&D.list.length?D.list.join('   ●   '):T3('செய்திகளை பெற Internet சரிபார்க்கவும்','Check internet to get news','समाचार के लिए इंटरनेट जाँचें')}
+function paint(){var s=document.querySelector('.un-news span');if(!s)return;var t=text();if(s.textContent!==t){s.textContent=t;s.style.animationDuration=Math.max(20,t.length/6)+'s'}}
+function load(){var c=code();get();paint();if(busy===c||(D&&Date.now()-D.at<1800000))return;busy=c;
+fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent('https://news.google.com/rss?'+q())).then(function(r){return r.json()}).then(function(j){if(j.status!=='ok'||!j.items.length)throw 0;
+try{localStorage.setItem('un_news_'+c,JSON.stringify({at:Date.now(),list:j.items.slice(0,10).map(function(x){return x.title})}))}catch(e){}get();paint()}).catch(function(){}).then(function(){busy=false})}
+function fix(){var app=document.getElementById('app');if(!app||view!=='home'||!window.USR||app.querySelector('.un-news'))return;
+var before=app.querySelector('.mini');if(!before)return;
+var box=document.createElement('div');box.className='un-news';box.innerHTML='<b>'+T3('செய்தி','News','समाचार')+'</b><div><span></span></div>';
+box.onclick=function(){window.open('https://news.google.com/home?'+q(),'_blank')};
+before.parentNode.insertBefore(box,before);load()}
+new MutationObserver(fix).observe(document.getElementById('app'),{childList:true,subtree:true});fix();
+setInterval(load,300000);
+})();
+</script>
+<style>
+.un-rate{display:flex;align-items:center;gap:8px;margin:8px 0;padding:8px 10px;border-radius:14px;background:#fff6c9;border:2px solid #b8860b;color:#14213d;overflow:hidden}
+.un-rate b{flex:none;background:#b8860b;color:#fff;border-radius:8px;padding:2px 8px;font-size:.78rem}
+.un-rate div{flex:1;overflow:hidden;white-space:nowrap}
+.un-rate span{display:inline-block;padding-left:100%;font-size:.86rem;font-weight:700;animation:unRate 18s linear infinite}
+@keyframes unRate{to{transform:translateX(-100%)}}
+</style>
+<script id="un-rate-script">
+(function(){
+/* Google Sheet "Publish to web" CSV link-ஐ கீழே உள்ள '' உள்ளே போடவும் */
+var SHEET='';
+var R={date:'25-12-2026',petrol:'107.77',diesel:'99.55',gold:'11665'};
+try{Object.assign(R,JSON.parse(localStorage.getItem('un_rate')||'{}'))}catch(e){}
+function paint(){var s=document.querySelector('.un-rate span');if(!s)return;
+var t='⛽ '+T3('பெட்ரோல்','Petrol','पेट्रोल')+' ₹'+R.petrol+'  •  '+T3('டீசல்','Diesel','डीज़ल')+' ₹'+R.diesel+'  •  🪙 '+T3('தங்கம் 22K (கிராம்)','Gold 22K (gram)','सोना 22K (ग्राम)')+' ₹'+R.gold+'  •  📍'+T3('சென்னை','Chennai','चेन्नई')+' '+R.date;
+if(s.textContent!==t)s.textContent=t}
+function load(){if(!SHEET)return;fetch(SHEET,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(c){
+c.split(/\r?\n/).forEach(function(l){var m=l.match(/^"?(date|petrol|diesel|gold)"?,"?(.*?)"?$/i);if(m&&m[2])R[m[1].toLowerCase()]=m[2].replace(/[₹,]/g,'').trim()});
+try{localStorage.setItem('un_rate',JSON.stringify(R))}catch(e){}paint()}).catch(function(){})}
+function fix(){var app=document.getElementById('app');if(!app||view!=='home'||!window.USR||app.querySelector('.un-rate'))return;
+var n=app.querySelector('.un-news');if(!n)return;
+var d=document.createElement('div');d.className='un-rate';d.innerHTML='<b>'+T3('விலை','Rate','भाव')+'</b><div><span></span></div>';n.after(d);paint()}
+new MutationObserver(fix).observe(document.getElementById('app'),{childList:true,subtree:true});fix();load();setInterval(load,18e5);
+})();
+</script>
 </body>
 </html>
