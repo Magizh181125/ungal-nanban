@@ -4801,11 +4801,11 @@ var R=render;window.render=render=function(){R.apply(this,arguments);auto()};aut
 
 <script>
 (function(){
-var UN_VER='2026.12.25.1',later='';
+var UN_VER='2026.12.25.2',later='';
 function ask(v){if(document.getElementById('un_up_box')||document.getElementById('alm'))return;var d=document.createElement('div');d.id='un_up_box';d.setAttribute('role','alertdialog');d.style.cssText='position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
 d.innerHTML='<div style="background:#fff;color:#111;border-radius:16px;padding:20px;max-width:340px;width:100%;text-align:center"><p style="font-weight:700">🔄 '+T3('புது update வந்திருக்கு. பண்ணட்டுமா?','A new update is available. Update now?','नया अपडेट आया है। अपडेट करें?')+'</p><button type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#0a7d5a;color:#fff;font:inherit">'+T3('ஆமா, Update பண்ணு','Yes, update','हाँ, अपडेट करें')+'</button><button type="button" style="width:100%;padding:12px;margin-top:8px;border:0;border-radius:10px;background:#eee;color:#111;font:inherit">'+T3('அப்புறம்','Later','बाद में')+'</button></div>';
 document.body.appendChild(d);var b=d.querySelectorAll('button');
-b[0].onclick=async function(){try{if(window.caches){var k=await caches.keys();await Promise.all(k.map(function(x){return caches.delete(x)}))}var r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)await r.update();await fetch(location.pathname,{cache:'reload'})}catch(e){}location.reload()};
+b[0].onclick=async function(){try{var r=await fetch(location.pathname+'?uv='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;if(window.caches){var c=await caches.open('un-app-1');await c.put(location.origin+location.pathname,r)}location.reload()}catch(e){toast(T3('Internet இல்லை. பிறகு update பண்ணுங்க.','No internet. Update later.','इंटरनेट नहीं है। बाद में अपडेट करें।'));d.remove()}};
 b[1].onclick=function(){later=v;d.remove()}}
 function check(){if(!/^https?:$/.test(location.protocol)||document.hidden)return;fetch(location.pathname+'?uv='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(/var UN_VER='([0-9.]+)'/);if(m&&m[1]!==UN_VER&&m[1]!==later)ask(m[1])}).catch(function(){})}
 setTimeout(check,3000);setInterval(check,1800000);document.addEventListener('visibilitychange',check);
