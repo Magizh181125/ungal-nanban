@@ -126,6 +126,7 @@ html,body{width:100%;min-width:0;overflow-x:hidden}*{box-sizing:border-box}#app{
 </style>
 
 <script async src="https://docs.opencv.org/4.x/opencv.js"></script>
+<style id="unHold">#app{visibility:hidden}</style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
@@ -5114,5 +5115,6 @@ window.unBillView=function(b,edit){
 };
 })();
 </script>
+<script>setTimeout(function(){var h=document.getElementById('unHold');if(h)h.remove()},400)</script>
 </body>
 </html>
