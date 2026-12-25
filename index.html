@@ -126,9 +126,8 @@ html,body{width:100%;min-width:0;overflow-x:hidden}*{box-sizing:border-box}#app{
 </style>
 
 <script async src="https://docs.opencv.org/4.x/opencv.js"></script>
-<style id="unHold">html{background:#FDEEDD!important}body{visibility:hidden}</style>
-<script>(function(){var l=document.querySelector('link[rel="apple-touch-icon"]');
-if(l)document.getElementById('unHold').textContent+='html{background:#FDEEDD url("'+l.href+'") center/66vw no-repeat fixed!important;min-height:100%}'})();</script>
+
+
 </head>
 <body>
 <div class="wrap" id="app"></div>
@@ -5143,13 +5142,7 @@ window.unBillView=function(b,edit){
 };
 })();
 </script>
-<script>
-(function(){var t,done=false,o=new MutationObserver(wait);
-function show(){if(done)return;done=true;o.disconnect();var h=document.getElementById('unHold');if(h)h.remove()}
-function wait(){clearTimeout(t);t=setTimeout(show,900)}
-o.observe(document.getElementById('app'),{childList:true,subtree:true});
-wait();setTimeout(show,4000)})();
-</script>
+
 <style>#unBar{display:flex;gap:8px;margin:14px 0}#unBar button{flex:1;padding:13px 4px;border:0;border-radius:12px;background:#14213D;color:#fff;font:inherit}.unOff{display:none!important}
 #unChart{margin:12px 0;padding:12px;border:1px solid #8885;border-radius:12px}#unChart div{display:grid;grid-template-columns:5em 1fr auto;gap:8px;align-items:center;margin:6px 0}#unChart i{display:block;height:14px;border-radius:4px;background:#2a7de1;-webkit-print-color-adjust:exact;print-color-adjust:exact}</style>
 <script>
