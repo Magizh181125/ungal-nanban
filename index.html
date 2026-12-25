@@ -4379,13 +4379,15 @@ patch();
 var $=function(i){return document.getElementById(i)},X=function(a,b){return T3(a,b,b)};
 function db(mode,fn){return new Promise(function(ok,no){var r=indexedDB.open('un_locker2',1);r.onupgradeneeded=function(){r.result.createObjectStore('d',{keyPath:'id'})};r.onerror=no;r.onsuccess=function(){var t=r.result.transaction('d',mode),q=fn(t.objectStore('d'));t.oncomplete=function(){r.result.close();ok(q.result)};t.onerror=t.onabort=no}})}
 function old(){try{return JSON.parse(localStorage.getItem('un_locked_docs')||'[]')}catch(e){return[]}}
-async function all(){return old().concat(await db('readonly',function(s){return s.getAll()}))}
+async function all(){var d=[];try{d=await db('readonly',function(s){return s.getAll()})}catch(e){}return old().concat(d)}
 function un(v){return typeof v==='string'?Uint8Array.from(atob(v),function(c){return c.charCodeAt(0)}):v}
 async function key(p,salt){var b=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:180000,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function list(){var a=await all(),box=$('kl');if(!box)return;box.textContent=a.length?'':X('இன்னும் ஆவணங்கள் இல்லை','No documents yet');a.forEach(function(x){var d=document.createElement('div');d.style.cssText='display:flex;gap:8px;align-items:center;padding:8px 0';var n=document.createElement('span');n.textContent='🔐 '+x.name;n.style.cssText='flex:1;overflow-wrap:anywhere';d.appendChild(n);[['🔓',function(){open1(x)}],['✕',function(){del(x)}]].forEach(function(b){var e=document.createElement('button');e.className='add';e.textContent=b[0];e.onclick=b[1];d.appendChild(e)});box.appendChild(d)})}
-window.kSave=async function(){var p=$('kp').value,f=$('kf').files[0];if(p.length<8||!f){toast(X('8+ எழுத்து Password, கோப்பு தேவை','Need 8+ character password and a file'));return}
-if(!window.crypto||!crypto.subtle){toast('HTTPS link-ல் திறக்கவும்');return}
-try{var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),data=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},await key(p,salt),await f.arrayBuffer());await db('readwrite',function(s){return s.put({id:Date.now(),name:f.name,type:f.type||'application/octet-stream',salt:salt,iv:iv,data:data})});$('kf').value='';toast(X('சேமிக்கப்பட்டது','Saved'));list()}catch(e){toast(X('சேமிக்க முடியவில்லை','Could not save'))}};
+function kMsg(m){var e=$('un_km');if(!e){e=document.createElement('p');e.id='un_km';e.style.cssText='font-weight:700;color:#b3261e';$('kl').before(e)}e.textContent=m;toast(m)}
+window.kSave=async function(){var p=$('kp').value,f=$('kf').files[0];if(p.length<8||!f){kMsg(X('8+ எழுத்து Password, கோப்பு தேவை','Need 8+ character password and a file'));return}
+if(!window.crypto||!crypto.subtle){kMsg('HTTPS link-ல் திறக்கவும் (இந்த முறையில் திறந்தால் encryption ஓடாது)');return}
+kMsg(X('Encrypt ஆகிறது…','Encrypting…'));
+try{var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),data=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},await key(p,salt),await f.arrayBuffer());var rec={id:Date.now(),name:f.name,type:f.type||'application/octet-stream',salt:salt,iv:iv,data:data};try{await db('readwrite',function(s){return s.put(rec)})}catch(dbe){var bytes64=function(b){var u=new Uint8Array(b),t=String(),i;for(i=0;i<u.length;i+=0x8000)t+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(t)};var a=old();rec.salt=bytes64(salt);rec.iv=bytes64(iv);rec.data=bytes64(data);a.push(rec);localStorage.setItem('un_locked_docs',JSON.stringify(a))}$('kf').value='';kMsg(X('✓ சேமிக்கப்பட்டது','✓ Saved'));list()}catch(e){kMsg(X('சேமிக்க முடியவில்லை','Could not save')+' ('+((e&&(e.name||e.type))||'error')+')')}};
 async function open1(x){var p=$('kp').value,v=$('kv');if(!p){toast(X('மேலே Password டைப் செய்து 🔓 அழுத்தவும்','Type the password above, then press 🔓'));$('kp').focus();return}
 try{var plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:un(x.iv)},await key(p,un(x.salt)),un(x.data)),file=new File([plain],x.name,{type:x.type}),u=URL.createObjectURL(file);v.textContent='';
 if(/^image\//.test(x.type)){var i=new Image();i.src=u;i.style.width='100%';v.appendChild(i)}
@@ -4765,7 +4767,8 @@ var R=render;
 function mount(){var a=document.getElementById('app');if(!a||view!=='imgx'||!USR||a.querySelector('#ns'))return;
 var h=a.querySelector('h2'),from=h;while(from&&from.parentNode!==a)from=from.parentNode;
 var kids=[].slice.call(a.children),i=from?kids.indexOf(from)+1:(a.querySelector('.back')?1:0);
-kids.slice(i).forEach(function(k){k.remove()});a.appendChild(root)}
+var old=document.createElement('details');old.innerHTML='<summary style="padding:14px 0;font-weight:700">🧰 '+T3('பழைய கருவிகள் (resize, KB, PNG)','Old tools (resize, KB, PNG)','पुराने टूल')+'</summary>';
+kids.slice(i).forEach(function(k){old.appendChild(k)});a.appendChild(root);a.appendChild(old)}
 window.render=render=function(){R.apply(this,arguments);mount()};mount();
 })();
 </script>
