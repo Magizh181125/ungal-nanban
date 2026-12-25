@@ -4840,25 +4840,6 @@ new MutationObserver(fix).observe(document.getElementById('app'),{childList:true
 .un-news span{display:inline-block;padding-left:100%;font-size:.86rem;font-weight:600;animation:unNews 30s linear infinite}
 @keyframes unNews{to{transform:translateX(-100%)}}
 </style>
-<script id="un-news-script">
-(function(){
-function code(){return lang==='en'||lang==='hi'?lang:'ta'}
-function q(){var c=code();return c==='en'?'hl=en-IN&gl=IN&ceid=IN:en':'hl='+c+'&gl=IN&ceid=IN:'+c}
-var D=null,busy=false,last=0;function get(){try{D=JSON.parse(localStorage.getItem('un_news_'+code()))}catch(e){D=null}}
-function text(){return D&&D.list.length?D.list.join('   ●   '):T3('செய்திகளை பெற Internet சரிபார்க்கவும்','Check internet to get news','समाचार के लिए इंटरनेट जाँचें')}
-function paint(){var s=document.querySelector('.un-news span');if(!s)return;var t=text();if(s.textContent!==t){s.textContent=t;s.style.animationDuration=Math.max(20,t.length/6)+'s'}}
-function load(){var c=code();get();paint();if(busy===c||(D&&Date.now()-D.at<1800000))return;busy=c;
-fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent('https://news.google.com/rss?'+q())).then(function(r){return r.json()}).then(function(j){if(j.status!=='ok'||!j.items.length)throw 0;
-try{localStorage.setItem('un_news_'+c,JSON.stringify({at:Date.now(),list:j.items.slice(0,10).map(function(x){return x.title})}))}catch(e){}get();paint()}).catch(function(){}).then(function(){busy=false})}
-function fix(){var app=document.getElementById('app');if(!app||view!=='home'||!window.USR||app.querySelector('.un-news'))return;
-var before=app.querySelector('.mini');if(!before)return;
-var box=document.createElement('div');box.className='un-news';box.innerHTML='<b>'+T3('செய்தி','News','समाचार')+'</b><div><span></span></div>';
-box.onclick=function(){window.open('https://news.google.com/home?'+q(),'_blank')};
-before.parentNode.insertBefore(box,before);load()}
-new MutationObserver(fix).observe(document.getElementById('app'),{childList:true,subtree:true});fix();
-setInterval(load,300000);
-})();
-</script>
 <style>
 .un-rate{display:flex;align-items:center;gap:8px;margin:8px 0;padding:8px 10px;border-radius:14px;background:#fff6c9;border:2px solid #b8860b;color:#14213d;overflow:hidden}
 .un-rate b{flex:none;background:#b8860b;color:#fff;border-radius:8px;padding:2px 8px;font-size:.78rem}
@@ -4879,8 +4860,8 @@ function load(){if(!SHEET)return;fetch(SHEET,{cache:'no-store'}).then(function(r
 c.split(/\r?\n/).forEach(function(l){var m=l.match(/^"?(date|petrol|diesel|gold)"?,"?(.*?)"?$/i);if(m&&m[2])R[m[1].toLowerCase()]=m[2].replace(/[₹,]/g,'').trim()});
 try{localStorage.setItem('un_rate',JSON.stringify(R))}catch(e){}paint()}).catch(function(){})}
 function fix(){var app=document.getElementById('app');if(!app||view!=='home'||!window.USR||app.querySelector('.un-rate'))return;
-var n=app.querySelector('.un-news');if(!n)return;
-var d=document.createElement('div');d.className='un-rate';d.innerHTML='<b>'+T3('விலை','Rate','भाव')+'</b><div><span></span></div>';n.after(d);paint()}
+var n=app.querySelector('.mini');if(!n)return;
+var d=document.createElement('div');d.className='un-rate';d.innerHTML='<b>'+T3('விலை','Rate','भाव')+'</b><div><span></span></div>';n.parentNode.insertBefore(d,n);paint()}
 new MutationObserver(fix).observe(document.getElementById('app'),{childList:true,subtree:true});fix();load();setInterval(load,18e5);
 })();
 </script>
@@ -5328,22 +5309,3 @@ NV.wfc=function(){
 #app .un-wx,
 #app .un-news { display: none !important; }
 </style>
-<script id="un-home-weather-news-cleanup-script">
-(function () {
-  function removeHomeWeatherNews() {
-    if (typeof view !== 'undefined' && view !== 'home') return;
-    var app = document.getElementById('app');
-    if (!app) return;
-    app.querySelectorAll('.un-wx, .un-news').forEach(function (el) { el.remove(); });
-  }
-  var app = document.getElementById('app');
-  if (app) {
-    new MutationObserver(removeHomeWeatherNews).observe(app, { childList: true, subtree: true });
-    removeHomeWeatherNews();
-  }
-  if (typeof render === 'function') {
-    var originalRender = render;
-    render = function () { originalRender(); removeHomeWeatherNews(); };
-  }
-})();
-</script>
