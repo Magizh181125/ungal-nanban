@@ -126,7 +126,9 @@ html,body{width:100%;min-width:0;overflow-x:hidden}*{box-sizing:border-box}#app{
 </style>
 
 <script async src="https://docs.opencv.org/4.x/opencv.js"></script>
-<style id="unHold">body{visibility:hidden}</style>
+<style id="unHold">html{background:#FDEEDD!important}body{visibility:hidden}</style>
+<script>(function(){var l=document.querySelector('link[rel="apple-touch-icon"]');
+if(l)document.getElementById('unHold').textContent+='html{background:#FDEEDD url("'+l.href+'") center/66vw no-repeat fixed!important;min-height:100%}'})();</script>
 </head>
 <body>
 <div class="wrap" id="app"></div>
