@@ -1425,17 +1425,21 @@ document.addEventListener('pointerdown',function(){try{if(!AC)AC=new (window.Aud
 function beep(){try{if(navigator.vibrate)navigator.vibrate([400,200,400]);if(!AC)return;[0,.25,.5].forEach(function(w){var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+w;o.type='square';o.frequency.value=880;g.gain.value=.3;o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.18)})}catch(e){}}
 function hm(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
 function mins(t){return +t.slice(0,2)*60+ +t.slice(3)}
+function kdVoice(x){var n=x.n,a=x.a,g=x.k==='g',o=x.o,now=x.due===today();
+return T3('கடன் நினைவூட்டல். '+(g?n+' உங்களுக்கு '+a+' ரூபாய் தர வேண்டும்.':'நீங்கள் '+n+' என்பவருக்கு '+a+' ரூபாய் தர வேண்டும்.')+(o?' குறிப்பு: '+o+'.':'')+(now?' திருப்பி தர வேண்டிய நாள் இன்று.':' திருப்பி தர வேண்டிய நாள் கடந்துவிட்டது.'),
+'Debt reminder. '+(g?n+' owes you '+a+' rupees.':'You owe '+n+' '+a+' rupees.')+(o?' Note: '+o+'.':'')+(now?' It is due today.':' It is overdue.'),
+'उधार रिमाइंडर। '+(g?n+' से आपको '+a+' रुपये लेने हैं।':'आपको '+n+' को '+a+' रुपये देने हैं।')+(o?' नोट: '+o+'।':'')+(now?' आज आखिरी तारीख है।':' तारीख निकल चुकी है।'))}
 function alDue(){var d=today(),n=hm(),o=[];
 jg('un_rem').forEach(function(x){var t=x.t||'09:00';if(x.d<d||(x.d===d&&t<=n))o.push({k:'r'+x.i+'|'+x.d+'|'+d,s:'⏰ '+x.n});else if(x.bf&&x.d>d&&addDays(x.d,-x.bf)<=d&&t<=n)o.push({k:'r'+x.i+'|'+x.d+'|pre',s:'⏰ '+x.n+' — '+x.d})});
 jg('un_med').forEach(function(x){if(!medLive(x))return;x.t.forEach(function(t){var late=mins(n)-mins(t);if(late>=0&&late<=60&&(x.got[d]||[]).indexOf(t)<0)o.push({k:'m'+x.i+'|'+t+'|'+d,s:'💊 '+x.n+' — '+t})})});
-jg('un_kdn').forEach(function(x){var t=x.t||'09:00';if(x.due&&(x.due<d||(x.due===d&&t<=n)))o.push({k:'k'+x.i+'|'+d,s:(x.k==='g'?'💰 ':'💸 ')+x.n+' — '+money(x.a),id:x.k==='g'?x.i:0})});
+jg('un_kdn').forEach(function(x){var t=x.t||'09:00';if(x.due&&(x.due<d||(x.due===d&&t<=n)))o.push({k:'k'+x.i+'|'+d,s:(x.k==='g'?'💰 ':'💸 ')+x.n+' — '+money(x.a),v:kdVoice(x),id:x.k==='g'?x.i:0})});
 return o}
 function remSpeak(){var S=window.speechSynthesis;if(!S||!G2('alm'))return;try{if(localStorage.getItem('un_voice')==='off')return}catch(e){}
 var say=function(t,l){t=t.replace(/\b([01]?\d|2[0-3]):([0-5]\d)\b/g,function(z,h,mm){h=+h;var x=h%12||12;
 if(l==='ta-IN')return (h<12?'காலை ':h<16?'மதியம் ':h<19?'மாலை ':'இரவு ')+x+(mm==='00'?' மணி':' மணி '+(+mm)+' நிமிடம்');
 if(l==='hi-IN')return (h<12?'सुबह ':h<16?'दोपहर ':h<19?'शाम ':'रात ')+x+(mm==='00'?' बजे':' बजकर '+(+mm)+' मिनट');
 return x+(mm==='00'?'':(mm<'10'?' oh '+(+mm):' '+mm))+(h<12?' A M':' P M')});var m=new SpeechSynthesisUtterance(t);m.lang=l;m.rate=0.9;S.speak(m)};S.cancel();say('You have a reminder.','en-IN');
-ALQ.forEach(function(x){var t=x.s.replace(/[\u2600-\u27BF]|[\uD800-\uDFFF]|\uFE0F/g,'').trim();say(t,/[\u0B80-\u0BFF]/.test(t)?'ta-IN':/[\u0900-\u097F]/.test(t)?'hi-IN':'en-IN')})}
+ALQ.forEach(function(x){if(x.v){say(x.v,{ta:'ta-IN',en:'en-IN',hi:'hi-IN'}[lang]||'ta-IN');return}var t=x.s.replace(/[\u2600-\u27BF]|[\uD800-\uDFFF]|\uFE0F/g,'').trim();say(t,/[\u0B80-\u0BFF]/.test(t)?'ta-IN':/[\u0900-\u097F]/.test(t)?'hi-IN':'en-IN')})}
 function alTick(){if(!USR||G2('alm')||!allowed('rem'))return;var rung=jg('un_rung'),q=alDue().filter(function(x){return rung.indexOf(x.k)<0});if(!q.length)return;
 ALQ=q;js('un_rung',rung.concat(q.map(function(x){return x.k})).slice(-300));
 var v=document.createElement('div');v.id='alm';v.setAttribute('role','alertdialog');v.style.cssText='position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:16px';
@@ -4708,6 +4712,87 @@ window.unWx=function(app){
 setInterval(function(){if(document.querySelector('#app .un-wx'))load()},60000);
 addEventListener('online',function(){at=0;load()});
 if(typeof render==='function')render();
+})();
+</script>
+
+<style>#ns button,#ns select,#ns .pick{font:inherit;padding:11px;border-radius:10px;border:1px solid #bbb;background:#f4f4f6;color:#14213d}
+#ns .pick,#ns .full{display:block;width:100%;box-sizing:border-box;text-align:center;margin:8px 0;background:#3346d3;color:#fff;border:0}
+#ns canvas{display:block;margin:8px auto;max-width:100%;max-height:60vh;touch-action:none;border:1px solid #999}
+#ns_bgs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#ns #ns_bgs button{aspect-ratio:1;padding:0}#ns #ns_bgs .on{outline:3px solid #3346d3}
+#ns .r{display:flex;gap:6px}#ns .r>*{flex:1}#ns input[type=range]{width:100%}#ns input[type=number]{width:80px;padding:9px}</style>
+<script>
+(function(){
+
+var root=document.createElement('div');root.id='ns';root.innerHTML="<label class=\"pick\">🖼️ போட்டோ upload<input id=\"ns_file\" type=\"file\" accept=\"image/*\" hidden><\/label>\n<button class=\"full\" id=\"ns_ai\">✨ AI: ஆள் படத்தின் background நீக்கு<\/button><button class=\"full\" id=\"ns_ai2\">✨ AI: பொருள் / மற்ற படம்<\/button><div id=\"ns_msg\"><\/div>\n<canvas id=\"ns_cv\"><\/canvas>\n<div class=\"r\" id=\"ns_md\"><button data-m=\"\">✋ நகர்த்து<\/button><button data-m=\"e\">🧽 அழி<\/button><button data-m=\"r\">🖌️ திரும்ப கொண்டு வா<\/button><\/div>\n<label>Brush அளவு<input type=\"range\" id=\"ns_bs\" min=\"5\" max=\"80\" value=\"25\"><\/label>\n<div>👆 விரலால் நகர்த்தவும்; இரண்டு விரலால் zoom<\/div>\n<label>Zoom<input type=\"range\" id=\"ns_zm\" min=\"20\" max=\"400\" value=\"100\"><\/label>\n<label>சுழற்று<input type=\"range\" id=\"ns_rt\" min=\"-180\" max=\"180\" value=\"0\"><\/label>\n<button class=\"full\" id=\"ns_reset\">↺ Reset<\/button>\n<h3>Size<\/h3><select id=\"ns_sz\" style=\"width:100%\"><\/select>\n<div id=\"ns_cus\" hidden>W <input type=\"number\" id=\"ns_cw\" value=\"1000\"> H <input type=\"number\" id=\"ns_ch\" value=\"1000\"> px<\/div>\n<h3>Studio background (20)<\/h3><div id=\"ns_bgs\"><\/div>\n<h3>Save<\/h3><div class=\"r\"><button id=\"ns_save\">💾 Gallery<\/button><button id=\"ns_wa\">🟢 WhatsApp<\/button><\/div>\n";
+var $=function(i){return root.querySelector('#ns_'+i)},cv=$('cv'),img=null,orig=null,file=null,mode='',z=1,rot=0,ox=0,oy=0,bg=0;
+var SZ=[['Passport 35×45 mm',413,531],['Stamp 20×25 mm',236,295],['Visa 2×2 inch',600,600],['DP 1:1',1080,1080],['Instagram 4:5',1080,1350],['Status 9:16',1080,1920],['YouTube 16:9',1280,720],['4×6 inch print',1200,1800],['5×7 inch print',1500,2100],['A4',2480,3508],['விருப்ப அளவு',0,0]];
+SZ.forEach(function(s,i){$('sz').add(new Option(s[0],i))});
+var BG=[['#ffffff'],['#f2f2f2','#bdbdbd'],['#9e9e9e','#424242'],['#555555','#0d0d0d'],['#4a90e2'],['#8ec5fc','#1e5aa8'],['#2b5876','#0b1f33'],['#c62828'],['#ff6a6a','#6d0f0f'],['#fbe9d0','#c9a57a'],['#a1785c','#3e2a1e'],['#c8e6c9','#2e7d32'],['#1d976c','#0b3d2e'],['#e1bee7','#6a1b9a'],['#ffd1dc','#d81b60'],['#fff3b0','#f29f05'],['#ffecd2','#fc8a6a'],['#80deea','#006978'],['#3a1c71','#12082b'],['#d4af37','#4a3506']];
+function paintBg(x,W,H,i){var c=BG[i],f=c[0];if(c[1]){f=x.createRadialGradient(W/2,H*.38,0,W/2,H*.45,Math.max(W,H)*.8);f.addColorStop(0,c[0]);f.addColorStop(1,c[1])}x.fillStyle=f;x.fillRect(0,0,W,H)}
+BG.forEach(function(c,i){var b=document.createElement('button');b.setAttribute('aria-label','Background '+(i+1));b.style.background=c[1]?'radial-gradient(circle,'+c[0]+','+c[1]+')':c[0];b.onclick=function(){bg=i;[].forEach.call($('bgs').children,function(e,j){e.className=j===i?'on':''});draw()};$('bgs').append(b)});
+function size(){var s=SZ[$('sz').value];if(s[1])return [s[1],s[2]];var f=function(i){return Math.max(50,Math.min(4000,+$(i).value||1000))};return [f('cw'),f('ch')]}
+function draw(){var s=size(),W=s[0],H=s[1],x=cv.getContext('2d');cv.width=W;cv.height=H;paintBg(x,W,H,bg);if(!img)return;var k=Math.max(W/img.width,H/img.height)*z;x.translate(W/2+ox*W,H/2+oy*H);x.rotate(rot*Math.PI/180);x.imageSmoothingQuality='high';x.drawImage(img,-img.width*k/2,-img.height*k/2,img.width*k,img.height*k);x.setTransform(1,0,0,1,0,0)}
+function reset(){z=1;rot=ox=oy=0;$('zm').value=100;$('rt').value=0;draw()}
+function copy(i){var k=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c}
+function load(b,then,cut){var i=new Image();i.onload=function(){img=copy(i);if(!cut)orig=copy(i);draw();if(then)then()};i.onerror=function(){$('msg').textContent='படம் திறக்கவில்லை'};i.src=URL.createObjectURL(b)}
+$('file').onchange=function(e){var f=e.target.files[0];if(f){file=f;$('msg').textContent='';load(f,reset)}};
+async function ai(kind){if(!orig){$('msg').textContent='முதலில் போட்டோ upload செய்யவும்';return}var src=file;$('ai').disabled=$('ai2').disabled=true;$('msg').textContent='நீக்குகிறது… முதல் முறை நேரமாகும்';
+try{var m=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm'),inp=await new Promise(function(ok){orig.toBlob(ok,'image/png')}),out=await(m.removeBackground||m.default)(inp,{model:kind==='p'?'isnet':'isnet_fp16'});
+if(src===file)load(out,function(){$('msg').textContent='✓ முடிந்தது. மீதம் இருந்தால் 🧽 அழி; அதிகம் போயிருந்தால் 🖌️ பயன்படுத்தவும்'},true)}
+catch(e){$('msg').textContent='AI ஓடவில்லை. Internet சரிபார்த்து, Chrome-ல் திறக்கவும்.'}$('ai').disabled=$('ai2').disabled=false}
+$('ai').onclick=function(){ai('p')};$('ai2').onclick=function(){ai('o')};
+function setMode(m){mode=m;[].forEach.call($('md').children,function(b){b.style.outline=b.dataset.m===m?'3px solid #3346d3':''})}
+[].forEach.call($('md').children,function(b){b.onclick=function(){setMode(b.dataset.m)}});setMode('');
+function brush(e){if(!img)return;var r=cv.getBoundingClientRect(),q=cv.width/r.width,W=cv.width,H=cv.height,k=Math.max(W/img.width,H/img.height)*z,a=-rot*Math.PI/180,dx=(e.clientX-r.left)*q-W/2-ox*W,dy=(e.clientY-r.top)*q-H/2-oy*H,
+x=(dx*Math.cos(a)-dy*Math.sin(a))/k+img.width/2,y=(dx*Math.sin(a)+dy*Math.cos(a))/k+img.height/2,g=img.getContext('2d');
+g.save();g.beginPath();g.arc(x,y,$('bs').value*q/k,0,7);if(mode==='e'){g.globalCompositeOperation='destination-out';g.fill()}else{g.clip();g.clearRect(0,0,img.width,img.height);g.drawImage(orig,0,0)}g.restore();draw()}
+$('zm').oninput=function(){z=this.value/100;draw()};$('rt').oninput=function(){rot=+this.value;draw()};$('reset').onclick=reset;
+$('sz').onchange=function(){$('cus').hidden=!!SZ[this.value][1];draw()};$('cw').onchange=$('ch').onchange=draw;
+var pt={};
+cv.onpointerdown=function(e){cv.setPointerCapture(e.pointerId);pt[e.pointerId]=[e.clientX,e.clientY];if(mode)brush(e)};
+cv.onpointermove=function(e){var p=pt[e.pointerId];if(!p)return;if(mode){brush(e);return}var ids=Object.keys(pt),r=cv.getBoundingClientRect();
+if(ids.length>1){var o=pt[ids.filter(function(i){return i!=e.pointerId})[0]],a=Math.hypot(p[0]-o[0],p[1]-o[1]),n=Math.hypot(e.clientX-o[0],e.clientY-o[1]);if(a>0){z=Math.max(.2,Math.min(4,z*n/a));$('zm').value=z*100}}
+else{ox+=(e.clientX-p[0])/r.width;oy+=(e.clientY-p[1])/r.height}pt[e.pointerId]=[e.clientX,e.clientY];draw()};
+cv.onpointerup=cv.onpointercancel=function(e){delete pt[e.pointerId]};
+function out(){var d=atob(cv.toDataURL('image/jpeg',.95).split(',')[1]),a=new Uint8Array(d.length);for(var i=0;i<d.length;i++)a[i]=d.charCodeAt(i);return new File([a],'studio-photo.jpg',{type:'image/jpeg'})}
+function save(){var a=document.createElement('a');a.href=URL.createObjectURL(out());a.download='studio-photo.jpg';document.body.append(a);a.click();a.remove()}
+function share(){if(!img){$('msg').textContent='முதலில் போட்டோ upload செய்யவும்';return}var f=out();if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(){});else{save();$('msg').textContent='படம் download ஆனது. WhatsApp-ல் attach செய்யவும்.'}}
+$('save').onclick=function(){if(img)save();else $('msg').textContent='முதலில் போட்டோ upload செய்யவும்'};
+$('wa').onclick=share;
+draw();
+
+var R=render;
+function mount(){var a=document.getElementById('app');if(!a||view!=='imgx'||!USR||a.querySelector('#ns'))return;
+var h=a.querySelector('h2'),from=h;while(from&&from.parentNode!==a)from=from.parentNode;
+var kids=[].slice.call(a.children),i=from?kids.indexOf(from)+1:(a.querySelector('.back')?1:0);
+kids.slice(i).forEach(function(k){k.remove()});a.appendChild(root)}
+window.render=render=function(){R.apply(this,arguments);mount()};mount();
+})();
+</script>
+
+<script>
+(function(){
+var LL={ariyalur:[11.14,79.08],chengalpattu:[12.69,79.98],chennai:[13.08,80.27],coimbatore:[11.02,76.96],cuddalore:[11.75,79.77],dharmapuri:[12.13,78.16],dindigul:[10.36,77.98],erode:[11.34,77.72],kallakurichi:[11.74,78.96],kancheepuram:[12.83,79.70],kanniyakumari:[8.18,77.43],karur:[10.96,78.08],krishnagiri:[12.52,78.21],madurai:[9.93,78.12],mayiladuthurai:[11.10,79.65],nagapattinam:[10.77,79.84],namakkal:[11.22,78.17],nilgiris:[11.41,76.70],perambalur:[11.23,78.88],pudukkottai:[10.38,78.82],ramanathapuram:[9.37,78.83],ranipet:[12.93,79.33],salem:[11.66,78.15],sivaganga:[9.85,78.48],tenkasi:[8.96,77.32],thanjavur:[10.79,79.14],theni:[10.01,77.48],thoothukudi:[8.76,78.13],tiruchirappalli:[10.79,78.70],tirunelveli:[8.71,77.76],tirupathur:[12.50,78.57],tiruppur:[11.11,77.34],tiruvallur:[13.14,79.91],tiruvannamalai:[12.23,79.07],tiruvarur:[10.77,79.64],vellore:[12.92,79.13],viluppuram:[11.94,79.49],virudhunagar:[9.58,77.96]};
+var msg='',pend='',busy=false,at='',last=0,warned=0,tries=0;
+function speak(){var S=window.speechSynthesis;if(!pend||!S||S.speaking||S.pending||document.getElementById('alm'))return;try{if(localStorage.getItem('un_voice')==='off')return}catch(e){}
+var t=pend,u=new SpeechSynthesisUtterance(t);u.lang={ta:'ta-IN',en:'en-IN',hi:'hi-IN'}[lang]||'ta-IN';u.rate=0.9;u.onend=function(){if(pend===t)pend=''};S.speak(u)}
+function hide(){var b=document.getElementById('un_rb');if(b)b.remove()}
+function show(){hide();var b=document.createElement('div');b.id='un_rb';b.style.cssText='position:fixed;left:8px;right:8px;bottom:104px;z-index:998;padding:10px 12px;border-radius:12px;color:#fff;background:#b3261e;box-shadow:0 2px 10px rgba(0,0,0,.3)';
+b.textContent='🌧️ '+msg;var x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Close');x.style.cssText='float:right;margin-left:8px;padding:8px 14px;border:0;border-radius:8px';x.onclick=function(){pend='';hide();if(window.speechSynthesis)speechSynthesis.cancel()};b.prepend(x);document.body.appendChild(b)}
+function set(m,w){msg=m;var now=Date.now();if(w){if(now-warned<1800000&&!tries)return;warned=now;show();pend=m}else{hide();if(tries)pend=m}tries=0;speak()}
+function read(d,now){var m=d.minutely_15,i;for(i=0;i<m.time.length;i++)if(m.time[i]>now&&m.precipitation[i]>=0.1){var min=Math.round((m.time[i]-900-now)/60);if(min>30)break;
+return set(min<=0?T3('எச்சரிக்கை! இப்போது மழை பெய்ய வாய்ப்பு. குடை எடுத்துக்கொள்ளுங்கள்.','Alert! Rain is likely now. Take an umbrella.','चेतावनी! अभी बारिश हो सकती है। छाता लें।'):T3('எச்சரிக்கை! இன்னும் சுமார் '+min+' நிமிடத்தில் மழை வர வாய்ப்பு.','Alert! Rain is likely in about '+min+' minutes.','चेतावनी! लगभग '+min+' मिनट में बारिश हो सकती है।'),true)}
+var h=d.hourly,later=h.time.some(function(t,j){return t>now&&h.precipitation[j]>=0.1});
+set(later?T3('அடுத்த 30 நிமிடத்தில் மழை இல்லை. பிறகு இன்று மழை வர வாய்ப்பு உள்ளது.','No rain in the next 30 minutes. Rain is possible later today.','अगले 30 मिनट बारिश नहीं। बाद में हो सकती है।'):T3('இன்று இனி மழைக்கு வாய்ப்பு இல்லை.','No more rain expected today.','आज अब बारिश की संभावना नहीं।'))}
+var at;function update(){if(busy||!USR)return;busy=true;at=dist()[0];last=Date.now();var p=LL[at];
+fetch('https://api.open-meteo.com/v1/forecast?latitude='+p[0]+'&longitude='+p[1]+'&minutely_15=precipitation&forecast_minutely_15=8&hourly=precipitation&forecast_days=1&timeformat=unixtime&timezone=auto').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){read(d,Date.now()/1000)}).catch(function(){last=0}).then(function(){busy=false})}
+function open_(){tries=1;warned=0;update()}
+function auto(){if(!USR)return;if(!at)open_();else if(at!==dist()[0])open_()}
+setInterval(function(){if(USR&&!document.hidden&&Date.now()-last>300000)update()},60000);
+setInterval(speak,3000);
+document.addEventListener('pointerup',speak);
+var hid=0;document.addEventListener('visibilitychange',function(){if(document.hidden)hid=Date.now();else if(hid&&Date.now()-hid>600000)open_()});
+var R=render;window.render=render=function(){R.apply(this,arguments);auto()};auto();
 })();
 </script>
 </body>
