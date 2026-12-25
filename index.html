@@ -1248,7 +1248,7 @@ inp('bk',T('ஒரு பை எடை kg (மூட்டை என்றால
 inp('bpr',T('விலை (₹)','Price (₹)'),'','',num)+'<button type="button" class="add" onclick="billAdd()">'+u.badd+'</button>'+
 inp('bd',u.bdisc,BL.disc||'','bds(this.value)',num)+inp('bt','GST (%)',BX.gst||'',"bxSet('gst',this.value)",num)+
 '<select aria-label="Payment" onchange="bxSet(\'pay\',this.value)">'+['Cash','UPI','Card','Credit'].map(function(x){return opt(x,x,BX.pay)}).join('')+'</select></form><button type="button" class="add noprint" style="width:100%;margin:8px 0" onclick="bnew()">'+u.bnew+'</button><div id="bv"></div>'+
-'<div class="noprint" style="display:flex;gap:8px;margin-top:10px"><button type="button" class="add" style="flex:1" onclick="window.print()">Print</button><button type="button" class="add" style="flex:1" onclick="unBillPdf()">PDF</button><a id="bw" class="add" style="flex:1;text-align:center;text-decoration:none" target="_blank" rel="noopener">WhatsApp</a></div>'};
+'<div class="noprint unbillrow"><button type="button" class="add" onclick="window.print()">🖨️ Print</button><button type="button" class="add" onclick="unBillKeep()">💾 Save</button><button type="button" class="add" onclick="unBillSend()">📤 Share</button></div>'};
 billUpd=function(){var u=U[lang],el=G2('bv');if(!el)return;var sub=0,rows=BL.items.map(function(it,i){var t=bamt(it);sub+=t;return '<tr><td>'+esc(it.n)+'</td><td class="r">'+bqt(it)+'</td><td class="r">'+brt(it)+'</td><td class="r">'+f(t)+' <button data-html2canvas-ignore="true" class="del noprint" onclick="bdel('+i+')" aria-label="Delete">✕</button></td></tr>'}).join('');
 var da=sub*BL.disc/100,tax=(sub-da)*BX.gst/100,tot=sub-da+tax,sm=function(x){return x?'<div class="bm"><span>'+esc(x)+'</span></div>':''};
 el.innerHTML='<div class="bill"><div class="bh"><b>'+(esc(BL.shop)||u.bshop)+'</b><span>'+u.bill+'</span></div>'+sm(BX.addr)+sm(BX.ph&&'Ph: '+BX.ph)+sm(BX.gstin&&'GSTIN: '+BX.gstin)+
@@ -1336,7 +1336,7 @@ return b('shApp()','📤 '+T3('ஆப் பகிர்','Share app','ऐप �
 function appLink(){return APP_URL||(location.protocol.indexOf('http')===0?location.href.split('#')[0]:'')}
 function waOwn(m){window.open('https://wa.me/'+SUB.wa+'?text='+encodeURIComponent(m),'_blank','noopener')}
 function shApp(){MNU=false;var u=appLink(),m='Ungal Nanban: '+T3('தினசரி வாழ்க்கைக்கு உதவும் ஆப்','a daily-life helper app','रोज़मर्रा का सहायक ऐप')+(u?' '+u:'');render();
-if(navigator.share)navigator.share({text:m}).catch(function(){});else window.open('https://wa.me/?text='+encodeURIComponent(m),'_blank','noopener')}
+if(navigator.share)navigator.share({text:m}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(m).then(function(){toast(T('பில் copy ஆனது','Bill copied'))})}
 function upd(){MNU=false;render();var u=appLink();if(!u||location.protocol.indexOf('http')!==0){toast('Version '+APP_VER);return}
 fetch(u.split('?')[0]+'?v='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){var m=t.match(/var APP_VER='([^']+)'/);if(!m)throw 0;
 if(m[1]===APP_VER)toast(T3('புதிய பதிப்பில் உள்ளீர்கள்','You have the latest version','आपके पास नया वर्शन है')+' ('+APP_VER+')');
@@ -3229,7 +3229,7 @@ window.unBillSave=function(){
  if(jw('un_bills',a)){toast(T('பில் சேமிக்கப்பட்டது ✅','Bill saved ✅'));render()}};
 function open(b){Object.assign(BL,{date:'',paid:0},JSON.parse(JSON.stringify(b.bl)));Object.assign(BX,b.bx);go('bill');window.scrollTo(0,0)}
 function share(b){var m=(b.bl.shop||'')+'\n'+T('பில் எண்','Bill no')+': '+b.no+'\n'+b.at+'\n'+b.bl.items.map(function(i){return i.n+' - '+i.q+' x ₹'+i.p+' = ₹'+bamt(i)}).join('\n')+'\n'+T('மொத்தம்','Total')+': ₹'+b.total;
- if(navigator.share)navigator.share({text:m}).catch(function(){});else window.open('https://wa.me/?text='+encodeURIComponent(m),'_blank','noopener')}
+ if(navigator.share)navigator.share({text:m}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(m).then(function(){toast(T('பில் copy ஆனது','Bill copied'))})}
 function list(){
  var box=document.createElement('section');box.className='noprint';
  var h=document.createElement('h2');h.textContent=T('சேமித்த பில்கள்','Saved bills');box.appendChild(h);
@@ -3256,7 +3256,7 @@ var r0=window.render;
 window.render=render=function(){r0.apply(this,arguments);var app=G2('app');
  if(view==='bill'){
   app.querySelectorAll('button').forEach(function(b){if(/Saved-ல் சேமி|Save to Saved|Saved में रखें/.test(b.textContent))b.remove()});
-  var s=document.createElement('button');s.type='button';s.className='add noprint';s.style.cssText='width:100%;margin-top:10px';s.textContent='💾 '+T('சேமி','Save');s.onclick=unBillSave;
+  var s=document.createElement('button');s.type='button';s.className='add noprint';s.style.cssText='width:100%;margin-top:10px';s.textContent='💾 '+T('சேமி','Save');s.onclick=unBillSave;s.hidden=true;s.style.display='none';
   var ft=app.querySelector('.ft');app.insertBefore(s,ft);app.insertBefore(list(),ft);billUpd()}
  else{var on=app.querySelector('.un-chips [aria-pressed="true"]');if(on&&app.querySelector('.un-nav-page')&&(on.textContent==='Bill'||on.textContent==='All'))app.querySelector('.un-nav-page').appendChild(list())}};
 render();
@@ -5153,7 +5153,7 @@ wait();setTimeout(show,4000)})();
 #unChart{margin:12px 0;padding:12px;border:1px solid #8885;border-radius:12px}#unChart div{display:grid;grid-template-columns:5em 1fr auto;gap:8px;align-items:center;margin:6px 0}#unChart i{display:block;height:14px;border-radius:4px;background:#2a7de1;-webkit-print-color-adjust:exact;print-color-adjust:exact}</style>
 <script>
 (function(){
-var V='exp moi bill sqft land int eb scan qrx pass sig tlr trd jwl drv hom pdfx ocrx lockx res vid imgx'.split(' '),PIC='scan qrx pass sig imgx vid hom'.split(' ');
+var V='exp moi sqft land int eb scan qrx pass sig tlr trd jwl drv hom pdfx ocrx lockx res vid imgx'.split(' '),PIC='scan qrx pass sig imgx vid hom'.split(' ');
 var app=document.getElementById('app');
 function all(s){return [].slice.call(app.querySelectorAll(s))}
 function say(m){if(window.toast)toast(m);else alert(m)}
@@ -5218,19 +5218,61 @@ function fix(){
 new MutationObserver(fix).observe(app,{childList:true,subtree:true});fix();
 })();
 </script>
-<style id="unPremium">@media screen{
-html:root{--bg:#f4f1ff;--card:#fff;--ink:#141218;--mute:#625d70;--line:#e8e2fa;--head:#7c3aed;--head-ink:#fff;--accent:#141218;--accent-ink:#fff;--un-nav-active:#7c3aed}
-html body,html body.drw,html body.un-home{background:#f4f1ff!important;color:#141218}
-html body header,html body.un-home #app header{background:linear-gradient(150deg,#8b46ff,#6422d9)!important;border:0!important;border-radius:28px!important;color:#fff;box-shadow:0 10px 24px #7c3aed45}
-html body .lang button[aria-pressed="true"]{background:#141218;border-color:#141218;color:#fff}
-html body .total{border-radius:28px;background:#141218;color:#fff}
-html body #app .tile{border-radius:22px;border:0;box-shadow:0 6px 18px #3b1d7a14}
-html body #app .add,html body #app #unBar button{background:#141218!important;color:#fff!important;border-radius:999px!important;min-height:48px}
-html body #app input,html body #app select,html body #app textarea{border-radius:16px}
-html body.un-home #app .fpl>a,html body.un-home #app .ffl>a{background:#fff!important;color:#141218!important;border:0!important;border-radius:22px!important;overflow:hidden;box-shadow:0 6px 16px #3b1d7a1f}
-html body.un-home #app .un-cap{background:#fff!important;color:#141218!important;font-weight:700}
-html body.un-home #app label:has(select){background:#fff!important;border:0!important;border-radius:999px!important;box-shadow:0 4px 12px #3b1d7a18}
-html body.un-home #app h2.fph{color:#141218!important}
-html body.un-home #app h2.ffh{background:#c8f560!important;color:#141218!important}
-}</style></body>
+<style id="unPremium">
+.unbillrow{display:flex;gap:8px;margin-top:10px}.unbillrow>button{flex:1;min-width:0}
+#unHero,#unAsk{display:none}
+@media screen{
+html:root,html:root[data-theme]{--bg:#030a1f;--card:#0d1735;--ink:#f2f6ff;--mute:#a9b8da;--line:#ffffff1f;--head:#0a3fa8;--head-ink:#fff;--accent:#2f6bff;--accent-ink:#fff;--un-nav-bg:#081029;--un-nav-active:#fff;--good:#4cd39a;--bad:#ff8b7d;color-scheme:dark}
+html{background:#030a1f!important}
+html body,html body.drw,html body.un-home,html:root[data-theme] body.drw{background:radial-gradient(120% 55% at 75% 0%,#2a86e8 0%,#0a45b0 35%,#061f66 62%,#030a1f 100%) no-repeat,#030a1f!important;color:#f2f6ff;min-height:100vh}
+html body header,html body.un-home #app header{background:transparent!important;border:0!important;box-shadow:none!important;color:#fff}
+html body .dots{background:#ffffff1f!important;border-radius:50%!important;color:#fff!important}
+html body .lang button{background:#ffffff14;color:#fff;border-color:#ffffff33}
+html body .lang button[aria-pressed="true"]{background:#fff;color:#0a2a70;border-color:#fff}
+html body #app .chp{color:#14213d!important}
+html body #unBottomNav#unBottomNav button:not(.x),html body #unBottomNav#unBottomNav button span,html body #unBottomNav#unBottomNav button small,html body #unBottomNav#unBottomNav button b{color:#dbe4ff!important}
+html body .total{border-radius:24px;background:#ffffff14;color:#fff}
+html body #app .tile,html body .un-profile-card,html body .un-saved-list button,html body #app .row,html body #app form:not(.lgf){background:#ffffff10!important;color:#f2f6ff!important;border:1px solid #ffffff1a!important;border-radius:20px;box-shadow:none}
+html body #app .add,html body #app #unBar button{background:linear-gradient(100deg,#2f6bff,#1238b8)!important;color:#fff!important;border:1px solid #ffffff2e!important;border-radius:999px!important;min-height:48px}
+html body #app input:not([type=range]):not([type=checkbox]):not([type=radio]),html body #app select,html body #app textarea{background:#0b1636!important;color:#fff!important;border:1px solid #ffffff24!important;border-radius:16px}
+html body #app input::placeholder,html body #app textarea::placeholder{color:#8fa0c8}
+html body #unBottomNav{background:#081029f2!important;border-color:#ffffff1f!important}
+html body #unBottomNav button{color:#a9b8da}
+html body #unBottomNav button.active{background:#ffffff1c!important;color:#fff!important}
+html body.un-home #app .fpl>a,html body.un-home #app .ffl>a,html body.un-home #app .un-cap,html body.un-home #app label:has(select){background:#ffffff10!important;color:#f2f6ff!important;border-color:#ffffff1a!important;box-shadow:none!important}
+html body.un-home #app .un-pic{background-color:#ffffff14}
+html body.un-home #app h2.fph,html body.un-home #app h2.ffh{background:transparent!important;color:#fff!important}
+html body.un-home #unHero{display:block;margin:26px 6px 14px}
+html body.un-home #unHero h2{font:700 2rem/1.25 "Noto Sans","Noto Sans Tamil",sans-serif;color:#fff;margin:0 0 22px}
+#unHero .q{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#unHero .q button{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;min-height:104px;padding:14px;border-radius:20px;border:1px solid #ffffff14;background:#0b1533cc;color:#fff;font:600 .95rem inherit;text-align:left}
+#unHero .q i{font-style:normal;width:36px;height:36px;border-radius:50%;background:#ffffff17;display:grid;place-items:center}
+html body.un-home #unAsk{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:8px 10px;border-radius:22px;border:1px solid #ffffff14;background:#0b1533cc;color:#a9b8da;font:inherit;text-align:left}
+#unAsk b{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#5aa8ff 45%,#1230a0)}
+#unAsk span{flex:1}#unAsk em{font-style:normal;width:36px;height:36px;border-radius:50%;background:#1238b8;display:grid;place-items:center}
+}</style>
+<script>
+(function(){
+function X(a,b,c){return typeof T3==='function'?T3(a,b,c):a}
+async function billFile(){
+ var el=document.querySelector('#bv .bill');
+ if(!BL.items.length||!el){toast(X('முதலில் பொருள் சேர்க்கவும்','Add an item first','पहले सामान जोड़ें'));return null}
+ try{await h2c();var c=await html2canvas(el,{scale:2,backgroundColor:'#fff',ignoreElements:function(e){return e.classList.contains('del')}});
+  var b=mkPdf([{w:c.width,h:c.height,bytes:new Uint8Array(await(await toB(c,.95)).arrayBuffer())}],0,1);
+  return{b:b,n:'Bill-'+BL.no+'.pdf'}}
+ catch(e){toast(X('PDF உருவாக்க முடியவில்லை. Internet சரிபார்க்கவும்.','Could not create PDF. Check internet.','PDF नहीं बनी।'));return null}}
+window.unBillKeep=async function(){var o=await billFile();if(!o)return;OB.billpdfout=o;await svB('billpdfout');if(window.unBillSave)unBillSave()};
+window.unBillSend=async function(){var o=await billFile();if(!o)return;OB.billpdfout=o;await shB('billpdfout')};
+var app=document.getElementById('app');
+function hero(){
+ var h=app.querySelector('header');if(!h||!document.body.classList.contains('un-home')||document.getElementById('unHero')||!window.USR)return;
+ var d=document.createElement('section');d.id='unHero';d.className='noprint';
+ var cards=[['bill','🧾',X('பில்','Bill','बिल')],['exp','💰',X('செலவு கணக்கு','Expenses','खर्च')],['sqft','📐',X('சதுர அடி','Square feet','वर्ग फुट')],['near','📍',X('அருகிலுள்ள இடங்கள்','Find places','आस-पास')]];
+ d.innerHTML='<h2></h2><div class="q">'+cards.map(function(c){return '<button type="button" onclick="go(\''+c[0]+'\')"><i>'+c[1]+'</i>'+c[2]+'</button>'}).join('')+'</div><button type="button" id="unAsk" onclick="go(\'aix\')"><b></b><span>'+X('எதையும் கேளுங்கள்...','Ask anything...','कुछ भी पूछें...')+'</span><em>🎤</em></button>';
+ var t=d.querySelector('h2');[X('வணக்கம் ','Hello ','नमस्ते ')+USR.n,X('இன்று நான் எப்படி','How can I help','आज मैं कैसे'),X('உதவலாம்?','you today?','मदद करूँ?')].forEach(function(l,i){if(i)t.appendChild(document.createElement('br'));t.appendChild(document.createTextNode(l))});
+ h.after(d)}
+new MutationObserver(hero).observe(app,{childList:true,subtree:true});
+new MutationObserver(hero).observe(document.body,{attributes:true,attributeFilter:['class']});hero();
+})();
+</script></body>
 </html>
