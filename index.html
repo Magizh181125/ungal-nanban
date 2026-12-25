@@ -128,14 +128,6 @@ html,body{width:100%;min-width:0;overflow-x:hidden}*{box-sizing:border-box}#app{
 <script async src="https://docs.opencv.org/4.x/opencv.js"></script>
 </head>
 <body>
-<div id="unBoot" style="position:fixed;inset:0;z-index:2147483647;background:#FDEEDD;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#14213D;font:700 1.4rem sans-serif">உங்கள் நண்பன்</div>
-<script>
-(function(){var b=document.getElementById('unBoot'),l=document.querySelector('link[rel="apple-touch-icon"],link[rel~="icon"]');
-if(l){var i=new Image();i.alt='';i.style.cssText='width:55%;max-width:240px;margin-bottom:16px';i.onerror=function(){i.remove()};i.src=l.href;b.insertBefore(i,b.firstChild)}
-function off(){if(b.parentNode)b.parentNode.removeChild(b)}
-document.addEventListener('DOMContentLoaded',function(){setTimeout(off,700)});
-setTimeout(off,8000)})();
-</script>
 <div class="wrap" id="app"></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
