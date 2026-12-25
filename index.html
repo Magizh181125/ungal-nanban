@@ -2540,13 +2540,17 @@ function list(){
  var P=all_.filter(function(p){if(SH==='done'&&!p.o)return false;if(SH==='due'&&(p.o||!p.i))return false;return !q||norm(p.n+' '+p.v+' '+p.r.map(function(r){return r.e}).join(' ')).indexOf(q)>=0});
  box.innerHTML=P.length?P.map(function(p){return '<div class="pc"><p><b>'+esc(p.n)+(p.v?' <small>('+esc(p.v)+')</small>':'')+'</b></p>'+(p.o?'<p style="color:var(--good);font-weight:700">✅ '+L('நான் செய்தாச்சு','I gave')+' '+rs(p.o)+'</p>':p.i?'<p style="color:var(--bad);font-weight:700">⏳ '+L('நான் இன்னும் செய்யல','I have not given yet')+'</p>':'')+p.r.map(function(r){var c=r.x?' style="text-decoration:line-through;opacity:.55"':'';return '<p><span'+c+'>'+(r.t==='in'?'⬇️':'⬆️')+' '+esc(r.e||'-')+(r.g?' 🎁 '+esc(r.g):'')+' <small>'+when(r)+'</small></span><span><b'+c+'>'+rs(r.a)+'</b> '+(r.x?'<small>'+L('ரத்து','Cancelled')+'</small> ':'')+'<button type="button" class="del" aria-label="'+(r.x?'Undo':'Cancel entry')+'" onclick="moiDel('+r.id+')">'+(r.x?'↩':'✕')+'</button></span></p>'}).join('')+'<p><small>'+diff(p)+'</small></p>'+moiBtns(p)+'</div>'}).join(''):'<div class="empty">'+L('பதிவு இல்லை','No entries')+'</div>';
 }
-window.moiType=function(t){TY=t;G2('moiIn').classList.toggle('on',t==='in');G2('moiOut').classList.toggle('on',t==='out')};
+window.moiReset=function(){EID=null};window.moiType=function(t){TY=t;G2('moiIn').classList.toggle('on',t==='in');G2('moiOut').classList.toggle('on',t==='out')};
 window.moiFind=function(v){Qs=v;list()};
 window.moiHint=function(){var n=norm(G2('mn').value),h=G2('moiHint');if(!n){h.textContent='';return}
  h.innerHTML=people(all()).filter(function(p){return norm(p.n)===n}).map(function(p){return '💡 '+esc(p.n)+(p.v?' ('+esc(p.v)+')':'')+': '+L('வந்தது','received')+' '+rs(p.i)+', '+L('செய்தது','given')+' '+rs(p.o)+(p.i>p.o?'<br><b>'+T3('நீங்கள் செய்ய: குறைந்தது ','To return: at least ','लौटाएँ: कम से कम ')+rs(p.i-p.o)+'</b>':'')+p.r.filter(function(r){return r.g&&!r.x}).map(function(r){return '<br>🎁 '+esc(r.g)}).join('')}).join('<br>')};
+var EID=null;
+window.moiEdit=function(id){var r=all().filter(function(x){return x.id===id})[0];if(!r)return;EID=id;moiType(r.t);
+ var v={me:r.e,mn:r.n,mv:r.v,ma:r.a||'',md:r.d,mg2:r.g||'',mph:r.ph||''};Object.keys(v).forEach(function(k){G2(k).value=v[k]});
+ var f=G2('mn').form;f.querySelector('[type=submit]').textContent='💾 '+T3('மாற்றத்தை சேமி','Save changes','बदलाव सेव करें');f.scrollIntoView()};
 window.moiAdd=function(e){e.preventDefault();var n=G2('mn').value.trim(),amt=Math.round(parseFloat(G2('ma').value)*100)/100;var g=G2('mg2').value.trim();if(!(amt>0))amt=0;if(!n||!(amt>0||g)){toast(L('பெயரும் தொகையும் தேவை','Name and amount needed'));return false}
- FN=G2('me').value.trim();var a=all();a.push({id:Date.now(),t:TY,e:FN,n:n,v:G2('mv').value.trim(),a:amt,g:g,ph:G2('mph').value.replace(/\D/g,''),d:G2('md').value||cIso(CT.getFullYear(),CT.getMonth(),CT.getDate())});
- if(put(a)){G2('mn').value=G2('ma').value=G2('mg2').value=G2('mph').value='';if(!G2('mfm').checked)G2('mv').value='';G2('moiHint').textContent='';toast(L('சேர்த்தாச்சு','Added'));list();G2('mn').focus()}return false};
+ FN=G2('me').value.trim();var a=all(),old=a.filter(function(x){return x.id===EID})[0];if(old)a.splice(a.indexOf(old),1);a.push({id:old?old.id:Date.now(),x:old?old.x:undefined,t:TY,e:FN,n:n,v:G2('mv').value.trim(),a:amt,g:g,ph:G2('mph').value.replace(/\D/g,''),d:G2('md').value||cIso(CT.getFullYear(),CT.getMonth(),CT.getDate())});
+ if(put(a)){if(old){EID=null;G2('mn').form.querySelector('[type=submit]').textContent='➕ '+L('சேர்','Add')}G2('mn').value=G2('ma').value=G2('mg2').value=G2('mph').value='';if(!G2('mfm').checked)G2('mv').value='';G2('moiHint').textContent='';toast(L('சேர்த்தாச்சு','Added'));list();G2('mn').focus()}return false};
 window.moiDel=function(id){var a=all(),r=a.filter(function(x){return x.id===id})[0];if(!r||!confirm(r.x?L('இந்தப் பதிவை மீண்டும் சேர்க்கவா?','Restore this entry?'):L('இந்தப் பதிவை ரத்து செய்யவா? பதிவு அழியாது, கோடு போட்டு இருக்கும்.','Cancel this entry? It stays on record, struck through.')))return;if(r.x)delete r.x;else r.x=Date.now();put(a);list()};
 function save(text,type,name){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
 window.moiExcel=function(){var c=function(x){x=String(x);if(/^[=+\-@]/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"'};
@@ -2555,7 +2559,7 @@ window.moiBackup=function(){try{localStorage.setItem('un_moi_bk',String(all().le
 window.moiRestore=function(inp){var f=inp.files[0];inp.value='';if(!f)return;f.text().then(function(t){var x=JSON.parse(t),a=all(),have={},n=0;a.forEach(function(r){have[r.id]=1});
  x.forEach(function(r){if(r&&typeof r.id==='number'&&typeof r.n==='string'&&(r.a>0||r.g)&&!have[r.id]){a.push({id:r.id,t:r.t==='out'?'out':'in',e:String(r.e||''),n:r.n,v:String(r.v||''),a:+r.a||0,g:String(r.g||''),ph:String(r.ph||'').replace(/\D/g,''),d:/^\d{4}-\d\d-\d\d$/.test(r.d)?r.d:'2000-01-01',x:+r.x||undefined});have[r.id]=1;n++}});
  if(put(a)){toast(n+' '+L('பதிவுகள் சேர்ந்தன','entries restored'));list()}}).catch(function(){toast(L('Backup கோப்பு சரியில்லை','Not a valid backup file'))})};
-function page(){
+function page(){EID=null;
  var today=cIso(CT.getFullYear(),CT.getMonth(),CT.getDate()),b=function(fn,t){return '<button type="button" class="add" onclick="'+fn+'">'+t+'</button>'},inp=function(id,ph,x){return '<input id="'+id+'" placeholder="'+ph+'" aria-label="'+ph+'" '+(x||'')+'>'};
  setTimeout(list,0);
  return '<div class="moi"><div class="two"><button type="button" id="moiIn" class="sw'+(TY==='in'?' on':'')+'" onclick="moiType(\'in\')">⬇️ '+L('நமக்கு வந்தது','Received')+'</button><button type="button" id="moiOut" class="sw'+(TY==='out'?' on':'')+'" onclick="moiType(\'out\')">⬆️ '+L('நாம செய்தது','Given')+'</button></div>'+
@@ -3613,7 +3617,8 @@ function sheet(){
   if(!r.x){if(r.t==='in')ti+=r.a;else to+=r.a}
   var tr=b.insertRow();if(r.x)tr.className='off';
   [i+1,r.d.split('-').reverse().join('-'),r.e||'',r.n,r.v||'',r.t==='in'?r.a.toLocaleString('en-IN'):'',r.t==='out'?r.a.toLocaleString('en-IN'):'',r.g||'',r.ph||''].forEach(function(v,k){var c=tr.insertCell();c.textContent=v;if(k===5||k===6)c.className='n'});
-  var x=document.createElement('button');x.type='button';x.textContent='🗑';x.setAttribute('aria-label',L('நீக்கு','Delete'));x.onclick=function(){moiDel(r.id)};tr.insertCell(0).appendChild(x);
+  var ed=document.createElement('button');ed.type='button';ed.textContent='✏️';ed.setAttribute('aria-label','Edit');ed.onclick=function(){moiEdit(r.id)};
+  var x=document.createElement('button');x.type='button';x.textContent='🗑';x.setAttribute('aria-label',L('நீக்கு','Delete'));x.onclick=function(){moiDel(r.id)};var c0=tr.insertCell(0);c0.append(ed,x);
  });
  var f=t.createTFoot().insertRow();
  ['','','','',L('மொத்தம்','Total'),'',ti.toLocaleString('en-IN'),to.toLocaleString('en-IN'),'',''].forEach(function(v,k){var c=f.insertCell();c.textContent=v;if(k===6||k===7)c.className='n'});
@@ -3684,7 +3689,7 @@ function any(){if(shown().some(function(r){return !r.x}))return true;toast(L('�
 function keep(){
  var blob=pdf(),r=indexedDB.open('un_saved',1);
  r.onupgradeneeded=function(){r.result.createObjectStore('i',{keyPath:'id'})};
- r.onsuccess=function(){var tx=r.result.transaction('i','readwrite');tx.objectStore('i').put({id:Date.now(),u:USR.p,type:'pdf',name:stamp('pdf'),data:blob});
+ r.onsuccess=function(){var tx=r.result.transaction('i','readwrite'),u=window.unEditing;tx.objectStore('i').put({id:u&&u.view==='moi'?u.id:Date.now(),u:USR.p,type:'pdf',name:stamp('pdf'),data:blob});
   tx.oncomplete=function(){toast(L('Saved பகுதியில் சேமித்தாச்சு','Kept in Saved'))};tx.onabort=function(){toast(L('சேமிக்க முடியவில்லை','Could not save'))}};
 }
 function share(){
@@ -4995,7 +5000,26 @@ var GOSITE="PCFkb2N0eXBlIGh0bWw+CjxodG1sIGxhbmc9ImVuIj4KPGhlYWQ+CjxtZXRhIGNoYXJz
 /* saved files: keep a copy of every export, view and edit inside the app */
 (function(){
 function open(fn){var r=indexedDB.open('un_saved',1);r.onupgradeneeded=function(){r.result.createObjectStore('i',{keyPath:'id'})};r.onsuccess=function(){fn(r.result)}}
-function put(item,done){open(function(d){var t=d.transaction('i','readwrite');t.objectStore('i').put(item);t.oncomplete=function(){done&&done()};t.onabort=function(){toast(T3('சேமிக்க முடியவில்லை','Could not save','सेव नहीं हुआ'))}})}
+function put(item,done){if(!done)stamp(item);open(function(d){var t=d.transaction('i','readwrite');t.objectStore('i').put(item);t.oncomplete=function(){done&&done()};t.onabort=function(){toast(T3('சேமிக்க முடியவில்லை','Could not save','सेव नहीं हुआ'))}})}
+/* Edit -> back to the page that made the file */
+function stamp(item){
+ var u=window.unEditing;
+ if(u&&u.view===view){item.id=u.id;item.src=u.src}
+ if(view==='home'||view==='exp'&&!document.querySelector('#app input'))return;
+ var f={};[].forEach.call(document.querySelectorAll('#app input[id],#app select[id],#app textarea[id]'),function(e){
+  if(e.type==='file'||e.type==='password')return;f[e.id]=e.type==='checkbox'||e.type==='radio'?e.checked:e.value});
+ item.src={view:view,f:f};
+ if(view==='bill')item.src.bill=JSON.stringify([BL,BX])}
+function source(i){return i.src||(/^moi-note/.test(i.name)?{view:'moi',f:{}}:null)}
+function goEdit(i,src){
+ window.unEditing={id:i.id,view:src.view,src:src};
+ if(src.bill){var x=JSON.parse(src.bill);Object.assign(BL,x[0]);Object.assign(BX,x[1])}
+ go(src.view);
+ if(src.view==='moi')return;
+ setTimeout(function(){Object.keys(src.f).forEach(function(k){var e=document.getElementById(k);if(!e||e.type==='file')return;
+  if(e.type==='checkbox'||e.type==='radio')e.checked=src.f[k];else e.value=src.f[k];
+  e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))})},300)}
+var go1=window.go;window.go=go=function(v){if(window.unEditing&&window.unEditing.view!==v)window.unEditing=null;go1(v)};
 function keep(a){
  var n=a.getAttribute('download'),u=a.href;
  if(!window.USR||!n||!/^(blob|data):/.test(u)||/^pay-|backup/.test(n))return;
@@ -5085,26 +5109,27 @@ function editor(i,pages,after){
   work.then(function(blob){var ext=pdf?'.pdf':blob.type==='image/png'?'.png':'.jpg',name=i.name.replace(/\.[^.]*$/,'').replace(/-edited$/,'')+'-edited'+ext;
    put({id:Date.now()+Math.random(),u:i.u,type:i.type,name:name,data:blob},function(){dirty=false;toast(T3('புதிய copy சேமிக்கப்பட்டது','Saved as a new copy','नई कॉपी सेव हुई'));o.back.parentNode.remove();after&&after()})}).catch(sorry)}}
 window.unView=function(i,after){
- var o=overlay(i.name),b=i.data,str=typeof b==='string';
+ var o=overlay(i.name),b=i.data,str=typeof b==='string',src=source(i);
+ function back(){o.back.parentNode.remove();goEdit(i,src)}
  var note=function(t){o.body.appendChild(make('p','',t))};
  if(!str&&(b.type==='text/html'||/\.html?$/i.test(i.name))){
   var fr=make('iframe','width:100%;height:70vh;border:1px solid #ccd;background:#fff'),editing=false;fr.setAttribute('sandbox','allow-same-origin allow-modals');
   b.text().then(function(t){fr.srcdoc=t});
-  var eb=btn('✏️ Edit',function(){var d=fr.contentDocument;if(!editing){editing=true;d.designMode='on';eb.textContent='💾 Save';return}
+  var eb=btn('✏️ Edit',function(){if(src)return back();var d=fr.contentDocument;if(!editing){editing=true;d.designMode='on';eb.textContent='💾 Save';return}
    d.designMode='off';editing=false;i.data=b=new Blob(['<!doctype html>'+d.documentElement.outerHTML],{type:'text/html'});put(i,function(){eb.textContent='✏️ Edit';toast(T3('சேமிக்கப்பட்டது','Saved','सेव हो गया'));after&&after()})});
   o.bar.append(eb,btn('🖨️ Print',function(){fr.contentWindow.focus();fr.contentWindow.print()}),btn('📤 Share',function(){shareText(fr.contentDocument.body.innerText)}));
   o.body.appendChild(fr);return}
  if(str||/^text|json|csv|javascript|xml/.test(b.type)||/\.(txt|csv|json|js|css|md|html?)$/i.test(i.name)){
   var ta=make('textarea','width:100%;height:60vh;font:13px monospace');ta.readOnly=true;
   if(str)ta.value=b;else b.text().then(function(t){ta.value=t});
-  var ed=btn('✏️ Edit',function(){if(ta.readOnly){ta.readOnly=false;ed.textContent='💾 Save';ta.focus();return}
+  var ed=btn('✏️ Edit',function(){if(src)return back();if(ta.readOnly){ta.readOnly=false;ed.textContent='💾 Save';ta.focus();return}
    i.data=str?ta.value:new Blob([ta.value],{type:b.type});b=i.data;put(i,function(){ta.readOnly=true;ed.textContent='✏️ Edit';toast(T3('சேமிக்கப்பட்டது','Saved','सेव हो गया'));after&&after()})});
   o.bar.append(ed,btn('🖨️ Print',function(){printHtml('<pre>'+esc2(ta.value)+'</pre>')}),btn('📤 Share',function(){if(str)shareText(ta.value);else shareFile(new Blob([ta.value],{type:b.type}),i.name)}));
   o.body.appendChild(ta);return}
  var share=btn('📤 Share',function(){shareFile(b,i.name)});
  if(!/^image/.test(b.type)&&b.type!=='application/pdf'){o.bar.append(share);note(T3('இந்த வகை கோப்பை app-க்குள் காட்ட, திருத்த முடியாது. Share மட்டும்.','This file type cannot be shown or edited in the app. Share only.','यह फ़ाइल ऐप में नहीं खुल सकती। सिर्फ़ Share.'));return}
  var pages=null;
- var ed=btn('✏️ Edit',function(){if(pages)editor(i,pages,after)}),pr=btn('🖨️ Print',function(){if(pages)printHtml(pages.map(function(c){return '<img src="'+c.toDataURL('image/jpeg',.92)+'">'}).join(''))});
+ var ed=btn('✏️ Edit',function(){if(src)return back();if(pages)editor(i,pages,after)}),pr=btn('🖨️ Print',function(){if(pages)printHtml(pages.map(function(c){return '<img src="'+c.toDataURL('image/jpeg',.92)+'">'}).join(''))});
  o.bar.append(ed,pr,share);
  pagesOf(b).then(function(p){pages=p;p.forEach(function(c){c.style.cssText='width:100%;margin-bottom:8px;background:#fff';o.body.appendChild(c)})}).catch(function(){note(T3('காட்ட முடியவில்லை. இன்டர்நெட் சரிபார்க்கவும்.','Could not show it. Check your internet.','नहीं दिखा सका। इंटरनेट जाँचें।'))});
 };
