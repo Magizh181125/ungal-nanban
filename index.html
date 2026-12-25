@@ -4673,37 +4673,40 @@ if(demo){
 <style>.un-wx{flex:0 0 100%;width:100%;overflow:hidden;margin-top:8px;border-radius:12px}.un-wx-run{display:flex;width:max-content;animation:unwx 14s linear infinite}.un-wx:active .un-wx-run{animation-play-state:paused}@keyframes unwx{to{transform:translateX(-50%)}}.un-wx-c{width:230px;margin-right:8px;box-sizing:border-box;padding:8px 12px;border-radius:12px;background:#0a5fd1;color:#fff;font-size:.85rem;line-height:1.5}.un-wx-c b{display:block;font-size:1.3rem}</style>
 <script>
 (function(){
-var W=null,at=0,key='',busy=false,pos=null,asked=0;
+var W=null,at=0,key='',busy=false;
+/* district headquarters lat,lon */
+var LL={ariyalur:[11.14,79.08],chengalpattu:[12.69,79.98],chennai:[13.08,80.27],coimbatore:[11.02,76.96],cuddalore:[11.75,79.77],dharmapuri:[12.13,78.16],dindigul:[10.36,77.98],erode:[11.34,77.72],kallakurichi:[11.74,78.96],kancheepuram:[12.83,79.70],kanniyakumari:[8.18,77.43],karur:[10.96,78.08],krishnagiri:[12.52,78.21],madurai:[9.93,78.12],mayiladuthurai:[11.10,79.65],nagapattinam:[10.77,79.84],namakkal:[11.22,78.17],nilgiris:[11.41,76.70],perambalur:[11.23,78.88],pudukkottai:[10.38,78.82],ramanathapuram:[9.37,78.83],ranipet:[12.93,79.33],salem:[11.66,78.15],sivaganga:[9.85,78.48],tenkasi:[8.96,77.32],thanjavur:[10.79,79.14],theni:[10.01,77.48],thoothukudi:[8.76,78.13],tiruchirappalli:[10.79,78.70],tirunelveli:[8.71,77.76],tirupathur:[12.50,78.57],tiruppur:[11.11,77.34],tiruvallur:[13.14,79.91],tiruvannamalai:[12.23,79.07],tiruvarur:[10.77,79.64],vellore:[12.92,79.13],viluppuram:[11.94,79.49],virudhunagar:[9.58,77.96]};
+function ymd(){var n=new Date();return new Date(n-n.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function saved(k){try{var o=JSON.parse(localStorage.getItem('un_wx_'+k));return o&&o.j.daily.time[0]===ymd()?o:null}catch(e){return null}}
 function icon(c){return c===0?['☀️',T3('தெளிவான வானம்','Clear','साफ़')]:c<4?['⛅',T3('மேகமூட்டம்','Cloudy','बादल')]:c<50?['🌫️',T3('மூடுபனி','Fog','कोहरा')]:c<95?['🌧️',T3('மழை','Rain','बारिश')]:['⛈️',T3('இடியுடன் மழை','Thunderstorm','तूफ़ान')]}
 function json(u){return fetch(u).then(function(r){if(!r.ok)throw Error(r.status);return r.json()})}
+var old=0;
 function load(){
- var d=dist(),k=pos?'gps:'+pos.join(','):d[0];
- if(busy||(k===key&&Date.now()-at<(W?1800000:60000)))return;
+ var k=dist()[0];
+ if(busy||(k===key&&Date.now()-at<(W&&!old?1800000:60000)))return;
  busy=true;
- var where=pos?Promise.resolve(pos):json('https://geocoding-api.open-meteo.com/v1/search?count=1&countryCode=IN&name='+encodeURIComponent(d[5]||d[2])).then(function(j){return [j.results[0].latitude,j.results[0].longitude]});
- where.then(function(p){return json('https://api.open-meteo.com/v1/forecast?latitude='+p[0]+'&longitude='+p[1]+'&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=auto&forecast_days=2')})
- .then(function(j){W=j},function(){W=null}).then(function(){key=k;at=Date.now();busy=false;draw();load()});
-}
-function locate(){
- if(!navigator.geolocation||Date.now()-asked<1800000)return;asked=Date.now();
- navigator.geolocation.getCurrentPosition(function(g){pos=[g.coords.latitude.toFixed(2),g.coords.longitude.toFixed(2)];load()},function(){pos=null},{timeout:10000,maximumAge:600000});
+ var p=LL[k],got=null;
+ json('https://api.open-meteo.com/v1/forecast?latitude='+p[0]+'&longitude='+p[1]+'&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=auto&forecast_days=2')
+ .then(function(j){got=j;try{localStorage.setItem('un_wx_'+k,JSON.stringify({t:Date.now(),j:j}))}catch(e){}},function(){})
+ .then(function(){var o=got?null:saved(k);W=got||(o&&o.j)||null;old=o?o.t:0;key=k;at=Date.now();busy=false;draw();load()});
 }
 function draw(){
  var box=document.querySelector('#app .un-wx');if(!box)return;
- var d=dist(),place=key.indexOf('gps:')===0?T3('உங்கள் இடம்','Your location','आपका स्थान'):T3(d[1],d[2],d[2]),cards;
+ var d=dist(),place=T3(d[1],d[2],d[2]),cards,v=key===d[0]?W:null,wait=key!==d[0]||busy;
  function card(t,b,s){return '<div class="un-wx-c">'+t+'<b>'+b+'</b>'+s+'</div>'}
- if(!W)cards=card('🌦️ '+T3('வானிலை','Weather','मौसम'),'--',at&&!busy?T3('Internet சரிபார்க்கவும்','Check internet','इंटरनेट जाँचें'):T3('ஏற்றுகிறது…','Loading…','लोड हो रहा है…'));
- else{var c=W.current,y=W.daily,n=icon(c.weather_code),r=Math.round;
+ if(!v)cards=card('🌦️ '+T3('வானிலை','Weather','मौसम'),'--',!wait?T3('Internet சரிபார்க்கவும்','Check internet','इंटरनेट जाँचें'):T3('ஏற்றுகிறது…','Loading…','लोड हो रहा है…'));
+ else{var c=v.current,y=v.daily,n=icon(c.weather_code),r=Math.round;
   function day(i,name){var rain=y.precipitation_probability_max[i];return card(name,icon(y.weather_code[i])[0]+' '+r(y.temperature_2m_max[i])+'° / '+r(y.temperature_2m_min[i])+'°',T3('மழை வாய்ப்பு','Rain chance','बारिश')+' '+rain+'%'+(rain>=50?' ☂️':''))}
-  cards=card('📍 '+place+' · '+T3('இப்போது','Now','अभी'),n[0]+' '+r(c.temperature_2m)+'°C',n[1])+day(0,T3('இன்று','Today','आज'))+day(1,T3('நாளை','Tomorrow','कल'))}
- box.innerHTML='<div class="un-wx-run">'+cards+(W?cards:'')+'</div>';
- if(!W)box.firstChild.style.animation='none';
+  cards=card('📍 '+place+' · '+(old?T3('கடைசியாக','Last','पिछला')+' '+new Date(old).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):T3('இப்போது','Now','अभी')),n[0]+' '+r(c.temperature_2m)+'°C',n[1])+day(0,T3('இன்று','Today','आज'))+day(1,T3('நாளை','Tomorrow','कल'))}
+ box.innerHTML='<div class="un-wx-run">'+cards+(v?cards:'')+'</div>';
+ if(!v)box.firstChild.style.animation='none';
 }
 window.unWx=function(app){
  var hd=app.querySelector('header');if(!hd||hd.querySelector('.un-wx'))return;
- var d=document.createElement('div');d.className='un-wx';hd.style.flexWrap='wrap';hd.appendChild(d);draw();locate();load();
+ var d=document.createElement('div');d.className='un-wx';hd.style.flexWrap='wrap';hd.appendChild(d);draw();load();
 };
-setInterval(function(){if(document.querySelector('#app .un-wx')){locate();load()}},60000);
+setInterval(function(){if(document.querySelector('#app .un-wx'))load()},60000);
+addEventListener('online',function(){at=0;load()});
 if(typeof render==='function')render();
 })();
 </script>
