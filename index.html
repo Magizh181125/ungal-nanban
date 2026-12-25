@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="claude:search" content="Ungal Nanban is a simple daily-life helper app for Tamil speakers. It has a home screen and an expense tracker where you add daily spending by category and see the monthly total. Works in Tamil, English and Hindi. Looks friendly, with big tappable tiles in navy and turmeric yellow. It also has an EMI calculator, location sharing, emergency and helpline numbers, nearby places on maps, bus, train and flight timing links, gas booking and bank balance numbers. It also scans documents, makes passport photos, creates signatures, and has trade calculators for masons, plumbers, electricians, welders, carpenters and painters, famous places of the selected district on the home screen, plus farming seasons and schemes, and livestock and pet care with district links, tailoring measurements with cutting diagrams, maths formulas with solved examples, driver and jewellery calculators, a multi-language dictionary, 100 house floor plans with 3D view and custom size, a kids zone with food, games and learning, and an About page.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{--bg:#F3F6FB;--card:#fff;--ink:#14213D;--mute:#5B6783;--line:#DCE3F0;--accent:#F2A900;--accent-ink:#14213D;--good:#1B8A5A;--bad:#C0392B;--head:#14213D;--head-ink:#fff;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -125,11 +125,13 @@ textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 html,body{width:100%;min-width:0;overflow-x:hidden}*{box-sizing:border-box}#app{width:100%;min-width:0}.wrap{width:100%;max-width:720px;margin-left:auto;margin-right:auto}
 </style>
 
-<script async src="https://docs.opencv.org/4.x/opencv.js"></script>
+
 
 
 </head>
 <body>
+<div id="unBoot" style="position:fixed;inset:0;z-index:2147483647;background:#030a1f"></div>
+<script>window.unBootOff=function(){var b=document.getElementById('unBoot');if(b)b.remove()};setTimeout(unBootOff,12000)</script>
 <div class="wrap" id="app"></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
@@ -854,7 +856,8 @@ xr[b+2]=off;add((b+2)+' 0 obj\n<</Type/XObject/Subtype/Image/Width '+p.w+'/Heigh
 xo=off;add('xref\n0 '+tot+'\n0000000000 65535 f \n');for(i=1;i<tot;i++)add(('0000000000'+xr[i]).slice(-10)+' 00000 n \n');
 add('trailer\n<</Size '+tot+'/Root 1 0 R>>\nstartxref\n'+xo+'\n%%EOF');return new Blob(parts,{type:'application/pdf'})}
 function pgV(m){var cam=m==='scan';return '<form onsubmit="return false">'+(cam?pick('📷 '+T3('கேமரா','Camera','कैमरा'),'accept="image/*" capture="environment"','pgAdd(\''+m+'\',this)'):'')+pick('🖼️ '+T3('கேலரி','Gallery','गैलरी'),'accept="image/*" multiple','pgAdd(\''+m+'\',this)')+s2('pq',[['h',T3('உயர் தரம்','High quality','हाई क्वालिटी')],['m',T3('நடுத்தரம் (சிறிய கோப்பு)','Medium (smaller file)','मीडियम (छोटी फ़ाइल)')],['l',T3('குறைந்த (மிகச் சிறிய கோப்பு)','Low (smallest file)','लो (सबसे छोटी फ़ाइल)')]],'')+'</form><div id="pl" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0"></div><button type="button" class="add" style="width:100%" onclick="pgPdf(\''+m+'\')">📄 '+T3('PDF உருவாக்கு','Create PDF','PDF बनाएँ')+'</button><div id="po"></div>'}
-NV.scan=function(){setTimeout(function(){pgList('scan')},0);return pgV('scan')};
+function loadCV(){if(window.__cv)return;window.__cv=1;var c=document.createElement('script');c.src='https://docs.opencv.org/4.x/opencv.js';c.async=true;c.onerror=function(){window.__cv=0;c.remove()};document.head.appendChild(c)}
+NV.scan=function(){loadCV();setTimeout(function(){pgList('scan')},0);return pgV('scan')};
 function flt(c,t){if(t==='b')return bw(c);var x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height),a=d.data,i,v;for(i=0;i<a.length;i+=4){v=a[i]*.3+a[i+1]*.59+a[i+2]*.11;if(t==='d')v=Math.max(0,Math.min(255,(v-70)*2.2));a[i]=a[i+1]=a[i+2]=v}x.putImageData(d,0,0)}
 
 async function waitForCV(){
@@ -4847,6 +4850,25 @@ new MutationObserver(fix).observe(document.getElementById('app'),{childList:true
 .un-rate span{display:inline-block;padding-left:100%;font-size:.86rem;font-weight:700;animation:unRate 18s linear infinite}
 @keyframes unRate{to{transform:translateX(-100%)}}
 </style>
+<script id="un-news-script">
+(function(){
+function code(){return lang==='en'||lang==='hi'?lang:'ta'}
+function q(){var c=code();return c==='en'?'hl=en-IN&gl=IN&ceid=IN:en':'hl='+c+'&gl=IN&ceid=IN:'+c}
+var D=null,busy=false,last=0;function get(){try{D=JSON.parse(localStorage.getItem('un_news_'+code()))}catch(e){D=null}}
+function text(){return D&&D.list.length?D.list.join('   ●   '):T3('செய்திகளை பெற Internet சரிபார்க்கவும்','Check internet to get news','समाचार के लिए इंटरनेट जाँचें')}
+function paint(){var s=document.querySelector('.un-news span');if(!s)return;var t=text();if(s.textContent!==t){s.textContent=t;s.style.animationDuration=Math.max(20,t.length/6)+'s'}}
+function load(){var c=code();get();paint();if(busy===c||(D&&Date.now()-D.at<1800000))return;busy=c;
+fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent('https://news.google.com/rss?'+q())).then(function(r){return r.json()}).then(function(j){if(j.status!=='ok'||!j.items.length)throw 0;
+try{localStorage.setItem('un_news_'+c,JSON.stringify({at:Date.now(),list:j.items.slice(0,10).map(function(x){return x.title})}))}catch(e){}get();paint()}).catch(function(){}).then(function(){busy=false})}
+function fix(){var app=document.getElementById('app');if(!app||view!=='home'||!window.USR||app.querySelector('.un-news'))return;
+var before=app.querySelector('.mini');if(!before)return;
+var box=document.createElement('div');box.className='un-news';box.innerHTML='<b>'+T3('செய்தி','News','समाचार')+'</b><div><span></span></div>';
+box.onclick=function(){window.open('https://news.google.com/home?'+q(),'_blank')};
+before.parentNode.insertBefore(box,before);load()}
+new MutationObserver(fix).observe(document.getElementById('app'),{childList:true,subtree:true});fix();
+setInterval(load,300000);
+})();
+</script>
 <script id="un-rate-script">
 (function(){
 /* Google Sheet "Publish to web" CSV link-ஐ கீழே உள்ள '' உள்ளே போடவும் */
@@ -4860,8 +4882,8 @@ function load(){if(!SHEET)return;fetch(SHEET,{cache:'no-store'}).then(function(r
 c.split(/\r?\n/).forEach(function(l){var m=l.match(/^"?(date|petrol|diesel|gold)"?,"?(.*?)"?$/i);if(m&&m[2])R[m[1].toLowerCase()]=m[2].replace(/[₹,]/g,'').trim()});
 try{localStorage.setItem('un_rate',JSON.stringify(R))}catch(e){}paint()}).catch(function(){})}
 function fix(){var app=document.getElementById('app');if(!app||view!=='home'||!window.USR||app.querySelector('.un-rate'))return;
-var n=app.querySelector('.mini');if(!n)return;
-var d=document.createElement('div');d.className='un-rate';d.innerHTML='<b>'+T3('விலை','Rate','भाव')+'</b><div><span></span></div>';n.parentNode.insertBefore(d,n);paint()}
+var n=app.querySelector('.un-news');if(!n)return;
+var d=document.createElement('div');d.className='un-rate';d.innerHTML='<b>'+T3('விலை','Rate','भाव')+'</b><div><span></span></div>';n.after(d);paint()}
 new MutationObserver(fix).observe(document.getElementById('app'),{childList:true,subtree:true});fix();load();setInterval(load,18e5);
 })();
 </script>
@@ -5244,10 +5266,10 @@ function hero(){
  var d=document.createElement('section');d.id='unHero';d.className='noprint';
  var cards=[['bill','🧾',X('பில்','Bill','बिल')],['exp','💰',X('செலவு கணக்கு','Expenses','खर्च')],['sqft','📐',X('சதுர அடி','Square feet','वर्ग फुट')],['near','📍',X('அருகிலுள்ள இடங்கள்','Find places','आस-पास')]];
  d.innerHTML='<h2></h2><div class="q">'+cards.map(function(c){return '<button type="button" onclick="go(\''+c[0]+'\')"><i>'+c[1]+'</i>'+c[2]+'</button>'}).join('')+'</div><button type="button" id="unAsk" onclick="go(\'aix\')"><b></b><span>'+X('எதையும் கேளுங்கள்...','Ask anything...','कुछ भी पूछें...')+'</span><em>🎤</em></button>';
- var t=d.querySelector('h2');[X('வணக்கம் ','Hello ','नमस्ते ')+USR.n,X('இன்று நான் எப்படி','How can I help','आज मैं कैसे'),X('உதவலாம்?','you today?','मदद करूँ?')].forEach(function(l,i){if(i)t.appendChild(document.createElement('br'));t.appendChild(document.createTextNode(l))});
- h.after(d)}
-new MutationObserver(hero).observe(app,{childList:true,subtree:true});
-new MutationObserver(hero).observe(document.body,{attributes:true,attributeFilter:['class']});hero();
+ var t=d.querySelector('h2');[X('வணக்கம் ','Hello ','नमस्ते ')+String(USR.n).split(' ')[0],X('இன்று நான் எப்படி','How can I help','आज मैं कैसे'),X('உதவலாம்?','you today?','मदद करूँ?')].forEach(function(l,i){if(i)t.appendChild(document.createElement('br'));t.appendChild(document.createTextNode(l))});
+ h.after(d);}
+
+
 })();
 </script><script id="un-wifi-connect">
 (function(){
@@ -5306,6 +5328,7 @@ NV.wfc=function(){
 </html>
 <!-- Home page cleanup: keep the existing layout and gold-rate strip; remove only Weather and News sections. -->
 <style id="un-home-weather-news-cleanup">
-#app .un-wx,
-#app .un-news { display: none !important; }
+#app .un-wx { display: none !important; }
 </style>
+
+<script>requestAnimationFrame(function(){setTimeout(unBootOff,50)});setTimeout(unBootOff,300)</script>
