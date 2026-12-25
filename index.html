@@ -4776,20 +4776,22 @@ window.render=render=function(){R.apply(this,arguments);mount()};mount();
 <script>
 (function(){
 var LL={ariyalur:[11.14,79.08],chengalpattu:[12.69,79.98],chennai:[13.08,80.27],coimbatore:[11.02,76.96],cuddalore:[11.75,79.77],dharmapuri:[12.13,78.16],dindigul:[10.36,77.98],erode:[11.34,77.72],kallakurichi:[11.74,78.96],kancheepuram:[12.83,79.70],kanniyakumari:[8.18,77.43],karur:[10.96,78.08],krishnagiri:[12.52,78.21],madurai:[9.93,78.12],mayiladuthurai:[11.10,79.65],nagapattinam:[10.77,79.84],namakkal:[11.22,78.17],nilgiris:[11.41,76.70],perambalur:[11.23,78.88],pudukkottai:[10.38,78.82],ramanathapuram:[9.37,78.83],ranipet:[12.93,79.33],salem:[11.66,78.15],sivaganga:[9.85,78.48],tenkasi:[8.96,77.32],thanjavur:[10.79,79.14],theni:[10.01,77.48],thoothukudi:[8.76,78.13],tiruchirappalli:[10.79,78.70],tirunelveli:[8.71,77.76],tirupathur:[12.50,78.57],tiruppur:[11.11,77.34],tiruvallur:[13.14,79.91],tiruvannamalai:[12.23,79.07],tiruvarur:[10.77,79.64],vellore:[12.92,79.13],viluppuram:[11.94,79.49],virudhunagar:[9.58,77.96]};
-var msg='',pend='',busy=false,at='',last=0,warned=0,tries=0;
+var pend=null,busy=false,at='',last=0;
+function got(k){try{return +localStorage.getItem(k)||0}catch(e){return 0}}
+function mark(it){it.k.forEach(function(k){try{localStorage.setItem(k,String(Date.now()))}catch(e){}})}
 function speak(){var S=window.speechSynthesis;if(!pend||!S||S.speaking||S.pending||document.getElementById('alm'))return;try{if(localStorage.getItem('un_voice')==='off')return}catch(e){}
-var t=pend,u=new SpeechSynthesisUtterance(t);u.lang={ta:'ta-IN',en:'en-IN',hi:'hi-IN'}[lang]||'ta-IN';u.rate=0.9;u.onend=function(){if(pend===t)pend=''};S.speak(u)}
-function hide(){var b=document.getElementById('un_rb');if(b)b.remove()}
-function show(){hide();var b=document.createElement('div');b.id='un_rb';b.style.cssText='position:fixed;left:8px;right:8px;bottom:104px;z-index:998;padding:10px 12px;border-radius:12px;color:#fff;background:#b3261e;box-shadow:0 2px 10px rgba(0,0,0,.3)';
-b.textContent='🌧️ '+msg;var x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Close');x.style.cssText='float:right;margin-left:8px;padding:8px 14px;border:0;border-radius:8px';x.onclick=function(){pend='';hide();if(window.speechSynthesis)speechSynthesis.cancel()};b.prepend(x);document.body.appendChild(b)}
-function set(m,w){msg=m;var now=Date.now();if(w){if(now-warned<1800000&&!tries)return;warned=now;show();pend=m}else{hide();if(tries)pend=m}tries=0;speak()}
-function read(d,now){var m=d.minutely_15,i;for(i=0;i<m.time.length;i++)if(m.time[i]>now&&m.precipitation[i]>=0.1){var min=Math.round((m.time[i]-900-now)/60);if(min>30)break;
-return set(min<=0?T3('எச்சரிக்கை! இப்போது மழை பெய்ய வாய்ப்பு. குடை எடுத்துக்கொள்ளுங்கள்.','Alert! Rain is likely now. Take an umbrella.','चेतावनी! अभी बारिश हो सकती है। छाता लें।'):T3('எச்சரிக்கை! இன்னும் சுமார் '+min+' நிமிடத்தில் மழை வர வாய்ப்பு.','Alert! Rain is likely in about '+min+' minutes.','चेतावनी! लगभग '+min+' मिनट में बारिश हो सकती है।'),true)}
-var h=d.hourly,later=h.time.some(function(t,j){return t>now&&h.precipitation[j]>=0.1});
-set(later?T3('அடுத்த 30 நிமிடத்தில் மழை இல்லை. பிறகு இன்று மழை வர வாய்ப்பு உள்ளது.','No rain in the next 30 minutes. Rain is possible later today.','अगले 30 मिनट बारिश नहीं। बाद में हो सकती है।'):T3('இன்று இனி மழைக்கு வாய்ப்பு இல்லை.','No more rain expected today.','आज अब बारिश की संभावना नहीं।'))}
-var at;function update(){if(busy||!USR)return;busy=true;at=dist()[0];last=Date.now();var p=LL[at];
-fetch('https://api.open-meteo.com/v1/forecast?latitude='+p[0]+'&longitude='+p[1]+'&minutely_15=precipitation&forecast_minutely_15=8&hourly=precipitation&forecast_days=1&timeformat=unixtime&timezone=auto').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){read(d,Date.now()/1000)}).catch(function(){last=0}).then(function(){busy=false})}
-function open_(){tries=1;warned=0;update()}
+var it=pend,u=new SpeechSynthesisUtterance(it.m);u.lang={ta:'ta-IN',en:'en-IN',hi:'hi-IN'}[lang]||'ta-IN';u.rate=0.9;u.onend=function(){mark(it);if(pend===it)pend=null};S.speak(u)}
+function hide(){var e=document.getElementById('un_rb');if(e)e.remove()}
+function show(it){hide();var d=document.createElement('div');d.id='un_rb';d.style.cssText='position:fixed;left:8px;right:8px;bottom:104px;z-index:998;padding:10px 12px;border-radius:12px;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.3);background:'+(it.rain?'#b3261e':'#b45309');
+d.textContent=it.m;var x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Close');x.style.cssText='float:right;margin-left:8px;padding:8px 14px;border:0;border-radius:8px';x.onclick=function(){mark(it);pend=null;hide();if(window.speechSynthesis)speechSynthesis.cancel()};d.prepend(x);document.body.appendChild(d)}
+function read(j,now){var m=j.minutely_15,c=j.current||{},msgs=[],keys=[],rain=false,i;
+for(i=0;i<m.time.length;i++)if(m.time[i]>now&&m.precipitation[i]>=0.1){var min=Math.round((m.time[i]-900-now)/60);
+if(min<=30&&Date.now()-got('un_rain_at')>7200000){rain=true;keys.push('un_rain_at');msgs.push(min<=0?T3('எச்சரிக்கை! இப்போது மழை பெய்ய வாய்ப்பு. குடை எடுத்துக்கொள்ளுங்கள்.','Alert! Rain is likely now. Take an umbrella.','चेतावनी! अभी बारिश हो सकती है। छाता लें।'):T3('எச்சரிக்கை! இன்னும் சுமார் '+min+' நிமிடத்தில் மழை வர வாய்ப்பு.','Alert! Rain is likely in about '+min+' minutes.','चेतावनी! लगभग '+min+' मिनट में बारिश हो सकती है।'))}break}
+if((c.temperature_2m>=37||c.uv_index>=8)&&new Date(got('un_heat_at')).toDateString()!==new Date().toDateString()){keys.push('un_heat_at');msgs.push(T3('கவனம்! இப்போது வெயில் அதிகமாக உள்ளது. தண்ணீர் குடியுங்கள், நிழலில் இருங்கள்.','Caution! The sun is very strong now. Drink water and stay in the shade.','सावधान! अभी धूप बहुत तेज़ है। पानी पिएँ और छाँव में रहें।'))}
+if(!msgs.length)return;pend={m:msgs.join(' '),k:keys,rain:rain};show(pend);speak()}
+function update(){if(busy||!USR)return;busy=true;at=dist()[0];last=Date.now();var p=LL[at];
+fetch('https://api.open-meteo.com/v1/forecast?latitude='+p[0]+'&longitude='+p[1]+'&current=temperature_2m,uv_index&minutely_15=precipitation&forecast_minutely_15=8&forecast_days=1&timeformat=unixtime&timezone=auto').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){read(d,Date.now()/1000)}).catch(function(){last=0}).then(function(){busy=false})}
+function open_(){update()}
 function auto(){if(!USR)return;if(!at)open_();else if(at!==dist()[0])open_()}
 setInterval(function(){if(USR&&!document.hidden&&Date.now()-last>300000)update()},60000);
 setInterval(speak,3000);
@@ -4801,7 +4803,7 @@ var R=render;window.render=render=function(){R.apply(this,arguments);auto()};aut
 
 <script>
 (function(){
-var UN_VER='2026.12.25.2',later='';
+var UN_VER='2026.12.25.3',later='';
 function ask(v){if(document.getElementById('un_up_box')||document.getElementById('alm'))return;var d=document.createElement('div');d.id='un_up_box';d.setAttribute('role','alertdialog');d.style.cssText='position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
 d.innerHTML='<div style="background:#fff;color:#111;border-radius:16px;padding:20px;max-width:340px;width:100%;text-align:center"><p style="font-weight:700">🔄 '+T3('புது update வந்திருக்கு. பண்ணட்டுமா?','A new update is available. Update now?','नया अपडेट आया है। अपडेट करें?')+'</p><button type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#0a7d5a;color:#fff;font:inherit">'+T3('ஆமா, Update பண்ணு','Yes, update','हाँ, अपडेट करें')+'</button><button type="button" style="width:100%;padding:12px;margin-top:8px;border:0;border-radius:10px;background:#eee;color:#111;font:inherit">'+T3('அப்புறம்','Later','बाद में')+'</button></div>';
 document.body.appendChild(d);var b=d.querySelectorAll('button');
