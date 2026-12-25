@@ -126,7 +126,7 @@ html,body{width:100%;min-width:0;overflow-x:hidden}*{box-sizing:border-box}#app{
 </style>
 
 <script async src="https://docs.opencv.org/4.x/opencv.js"></script>
-<style id="unHold">#app{visibility:hidden}</style>
+<style id="unHold">body{visibility:hidden}</style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
@@ -5115,6 +5115,12 @@ window.unBillView=function(b,edit){
 };
 })();
 </script>
-<script>setTimeout(function(){var h=document.getElementById('unHold');if(h)h.remove()},400)</script>
+<script>
+(function(){var t,done=false,o=new MutationObserver(wait);
+function show(){if(done)return;done=true;o.disconnect();var h=document.getElementById('unHold');if(h)h.remove()}
+function wait(){clearTimeout(t);t=setTimeout(show,900)}
+o.observe(document.getElementById('app'),{childList:true,subtree:true});
+wait();setTimeout(show,4000)})();
+</script>
 </body>
 </html>
