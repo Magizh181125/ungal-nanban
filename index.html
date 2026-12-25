@@ -1206,7 +1206,7 @@ d:[['கதவு ≈ 21 சதுர அடி, ஜன்னல் ≈ 15 ச�
 /* ---------- Famous places by district (top of home) ---------- */
 var FP={ariyalur:'Gangaikonda Cholapuram Temple;Karaivetti Bird Sanctuary;Jayankondam',chengalpattu:'Mahabalipuram Shore Temple;Five Rathas Mahabalipuram;Vedanthangal Bird Sanctuary;Madras Crocodile Bank;Tirukalukundram',chennai:'Marina Beach;Kapaleeshwarar Temple;Fort St George;Valluvar Kottam;Santhome Church;Guindy National Park',coimbatore:'Marudhamalai Murugan Temple;Isha Yoga Center;Siruvani Waterfalls;Perur Patteeswarar Temple;Monkey Falls Pollachi;VOC Park and Zoo',cuddalore:'Chidambaram Nataraja Temple;Pichavaram Mangrove Forest;Silver Beach Cuddalore;Vadalur Sathya Gnana Sabha',dharmapuri:'Hogenakkal Falls;Theerthamalai;Adhiyaman Kottai',dindigul:'Kodaikanal Lake;Palani Murugan Temple;Dindigul Rock Fort;Pillar Rocks Kodaikanal;Coakers Walk;Sirumalai Hills',erode:'Bhavani Sangameshwarar Temple;Bannari Amman Temple;Kodiveri Dam;Vellode Bird Sanctuary;Chennimalai Murugan Temple',kallakurichi:'Kalvarayan Hills;Gomuki Dam;Thirukoilur Ulagalantha Perumal Temple',kancheepuram:'Ekambareswarar Temple Kanchipuram;Kailasanathar Temple Kanchipuram;Kamakshi Amman Temple;Varadharaja Perumal Temple;Sriperumbudur Ramanujar Temple',kanniyakumari:'Vivekananda Rock Memorial;Thiruvalluvar Statue;Kumari Amman Temple;Padmanabhapuram Palace;Thirparappu Falls;Mathur Hanging Trough',karur:'Pasupatheeswarar Temple Karur;Vennaimalai Murugan Temple;Mayanur Barrage;Kadambavaneswarar Temple Kulithalai',krishnagiri:'Krishnagiri Dam KRP;Rayakottai Fort;Hosur Chandrachoodeshwarar Temple;Kelavarapalli Dam',madurai:'Meenakshi Amman Temple;Thirumalai Nayakkar Mahal;Gandhi Memorial Museum Madurai;Alagar Kovil;Vandiyur Mariamman Teppakulam;Thiruparankundram Murugan Temple',mayiladuthurai:'Mayuranathaswamy Temple Mayiladuthurai;Tharangambadi Danish Fort;Vaitheeswaran Koil;Poompuhar;Sirkazhi Sattainathar Temple',nagapattinam:'Velankanni Basilica;Nagore Dargah;Point Calimere Wildlife Sanctuary;Sikkal Singaravelavar Temple',namakkal:'Namakkal Fort;Namakkal Anjaneyar Temple;Kolli Hills;Agaya Gangai Falls;Tiruchengode Ardhanareeswarar Temple',nilgiris:'Ooty Botanical Garden;Doddabetta Peak;Nilgiri Mountain Railway;Sims Park Coonoor;Pykara Lake;Mudumalai Tiger Reserve',perambalur:'Sathanur Fossil Tree Park;Ranjankudi Fort;Siruvachur Madurakaliamman Temple',pudukkottai:'Sittanavasal Cave;Kudumiyanmalai;Thirumayam Fort;Avudaiyarkoil Temple;Viralimalai Murugan Temple;Pudukkottai Museum',ramanathapuram:'Rameswaram Ramanathaswamy Temple;Dhanushkodi;Pamban Bridge;APJ Abdul Kalam Memorial Rameswaram;Erwadi Dargah;Uthirakosamangai',ranipet:'Sholinghur Narasimhar Temple;Walajapet Dhanvantri Peedam;Arcot Delhi Gate;Melpadi Somanatheswarar Temple',salem:'Yercaud Lake;Mettur Dam;Kiliyur Falls;Kurumbapatti Zoological Park;1008 Lingam Temple Salem',sivaganga:'Chettinad Mansions Karaikudi;Pillayarpatti Karpaga Vinayagar Temple;Kundrakudi Murugan Temple;Keeladi Museum;Kalaiyarkoil Temple',tenkasi:'Courtallam Main Falls;Kasi Viswanathar Temple Tenkasi;Sankaranarayanaswamy Temple Sankarankovil;Kuttralanathar Temple',thanjavur:'Brihadeeswarar Temple;Thanjavur Maratha Palace;Saraswathi Mahal Library;Swamimalai Murugan Temple;Airavatesvara Temple Darasuram;Thiruvaiyaru',theni:'Suruli Falls;Megamalai;Vaigai Dam;Kumbakarai Falls;Kuchanur Saneeswaran Temple',thoothukudi:'Tiruchendur Murugan Temple;Manapad;Vallanadu Blackbuck Sanctuary;Our Lady of Snows Basilica;Panchalankurichi Fort;Kulasekarapattinam',tiruchirappalli:'Trichy Rock Fort Temple;Srirangam Ranganathaswamy Temple;Jambukeswarar Temple Thiruvanaikaval;Kallanai Dam;Samayapuram Mariamman Temple;Mukkombu',tirunelveli:'Nellaiappar Temple;Manimuthar Falls;Agasthiyar Falls Papanasam;Kalakkad Mundanthurai Tiger Reserve;Uvari Beach',tirupathur:'Yelagiri Hills;Jalagamparai Falls;Jawadhu Hills;Tirupattur Brahmapureeswarar Temple',tiruppur:'Thirumoorthy Dam;Amaravathi Dam;Sivanmalai Murugan Temple;Avinashi Lingeswarar Temple',tiruvallur:'Pulicat Lake Bird Sanctuary;Veeraraghava Perumal Temple Thiruvallur;Thiruttani Murugan Temple;Poondi Reservoir',tiruvannamalai:'Arunachaleswarar Temple;Ramana Ashram;Jawadhu Hills;Sathanur Dam',tiruvarur:'Thyagaraja Temple Tiruvarur;Mannargudi Rajagopalaswamy Temple;Koothanur Saraswathi Temple;Muthupet Lagoon',vellore:'Vellore Fort;Sripuram Golden Temple;Jalakandeswarar Temple;Amirthi Zoological Park;Christian Medical College Vellore',viluppuram:'Gingee Fort;Auroville;Thiruvakkarai Fossil Wood Park;Melmalayanur Angalamman Temple',virudhunagar:'Srivilliputhur Andal Temple;Sathuragiri Hills;Grizzled Squirrel Wildlife Sanctuary;Aiyanar Falls Rajapalayam;Sivakasi'};
 function homeDist(){var d=dist(),L=T3,pl=(FP[d[0]]||'').split(';').filter(Boolean);
-return dsel()+'<h2 class="fph" style="margin-top:0">📍 '+L('இந்த மாவட்டத்தின் பிரபல இடங்கள்','Famous places in','प्रसिद्ध जगहें')+' '+B([d[1],d[2]])+'</h2><div class="fpl">'+pl.map(function(x){return '<a class="chp" style="color:#14213D;text-decoration:none;font-weight:600" target="_blank" rel="noopener" href="https://www.google.com/maps/search/'+encodeURIComponent(x+', '+d[2]+', Tamil Nadu')+'">'+esc(x)+' ↗</a>'}).join('')+'</div>'+'<h2 class="fph" style="margin-top:12px">🏛️ '+L('ஊரின் சிறப்பு','Town highlights','शहर की खासियत')+'</h2><div class="fpl">'+[['📜 '+L('வரலாறு','History','इतिहास'),d[1]+' மாவட்ட வரலாறு','history of '+d[2]+' district'],['🎉 '+L('புகழ்பெற்ற திருவிழாக்கள்','Famous festivals','प्रसिद्ध त्योहार'),d[1]+' மாவட்ட புகழ்பெற்ற திருவிழாக்கள்','famous festivals in '+d[2]+' district']].map(function(x){return '<a class="chp" style="color:#14213D;text-decoration:none;font-weight:600" target="_blank" rel="noopener" href="https://www.google.com/search?q='+encodeURIComponent(L(x[1],x[2],x[2]))+'">'+x[0]+' ↗</a>'}).join('')+'</div>'}
+return dsel()+'<h2 class="fph" style="margin-top:0">📍 '+L('இந்த மாவட்டத்தின் பிரபல இடங்கள்','Famous places in','प्रसिद्ध जगहें')+' '+B([d[1],d[2]])+'</h2><div class="fpl">'+pl.map(function(x){return '<a class="chp" style="color:#14213D;text-decoration:none;font-weight:600" target="_blank" rel="noopener" href="https://www.google.com/maps/search/'+encodeURIComponent(x+', '+d[2]+', Tamil Nadu')+'">'+esc(x)+' ↗</a>'}).join('')+'</div>'+'<div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px">'+[['hist','📜 '+L('வரலாறு','History','इतिहास')],['fest','🎉 '+L('புகழ்பெற்ற திருவிழாக்கள்','Famous festivals','प्रसिद्ध त्योहार')]].map(function(x){return '<button type="button" data-n="'+L(d[1],d[2],d[2])+'" onclick="unWiki(this,\''+x[0]+'\')" style="padding:14px 8px;border-radius:14px;background:#fff;border:1px solid #dde3ee;color:#14213D;font:inherit;font-weight:700">'+x[1]+'</button>'}).join('')+'</div>'}
 
 document.documentElement.lang=lang;render();if(USR)gp(function(){if(view==='near'||view==='sos'||view==='rat')nearUpd()},function(){});
 </script>
@@ -3308,7 +3308,7 @@ window.render=render=function(){base.apply(this,arguments);var app=document.getE
  if(sp&&!sp.querySelector('.un-spg')){var t=sp.textContent,at=t.indexOf(':');if(at>0){var g=document.createElement('div');g.className='un-spg';
   t.slice(at+1).split(/,| and | மற்றும் /).map(function(x){return x.trim()}).filter(Boolean).forEach(function(n){var c=document.createElement('div'),p=pic('⭐'),l=document.createElement('span');l.className='un-cap';l.textContent=n;c.append(p,l);g.appendChild(c);
    if(SPT[n])show(p,'en',['='+SPT[n]])});
-  sp.textContent=t.slice(0,at);var cr=document.createElement('small');cr.className='un-credit';cr.textContent=T3('படங்கள்: Wikipedia','Pictures: Wikipedia','तस्वीरें: Wikipedia');sp.append(g,cr)}}
+  sp.textContent=t.slice(0,at);sp.append(g)}}
 };
 render();})();</script>
 <style>.un-maker{text-align:center;font-weight:700;font-size:.9rem;opacity:.75;margin:18px 0 8px}</style>
@@ -4881,6 +4881,41 @@ var n=app.querySelector('.un-news');if(!n)return;
 var d=document.createElement('div');d.className='un-rate';d.innerHTML='<b>'+T3('விலை','Rate','भाव')+'</b><div><span></span></div>';n.after(d);paint()}
 new MutationObserver(fix).observe(document.getElementById('app'),{childList:true,subtree:true});fix();load();setInterval(load,18e5);
 })();
+</script>
+<script id="un-wiki">
+window.unWiki=function(btn,kind){
+ var name=btn.getAttribute('data-n'),lang=/[\u0B80-\u0BFF]/.test(name)?'ta':'en',ta=lang==='ta';
+ function el(tag,css,text){var e=document.createElement(tag);e.style.cssText=css;if(text)e.textContent=text;return e}
+ var old=document.getElementById('unWikiBox');if(old)old.remove();
+ var box=el('div','position:fixed;inset:0;z-index:99999;overflow:auto;background:#fff;color:#14213D;padding:16px 16px 40px');box.id='unWikiBox';
+ var close=el('button','position:sticky;top:0;padding:10px 18px;border:0;border-radius:12px;background:#14213D;color:#fff;font:inherit',ta?'← பின்செல்':'← Back');
+ close.onclick=function(){box.remove()};
+ var body=el('div','line-height:1.7',ta?'ஏற்றுகிறது…':'Loading…');
+ box.append(close,el('h2','',name+' — '+(kind==='hist'?(ta?'வரலாறு':'History'):(ta?'திருவிழாக்கள்':'Festivals'))),body);
+ document.body.appendChild(box);
+ var u='https://'+lang+'.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=extracts%7Cpageimages%7Cinfo&inprop=url&explaintext=1&pithumbsize=600';
+ u+=kind==='hist'?'&titles='+encodeURIComponent(name+(ta?' மாவட்டம்':' district'))
+  :'&exintro=1&exlimit=max&generator=search&gsrlimit=10&gsrsearch='+encodeURIComponent(name+(ta?' திருவிழா':' festival'));
+ function card(title,img,text,link){
+  var c=el('div','border:1px solid #dde3ee;border-radius:14px;overflow:hidden;margin:12px 0');
+  if(img){var i=el('img','display:block;width:100%;max-height:260px;object-fit:cover');i.src=img;i.alt=title;c.appendChild(i)}
+  var t=el('div','padding:12px');t.appendChild(el('b','',title));t.appendChild(el('p','white-space:pre-line',text));
+  var a=el('a','color:#0b5ed7','Wikipedia ↗');a.href=link;a.target='_blank';a.rel='noopener';t.appendChild(a);
+  c.appendChild(t);body.appendChild(c);
+ }
+ fetch(u).then(function(r){return r.json()}).then(function(j){
+  var list=Object.values((j.query||{}).pages||{}).filter(function(x){return x.extract});
+  list.sort(function(a,b){return (a.index||0)-(b.index||0)});
+  if(kind==='fest')list=list.filter(function(x){var h=x.title+' '+x.extract;return h.indexOf(name)>=0&&/விழா|festival/i.test(h)});
+  body.textContent='';
+  if(!list.length){body.textContent=ta?'Wikipedia-ல் விவரம் கிடைக்கவில்லை.':'No details found on Wikipedia.';return}
+  list.forEach(function(x){
+   var text=x.extract;
+   if(kind==='hist'){var m=text.match(/\n==\s*[^=\n]*(?:வரலாறு|History)[^=\n]*==\n([\s\S]*?)(?=\n==[^=]|$)/i);text=((m&&m[1].trim())?m[1]:text.split('\n==')[0]).replace(/=+/g,'').trim()}
+   card(x.title,x.thumbnail&&x.thumbnail.source,text.length>2500?text.slice(0,2500)+'…':text,x.fullurl);
+  });
+ }).catch(function(){body.textContent=ta?'Internet இணைப்பைச் சரிபார்க்கவும்.':'Check your internet connection.'});
+};
 </script>
 </body>
 </html>
