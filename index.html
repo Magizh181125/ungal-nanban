@@ -5895,8 +5895,22 @@ async function send(type, text, data, name) {
     e.n = o ? (u === me.uid ? nameOf(o) : me.displayName || nameOf(me.uid)) : title(rid);
     update(R("inbox/" + u + "/" + rid), e).catch(err => console.warn(err));
   }
+  if (o && o !== me.uid || !o) me.getIdToken().then(idToken => fetch(window.PUSH_URL + "/msg", { method: "POST", body: JSON.stringify({ idToken, to: members, name: me.displayName || "" }) })).catch(err => console.warn(err));
   return true;
 }
+// Tell the push server which user this phone belongs to (removed again after logout).
+async function pushWho() {
+  try {
+    if (!("serviceWorker" in navigator) || !window.PUSH_URL) return;
+    const sub = await (await navigator.serviceWorker.ready).pushManager?.getSubscription();
+    if (!sub) return;
+    const uid = me ? me.uid : "", mark = uid + sub.endpoint;
+    if (localStorage.getItem("un_who") === mark) return;
+    const r = await fetch(window.PUSH_URL + "/who", { method: "POST", body: JSON.stringify({ endpoint: sub.endpoint, idToken: me ? await me.getIdToken() : "" }) });
+    if (r.ok && (await r.text()) === "ok") localStorage.setItem("un_who", mark);
+  } catch (e) { console.warn(e); }
+}
+setInterval(pushWho, 15000);
 async function sendText() {
   const i = document.getElementById("mt"), v = i.value.trim();
   if (!v) return;
@@ -6165,6 +6179,7 @@ function open(){
 window.unRoutine=open;
 document.addEventListener('click',function(e){var b=e.target.closest('#unBottomNav button');if(b&&!b.hasAttribute('data-esc'))close()},true);
 })();</script>
+<style id="un-apps-fix">html body #app.un-apps .un-page button{color:inherit!important}html body #app.un-apps .due{display:none!important}</style>
 <style id="un-drag-style">#app.un-apps .un-page button{touch-action:pan-x pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#app.un-apps .un-page button.un-drag{transform:scale(1.12);box-shadow:0 8px 22px rgba(0,0,0,.45);outline:3px solid #f2a900;z-index:5}.un-draghint{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:.82rem;margin:6px 0}.un-draghint button{font:inherit;padding:6px 10px;border-radius:10px;border:1px solid #999;background:transparent;color:inherit}</style>
 <script id="un-drag-order">(function(){
 var KEY='un_tile_order',timer=0,el=null,dragging=false,sx=0,sy=0,block=0;
