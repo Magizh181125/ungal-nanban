@@ -4262,66 +4262,24 @@ mark();
 </script>
 <style>
 #unBottomNav{grid-template-columns:repeat(5,minmax(0,1fr))!important}
-#unEsc{position:fixed;inset:0 0 calc(var(--un-nav-h,68px) + 14px) 0;z-index:99998;overflow:auto;background:#10172b;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 14px 20px;text-align:center}
-#unEsc button{font:700 1rem inherit;border:0;border-radius:14px;padding:12px;margin:5px 0;width:100%;background:#263553;color:#fff}
-#unEsc button:disabled{opacity:.45}
-#unEsc .rm{perspective:500px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0;padding:24px 8px;border-radius:16px;background:linear-gradient(var(--w) 65%,#24180f 65%)}
-#unEsc .rm button{font-size:2.4rem;background:rgba(0,0,0,.4);transform:rotateX(8deg);box-shadow:0 10px 14px #0008}
-#unEsc input{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:0;text-align:center;font-size:1.3rem!important}
-#unEsc p{min-height:2.6em;line-height:1.5}
-#unEsc .kr{display:flex;align-items:center;gap:10px;max-width:420px;margin:10px auto;padding:10px 12px;background:#ffffff1a;border-radius:16px;text-align:left}
-#unEsc .kr b{font-size:2rem}
 </style>
-<script id="un-escape">
+<script id="un-routine-nav">
 (function(){
-var R=[
-['Mystery House','🏚️','#5a3d28','ஓவியம் → கடிகாரம் → பெட்டி வரிசையில் எண்களைச் சேர்',[['🖼️','ஓவியத்தில் 3 பறவைகள்'],['🕰️','கடிகாரத்தில் மணி 7'],['📦','பெட்டியில் 2 சாவிகள்']],'372'],
-['Detective Room','🕵️','#1f4a55','4 இலக்கக் குறியீடு: A B C D',[['🔍','A = 5'],['📌','B = A − 2,  C = A + B'],['☎️','D = C ÷ 2']],'5384'],
-['Ancient Temple','🛕','#6b4a12','முதலில் விளக்கு வரிசையின் அடுத்த எண், பிறகு மணிகளின் எண்ணிக்கை',[['🪔','2, 4, 8, 16, ?'],['🔔','9 மணிகள் தொங்குகின்றன'],['📜','இரண்டையும் அடுத்தடுத்து எழுது']],'329'],
-['Haunted Hospital','🏥','#33424a','நோயாளி அறையின் உண்மையான எண் எது?',[['📋','கோப்பில் எழுதியது: 681'],['🪞','கண்ணாடி: எல்லாம் தலைகீழ் வரிசை'],['🕯️','பின்னாலிருந்து படி']],'186'],
-['Space Station','🚀','#241b55','MOON எழுத்துகளின் இட எண்களைக் கூட்டு',[['🖥️','A = 1, B = 2, C = 3 ...'],['🌙','Password: MOON'],['🛰️','M = 13, N = 14']],'57'],
-['Secret Lab','🧪','#14502f','3 இலக்க எண்ணைக் கண்டுபிடி',[['⚗️','மூன்று இலக்கங்களின் கூட்டல் 12'],['🔬','நடு இலக்கம் 3'],['💾','முதல் இலக்கம், கடைசியின் இரு மடங்கு']],'633']];
-var cur=-1,seen=[],hn=0;
-var H=[['ஒவ்வொரு பொருளிலும் உள்ள எண்ணை மட்டும் எடு.','ஓவியம் முதலில், கடிகாரம் அடுத்து, பெட்டி கடைசி.'],
-['A-ஐ வைத்து B, பிறகு C கண்டுபிடி.','B = 3, C = 8. இப்போ D-ஐ நீயே சொல்!'],
-['ஒவ்வொரு எண்ணும் முந்தையதன் இரு மடங்கு.','அடுத்த எண் 32. அதன் பக்கத்தில் மணிகளின் எண்ணிக்கையை எழுது.'],
-['கோப்பில் உள்ள எண்ணை அப்படியே போடாதே.','681-ன் கடைசி இலக்கத்தை முதலில் எழுது.'],
-['M, O, O, N – நான்கு எழுத்துகளின் எண்களையும் கூட்டு.','M = 13, O = 15, N = 14. O இரண்டு முறை!'],
-['நடு இலக்கம் 3 என்றால், மற்ற இரண்டின் கூட்டல் 9.','முதல் இலக்கம் = கடைசி × 2. கடைசி × 3 = 9.']];
-function kurangu(t){return '<div class="kr"><b>🐒</b><span id="escK">'+t+'</span></div>'}
-function done(){try{return +localStorage.getItem('un_esc')||0}catch(e){return 0}}
-function box(){var d=document.getElementById('unEsc');if(!d){d=document.createElement('div');d.id='unEsc';document.body.appendChild(d)}return d}
-function close(){var d=document.getElementById('unEsc');if(d)d.remove()}
-function gate(){if(window.USR&&allowed('esc'))return true;close();go('sub');return false}
-function list(){cur=-1;var n=done();box().innerHTML='<h2>🔐 Escape Room</h2>'+kurangu('வணக்கம்! நான் உன் துணை. சேர்ந்து தப்பிக்கலாம்!')+R.map(function(r,i){return '<button '+(i>n?'disabled':'')+' data-r="'+i+'">'+r[1]+' Level '+(i+1)+' – '+r[0]+(i<n?' ✅':i>n?' 🔒':'')+'</button>'}).join('')}
-function room(i){cur=i;seen=[];hn=0;var r=R[i];box().innerHTML='<button data-b="1">← அறைகள்</button><h2>Level '+(i+1)+' – '+r[0]+'</h2><p>'+r[3]+'</p><div class="rm" style="--w:'+r[2]+'">'+r[4].map(function(o,k){return '<button data-o="'+k+'">'+o[0]+'</button>'}).join('')+'</div>'+kurangu('தடுமாறினால் என்னைக் கேள்.')+'<button data-h="1">💡 குரங்கிடம் உதவி கேள்</button><p id="escC">பொருட்களைத் தொட்டு தடயம் தேடு</p><input id="escI" inputmode="numeric" maxlength="6" placeholder="குறியீடு"><button data-k="1" style="background:#12a65c">🔓 கதவைத் திற</button>'}
-document.addEventListener('click',function(e){
- var t=e.target.closest('#unEsc button');
- if(!t){if(e.target.closest('#unBottomNav button:not([data-esc])'))close();return}
- if(!gate())return;
- var d=t.dataset,c=document.getElementById('escC');
- if(d.h){document.getElementById('escK').textContent=H[cur][Math.min(hn++,1)]}
- else if(d.r)room(+d.r);else if(d.b)list();else if(d.o)c.textContent='🔎 '+R[cur][4][+d.o][1];
- else if(d.n){+d.n<R.length?room(+d.n):list()}
- else if(d.k){if(document.getElementById('escI').value.trim()===R[cur][5]){try{localStorage.setItem('un_esc',Math.max(done(),cur+1))}catch(x){}var last=cur===R.length-1;box().innerHTML='<h1>'+(last?'🏆':'🚪✨')+'</h1><h2>'+(last?'எல்லா அறைகளிலிருந்தும் தப்பித்தாய்!':'கதவு திறந்தது!')+'</h2><button data-n="'+(cur+1)+'">'+(last?'அறைகள்':'அடுத்த அறை')+'</button>'}else c.textContent='❌ தவறான குறியீடு. மீண்டும் முயற்சி செய்'}
-},true);
 function nav(){
  var n=document.getElementById('unBottomNav');if(!n)return;
  var b=n.querySelector('[data-esc]');
  if(!b){
   var h=[].find.call(n.children,function(x){return /வரலாறு|History|इतिहास/.test(x.textContent)});if(!h)return;
   b=document.createElement('button');b.type='button';b.setAttribute('data-esc','1');
-  b.onclick=function(){close();unRoutine()};
+  b.onclick=function(){unRoutine()};
   n.insertBefore(b,h);
  }
  var s='<span class="un-ico">📋</span><span>'+T3('தினசரி','Routine','दिनचर्या')+'</span>';
  if(b._s!==s){b._s=s;b.innerHTML=s}
  [].forEach.call(n.children,function(x){var t=x.textContent,o=x.hasAttribute('data-esc')?'3':/வரலாறு|History|इतिहास/.test(t)?'4':/சுயவிவரம்|Profile|प्रोफ/.test(t)?'5':/செயலிகள்|Apps|ऐप/.test(t)?'2':/முகப்பு|Home|होम/.test(t)?'1':'';if(o&&x.style.order!==o)x.style.order=o});
- if(!window.USR)close();
+ if(!window.USR){var r=document.getElementById('unRtn');if(r)r.remove()}
 }
-function etile(){var g=document.querySelector('#app .grid');if(view!=='home'||!g||g.querySelector('[data-escr]'))return;var b=document.createElement('button');b.className='tile';b.setAttribute('data-escr',1);b.innerHTML='<span class="ic" style="--g:#7a4fd0">🔐</span>Escape Room';b.onclick=function(){if(gate())list()};g.appendChild(b)}
-(window.unT=window.unT||[]).push(etile);var OR=render;render=function(){OR.apply(this,arguments);etile()};etile();
-setInterval(function(){nav();if(document.getElementById('unEsc')&&!(window.USR&&allowed('esc'))){close();go('sub')}},1000);
+setInterval(nav,1000);
 new MutationObserver(function(){nav()}).observe(document.body,{childList:true});
 nav();
 })();
@@ -4475,20 +4433,6 @@ var R=render;render=function(){R.apply(this,arguments);patch()};patch();
 </script>
 <script>
 (function(){
-var $=function(i){return document.getElementById(i)},X=function(a,b){return T3(a,b,b)};
-var lv=1,ans='',hint='';try{lv=+localStorage.getItem('un_escape')||1}catch(e){}
-function R(n){return Math.floor(Math.random()*n)}
-function make(){var h=Math.min(lv,200),t=(lv-1)%5,q,a,b,i;
-if(t===0){a=R(10+h)+2;b=R(10+h)+2;var c=R(9)+2;q=a+' + '+b+' × '+c+' = ?';ans=a+b*c;hint=X('முதலில் பெருக்குங்கள்','Multiply first')}
-else if(t===1){a=R(9)+1;b=R(3+h/5|0)+2;var s=[];for(i=0;i<5;i++)s.push(a+b*i+i*(i-1)/2);q=s.join(', ')+', ?';ans=a+b*5+10;hint=X('வித்தியாசம் ஒவ்வொரு முறையும் 1 கூடுகிறது','The gap grows by 1 each time')}
-else if(t===2){var w=['DOOR','KEY','LOCK','ROOM','LIGHT','WINDOW','TEMPLE','RIVER','MARKET','SCHOOL','GARDEN','BRIDGE'][R(12)],k=R(3)+1;q=X('ரகசியச் சொல்: ','Secret word: ')+w.replace(/./g,function(x){return String.fromCharCode((x.charCodeAt(0)-65+k)%26+65)});ans=w;hint=X('ஒவ்வொரு எழுத்தையும் '+k+' பின்னால் நகர்த்துங்கள்','Move each letter back by '+k)}
-else if(t===3){a=R(20+h)+5;b=R(20+h)+5;q=X('இரண்டு எண்களின் கூட்டல் '+(a+b+b)+', வித்தியாசம் '+a+'. சிறிய எண்?','Two numbers add to '+(a+b+b)+' and differ by '+a+'. The smaller one?');ans=b;hint='('+X('கூட்டல் − வித்தியாசம்','sum − difference')+') ÷ 2'}
-else{var code=String(1000+R(9000));q=X('பூட்டு குறியீடு தலைகீழாக: ','Lock code is written backwards: ')+code.split('').reverse().join('')+X('. ஒவ்வொரு இலக்கத்தோடும் 1 கூட்டுங்கள் (9 → 0)','. Then add 1 to each digit (9 → 0)');ans=code.replace(/\d/g,function(d){return (+d+1)%10});hint=X('முதலில் திருப்புங்கள்','Reverse it first')}
-ans=String(ans);return q}
-window.esOpen=function(){var q=make(),room=['🚪','🏚️','🏰','🛕','🚀'][(lv-1)%5];
-$('app').innerHTML='<button class="back" onclick="go(\'home\')">←</button><h2>🗝️ Escape Room</h2><p style="text-align:center;font-size:3rem;margin:8px">'+room+'</p><h3 style="text-align:center">Level '+lv+'</h3><p style="font-size:1.2rem;overflow-wrap:anywhere">'+q+'</p><input id="esa" autocomplete="off" placeholder="'+X('பதில்','Answer')+'" style="width:100%;box-sizing:border-box;padding:12px"><button class="add" style="width:100%;margin-top:8px" onclick="esCheck()">🔓 '+X('கதவைத் திற','Open the door')+'</button><button class="add" style="width:100%;margin-top:8px" onclick="toast(esHint())">💡 Hint</button>'};
-window.esHint=function(){return hint};
-window.esCheck=function(){if($('esa').value.trim().toUpperCase()!==ans){toast(X('தவறு, மறுபடி முயற்சி','Wrong, try again'));return}lv++;try{localStorage.setItem('un_escape',lv)}catch(e){}toast(X('தப்பித்தீர்கள்!','You escaped!'));esOpen()};
 function tile(){var g=document.querySelector('#app .grid');if(view!=='home'||!g||g.querySelector('[data-es]'))return;var b=document.createElement('button');b.className='tile';b.setAttribute('data-es',1);b.innerHTML='<span class="ic" style="--g:#1597c4">💧</span>'+T3('தண்ணீர்','Water','पानी');b.onclick=function(){unWater()};g.appendChild(b)}
 (window.unT=window.unT||[]).push(tile);var O=render;render=function(){O.apply(this,arguments);tile()};tile();
 })();
@@ -5531,61 +5475,605 @@ render=function(){r.apply(this,arguments);
 })();
 </script>
 <script id="un-mileage">(function(){
-var cur='';
-var BK=[['Bajaj Platina 100','75'],['Bajaj Platina 110','70'],['Bajaj CT 110X','70'],['TVS Radeon','73.68'],['TVS Sport','70'],['TVS Raider 125','56.7'],['TVS Apache RTR 160','61'],['TVS Apache RTR 180','45'],['TVS Apache RTR 200 4V','41'],['TVS Ronin','42'],['Hero Splendor Plus','70'],['Hero Super Splendor','72'],['Hero HF Deluxe','65'],['Hero HF 100','70'],['Hero Passion Plus','70'],['Hero Glamour','65'],['Hero Xtreme 125R','57'],['Hero Xtreme 160R','47.38'],['Honda Shine','55'],['Honda Shine 100','55'],['Honda SP 125','63'],['Honda Unicorn','60'],['Honda Livo','70'],['Honda SP160','50'],['Bajaj Pulsar 125','57'],['Bajaj Pulsar NS125','64.75'],['Bajaj Pulsar 150','47.5'],['Bajaj Pulsar N160','59.11'],['Bajaj Pulsar NS160','44'],['Bajaj Pulsar NS200','40.36'],['Bajaj Pulsar N250 SS','40'],['Yamaha FZ-S Fi','46'],['Yamaha MT-15 V2','45'],['Yamaha R15','45'],['Suzuki Gixxer SF','45'],['Royal Enfield Hunter 350','36'],['Royal Enfield Classic 350','36.2'],['Royal Enfield Bullet 350','37'],['Royal Enfield Meteor 350','41.88'],['Royal Enfield Himalayan 450','30'],['KTM 200 Duke','35'],['Honda Activa (scooter, road estimate)','50–60']];
-function T(a,b,c){return T3(a,b,c)}
-function load(){try{return JSON.parse(localStorage.getItem('un_mlg'))||[]}catch(e){return []}}
+var T=function(a,b,c){return T3(a,b,c)};
+var DATA={bike:{'Bajaj':['Platina 100','Platina 110','CT 110X','Pulsar 125','Pulsar 150','Pulsar NS160','Pulsar NS200'],'TVS':['XL100','Sport','Radeon','Star City+','Jupiter','Ntorq 125','Raider 125','Apache RTR 160','Apache RTR 180','Apache RTR 200 4V','Ronin'],'Hero':['HF Deluxe','Splendor Plus','Super Splendor','Passion Plus','Glamour','Xtreme 125R'],'Honda':['Activa','Dio','Shine 100','Shine 125','SP 125','Unicorn'],'Suzuki':['Access 125','Burgman Street','Gixxer'],'Yamaha':['FZ-S','MT-15','R15','RayZR','Fascino'],'Royal Enfield':['Hunter 350','Classic 350','Bullet 350','Meteor 350'],'Other':['Other']},
+car:{'Maruti Suzuki':['Alto K10','S-Presso','Celerio','WagonR','Swift','Dzire','Baleno','Brezza','Ertiga','Fronx'],'Hyundai':['Grand i10 Nios','i20','Exter','Venue','Creta','Verna'],'Tata':['Tiago','Tigor','Altroz','Punch','Nexon','Harrier'],'Mahindra':['Bolero','XUV 3XO','Scorpio','XUV700','Thar'],'Toyota':['Glanza','Rumion','Innova Crysta','Fortuner'],'Kia':['Sonet','Seltos','Carens'],'Honda':['Amaze','City','Elevate'],'Other':['Other']}};
+var F={bike:['Petrol'],car:['Petrol','Diesel','CNG']};
+var S={type:'bike',company:'',model:'',year:'',fuel:'Petrol',variant:'',k0:'',k1:'',l:'',p:''};
+try{var sv=JSON.parse(localStorage.getItem('un_mlg_sel'));if(sv)for(var q in sv)S[q]=sv[q]}catch(e){}
+function keep(){try{localStorage.setItem('un_mlg_sel',JSON.stringify({type:S.type,company:S.company,model:S.model,year:S.year,fuel:S.fuel,variant:S.variant}))}catch(e){}}
+function load(k){try{var a=JSON.parse(localStorage.getItem(k||'un_mlg'));return a||[]}catch(e){return []}}
 function save(a){try{localStorage.setItem('un_mlg',JSON.stringify(a));return true}catch(e){toast(T('சேமிக்க முடியவில்லை','Could not save','सेव नहीं हुआ'));return false}}
-function h(s){return String(s).replace(/[&<>"]/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function claims(){try{return JSON.parse(localStorage.getItem('un_mlg_claim'))||{}}catch(e){return {}}}
+function h(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function vname(){return S.company&&S.model?(S.company==='Other'?(S.variant||'Other'):S.company+' '+S.model):''}
+function key(){return [vname(),S.year,S.fuel,S.variant].join('|')}
+function opts(a,v,ph){return (ph?'<option value="">'+ph+'</option>':'')+a.map(function(x){return '<option'+(String(x)===String(v)?' selected':'')+'>'+h(x)+'</option>'}).join('')}
 function close(){var d=document.getElementById('unMlg');if(d)d.remove()}
-function open(){
- var d=document.getElementById('unMlg');
- if(!d){d=document.createElement('div');d.id='unMlg';d.style.cssText='position:fixed;inset:0;z-index:99999;overflow:auto;background:#fff;color:#111;padding:16px 16px 40px';document.body.appendChild(d)}
- var a=load(),names=[],month={};
- a.forEach(function(x){if(names.indexOf(x.v)<0)names.push(x.v);var m=x.d.slice(0,7);month[m]=(month[m]||0)+x.l*x.p});
- if(names.indexOf(cur)<0)cur=names[names.length-1]||'';
- var mine=a.filter(function(x){return x.v===cur}).sort(function(p,q){return p.k-q.k}),km=0,lt=0,rows='';
- mine.forEach(function(x,i){if(i){km+=x.k-mine[i-1].k;lt+=mine[i-1].l}
-  rows='<p style="border-bottom:1px solid #ddd;padding:8px 0">'+h(x.d)+' | '+x.k+' km | '+x.l+' L | ₹'+Math.round(x.l*x.p)+(i?' | <b>'+((x.k-mine[i-1].k)/mine[i-1].l).toFixed(1)+' km/l</b>':'')+' <button data-del="'+x.i+'">'+T('நீக்கு','Delete','हटाएँ')+'</button></p>'+rows});
- var f='style="display:block;width:100%;box-sizing:border-box;padding:12px;margin:6px 0;font-size:16px"';
- d.innerHTML='<button data-x="1">←</button><h2>⛽ '+T('மைலேஜ்','Mileage','माइलेज')+'</h2>'
- +'<div style="border:2px solid #e8720c;border-radius:14px;padding:12px;margin:8px 0"><h3 style="margin:0">'+T('உடனே மைலேஜ் கணக்கு','Quick mileage','तुरंत माइलेज')+'</h3>'
- +'<input id="qk" '+f+' type="number" inputmode="decimal" min="0" placeholder="'+T('ஓடிய கிலோமீட்டர்','Kilometres driven','चले किलोमीटर')+'">'
- +'<input id="ql" '+f+' type="number" inputmode="decimal" min="0" placeholder="'+T('போட்ட பெட்ரோல் (லிட்டர்)','Petrol filled (litres)','भरा पेट्रोल (लीटर)')+'">'
- +'<p style="margin:6px 0">'+T('லிட்டர் தெரியாவிட்டால்: ரூபாயும் விலையும் போடுங்கள்','No litres? Enter rupees and price','लीटर पता नहीं? रुपये और कीमत डालें')+'</p>'
- +'<input id="qr" '+f+' type="number" inputmode="decimal" min="0" placeholder="'+T('போட்ட ரூபாய் ₹','Amount paid ₹','दी गई रकम ₹')+'">'
- +'<input id="qp" '+f+' type="number" inputmode="decimal" min="0" placeholder="'+T('ஒரு லிட்டர் விலை ₹','Price per litre ₹','प्रति लीटर कीमत ₹')+'">'
- +'<h2 id="qo" style="margin:6px 0;color:#1b8a5a"></h2></div>'
- +'<h3>'+T('பதிவு செய்து வைக்க','Keep a record','रिकॉर्ड रखें')+'</h3>'
- +'<select id="mb" '+f+'><option value="">'+T('பைக் மாடல் தேர்வு செய்க','Choose bike model','बाइक मॉडल चुनें')+'</option>'+BK.map(function(b){return '<option value="'+b[0]+'"'+(b[0]===cur?' selected':'')+'>'+b[0]+' — ≈'+b[1]+' km/l</option>'}).join('')+'</select>'
- +'<p>'+T('பட்டியல் அளவு கம்பெனி சொல்வது (claimed); ரோட்டில் குறைவாக வரலாம்.','List figures are company claims; road mileage is usually lower.','सूची के आँकड़े कंपनी के दावे हैं; सड़क पर माइलेज कम हो सकता है।')+'</p>'
- +'<input id="mv" '+f+' placeholder="'+T('வண்டி பெயர்','Vehicle name','वाहन का नाम')+'" value="'+h(cur)+'">'
- +'<input id="mk" '+f+' type="number" inputmode="decimal" placeholder="'+T('இப்போ ஓடோமீட்டர் KM','Odometer KM now','अभी का ओडोमीटर KM')+'">'
- +'<input id="ml" '+f+' type="number" inputmode="decimal" placeholder="'+T('போட்ட லிட்டர்','Litres filled','भरे गए लीटर')+'">'
- +'<input id="mp" '+f+' type="number" inputmode="decimal" placeholder="'+T('ஒரு லிட்டர் விலை ₹','Price per litre ₹','प्रति लीटर कीमत ₹')+'">'
- +'<button data-add="1" '+f+'>'+T('சேமி','Save','सेव करें')+'</button>'
- +names.map(function(n){return '<button data-v="'+h(n)+'">'+h(n)+'</button> '}).join('')
- +'<h3>'+T('சராசரி','Average','औसत')+': '+(mine.length>1?'≈ '+(km/lt).toFixed(1)+' km/l':T('2 பதிவுக்கு பிறகு வரும்','after 2 entries','2 एंट्री के बाद'))+'</h3>'+rows
- +'<h3>'+T('மாதச் செலவு (எல்லா வண்டி)','Monthly cost (all vehicles)','मासिक खर्च (सभी वाहन)')+'</h3>'
- +Object.keys(month).sort().reverse().map(function(m){return '<p>'+m+': ₹'+Math.round(month[m])+'</p>'}).join('');
- ['qk','ql','qr','qp'].forEach(function(id){document.getElementById(id).oninput=function(){
-  var v=function(i){return +document.getElementById(i).value||0},k=v('qk'),r=v('qr'),p=v('qp'),l=v('ql')||(r>0&&p>0?r/p:0),c=r||l*p;
-  document.getElementById('qo').textContent=k>0&&l>0?T('மைலேஜ்','Mileage','माइलेज')+': '+(k/l).toFixed(1)+' km/l'+(c>0?' · ₹'+(c/k).toFixed(2)+' / km':''):''}});
- document.getElementById('mb').onchange=function(){if(this.value)document.getElementById('mv').value=this.value};
- d.onclick=function(e){var b=e.target.closest('button');if(!b)return;
-  if(b.dataset.x)return close();
-  if(b.dataset.v!==undefined){cur=b.dataset.v;return open()}
-  if(b.dataset.del){if(confirm(T('நீக்கவா?','Delete?','हटाएँ?'))){save(load().filter(function(x){return String(x.i)!==b.dataset.del}));open()}return}
-  if(b.dataset.add){var g=function(i){return document.getElementById(i).value.trim()},v=g('mv'),k=+g('mk'),l=+g('ml'),p=+g('mp');
-   if(!v||!(k>0)||!(l>0)||!(p>0))return toast(T('எல்லா விவரமும் உள்ளிடவும்','Fill all fields','सभी जानकारी भरें'));
-   var old=load();if(old.some(function(x){return x.v===v&&x.k>=k}))return toast(T('KM முன்பை விட அதிகமாக இருக்க வேண்டும்','KM must be higher than before','KM पहले से ज़्यादा होना चाहिए'));
-   var n=new Date();n.setMinutes(n.getMinutes()-n.getTimezoneOffset());
-   old.push({i:Date.now(),v:v,k:k,l:l,p:p,d:n.toISOString().slice(0,10)});if(save(old)){cur=v;open()}}
+var result=null;
+function history_(){
+ var a=load().slice().sort(function(x,y){return y.i-x.i});
+ if(!a.length)return '<p class="mu">'+T('இன்னும் பதிவுகள் இல்லை. கணக்கிட்டு சேமித்தால் இங்கே தெரியும்.','No records yet. Calculate and save to see them here.','अभी कोई रिकॉर्ड नहीं।')+'</p>';
+ return a.map(function(x){
+  var from=x.k0;if(from==null){var prev=a.filter(function(y){return y.v===x.v&&y.k<x.k}).sort(function(p,q){return q.k-p.k})[0];from=prev?prev.k:null}
+  return '<div class="hr"><div><b>'+h(x.v)+'</b><span>'+h(x.d)+' · '+x.k+' km · '+(+x.l).toFixed(2)+' L · ₹'+Math.round(x.l*x.p)+'</span></div><strong>'+(from!=null?((x.k-from)/x.l).toFixed(1)+' km/l':'—')+'</strong><button data-del="'+x.i+'" aria-label="delete">✕</button></div>'}).join('');
+}
+function claimBox(){var c=claims()[key()];return '<div class="br"><div><b>'+T('Brochure மைலேஜ்','Brochure mileage','ब्रोशर माइलेज')+'</b><span>'+(c?T('நீங்கள் உள்ளிட்டது','Entered by you','आपने डाला'):T('அதிகாரப்பூர்வ மதிப்பு இல்லை','No official figure available','आधिकारिक आँकड़ा नहीं'))+'</span></div><strong>'+(c?c+' km/l':T('தகவல் இல்லை','No data','जानकारी नहीं'))+'</strong></div>'+(vname()?'<button data-claim="1" class="sm">✏️ '+T('Brochure-ல் உள்ள மதிப்பை சேர்','Add figure from brochure','ब्रोशर का आँकड़ा डालें')+'</button>':'')}
+function resultBox(){
+ if(!result)return '';
+ var c=+claims()[result.key]||0;
+ return '<div class="mres"><h2>'+result.m.toFixed(1)+' km/l</h2><p>'+T('ஓடியது','Distance','दूरी')+': '+result.km+' km'+(result.cost?'<br>'+T('எரிபொருள் செலவு','Fuel cost','ईंधन खर्च')+': ₹'+result.cost.toFixed(0)+' · ₹'+(result.cost/result.km).toFixed(2)+' / km':'')+(c?'<br>'+T('Brochure-ஐ விட','Compared to brochure','ब्रोशर से')+': '+(result.m-c>=0?'+':'')+(result.m-c).toFixed(1)+' km/l':'')+'</p>'+(result.saved?'<p>✅ '+T('சேமிக்கப்பட்டது','Saved','सेव हो गया')+'</p>':'<button data-save="1" class="go">💾 '+T('History-ல் சேமி','Save to history','हिस्ट्री में सेव करें')+'</button>')+'</div>';
+}
+function inp(id,l,ph){return '<label>'+l+'<input data-f="'+id+'" type="number" inputmode="decimal" min="0" step="any" placeholder="'+ph+'" value="'+h(S[id])+'"></label>'}
+function sel(id,l,o){return '<label>'+l+'<select data-f="'+id+'">'+o+'</select></label>'}
+function draw(){
+ var d=document.getElementById('unMlg');if(!d){d=document.createElement('div');d.id='unMlg';document.body.appendChild(d)}
+ var top=d.scrollTop,types=DATA[S.type],yr=new Date().getFullYear(),ys=[];for(var i=yr;i>=yr-20;i--)ys.push(i);
+ if(!types[S.company]){S.company='';S.model=''}
+ if(S.company&&types[S.company].indexOf(S.model)<0)S.model='';
+ if(F[S.type].indexOf(S.fuel)<0)S.fuel=F[S.type][0];
+ if(!S.year)S.year=yr;
+ var pick=T('தேர்வு செய்க','Select','चुनें');
+ d.innerHTML='<div class="w"><button data-x="1" class="bk">←</button><h1>⛽ '+T('மைலேஜ்','Mileage','माइलेज')+'</h1>'
+ +'<div class="cd"><h3>🚘 '+T('வாகனத்தைத் தேர்வு செய்யுங்கள்','Choose your vehicle','वाहन चुनें')+'</h3>'
+ +'<div class="g2"><button data-t="bike" aria-pressed="'+(S.type==='bike')+'">🏍️ Bike</button><button data-t="car" aria-pressed="'+(S.type==='car')+'">🚗 Car</button></div>'
+ +'<div class="g2">'+sel('company','Company',opts(Object.keys(types),S.company,pick))+sel('model','Model',opts(S.company?types[S.company]:[],S.model,pick))
+ +sel('year','Model year',opts(ys,S.year))+sel('fuel','Fuel type',opts(F[S.type],S.fuel))+'</div>'
+ +'<label>Variant / Engine<input data-f="variant" maxlength="40" placeholder="'+T('விருப்பம் (உதா: VXI)','Optional (e.g. VXI)','वैकल्पिक')+'" value="'+h(S.variant)+'"></label>'
+ +'<div id="mlgBr">'+claimBox()+'</div></div>'
+ +'<div class="cd"><h3>⛽ Fuel &amp; KM '+T('விவரங்கள்','details','विवरण')+'</h3><div class="g2">'
+ +inp('k0',T('பழைய KM reading','Previous KM reading','पिछली KM रीडिंग'),'12000')+inp('k1',T('தற்போதைய KM reading','Current KM reading','मौजूदा KM रीडिंग'),'12350')
+ +inp('l',S.fuel==='CNG'?T('நிரப்பிய CNG (கிலோ)','CNG filled (kg)','भरी CNG (kg)'):T('நிரப்பிய Fuel (லிட்டர்)','Fuel filled (litres)','भरा ईंधन (लीटर)'),'5')+inp('p',T('1 லிட்டர் விலை (₹)','Price per litre (₹)','प्रति लीटर कीमत (₹)'),'103')+'</div>'
+ +'<p class="mu">'+T('துல்லியமான கணக்கிற்கு: Full Tank நிரப்பி KM குறித்து வையுங்கள். அடுத்த Full Tank-ல் நிரப்பிய லிட்டரை இங்கே போடுங்கள்.','For accuracy, measure from one full tank to the next full tank.','सही हिसाब के लिए फुल टैंक से फुल टैंक तक नापें।')+'</p>'
+ +'<button data-calc="1" class="go">Calculate Mileage</button><div id="mlgRs">'+resultBox()+'</div></div>'
+ +'<div class="cd"><h3>🗂️ Mileage History</h3>'+history_()+(load().length?'<button data-clear="1" class="sm">'+T('History நீக்கு','Clear history','हिस्ट्री मिटाएँ')+'</button>':'')+'</div></div>';
+ d.scrollTop=top;
+ d.oninput=function(e){var f=e.target.dataset.f;if(!f||e.target.tagName==='SELECT')return;S[f]=e.target.value;if(f==='variant'){keep();document.getElementById('mlgBr').innerHTML=claimBox()}else if(result){result=null;document.getElementById('mlgRs').innerHTML=''}};
+ d.onchange=function(e){var f=e.target.dataset.f;if(f&&e.target.tagName==='SELECT'){S[f]=e.target.value;result=null;keep();draw()}};
+ d.onclick=function(e){var b=e.target.closest('button');if(!b)return;var x=b.dataset;
+  if(x.x)return close();
+  if(x.t){S.type=x.t;result=null;draw();keep();return}
+  if(x.claim){var v=prompt(T('Brochure-ல் உள்ள மைலேஜ் (km/l)','Brochure mileage (km/l)','ब्रोशर माइलेज (km/l)'),claims()[key()]||'');if(v===null)return;var c=claims();if(+v>0)c[key()]=+v;else delete c[key()];try{localStorage.setItem('un_mlg_claim',JSON.stringify(c))}catch(z){}return draw()}
+  if(x.calc){var k0=+S.k0,k1=+S.k1,l=+S.l,p=+S.p;
+   if(S.k0===''||!(k0>=0)||!(k1>k0))return toast(T('தற்போதைய KM, பழைய KM-ஐ விட அதிகமாக இருக்க வேண்டும்','Current KM must be higher than previous KM','मौजूदा KM पिछली से ज़्यादा हो'));
+   if(!(l>0))return toast(T('நிரப்பிய லிட்டரைப் போடுங்கள்','Enter the fuel filled','भरा ईंधन डालें'));
+   result={km:Math.round((k1-k0)*10)/10,m:(k1-k0)/l,cost:p>0?l*p:0,k0:k0,k1:k1,l:l,p:p>0?p:0,key:key(),saved:false};
+   document.getElementById('mlgRs').innerHTML=resultBox();return}
+  if(x.save&&result&&!result.saved){var n=new Date();n.setMinutes(n.getMinutes()-n.getTimezoneOffset());
+   var a=load();a.push({i:Date.now(),v:vname()||(S.type==='car'?'Car':'Bike'),k0:result.k0,k:result.k1,l:result.l,p:result.p,d:n.toISOString().slice(0,10)});
+   if(save(a)){result.saved=true;draw()}return}
+  if(x.del){if(confirm(T('நீக்கவா?','Delete?','हटाएँ?'))){save(load().filter(function(r){return String(r.i)!==x.del}));draw()}return}
+  if(x.clear&&confirm(T('எல்லா History-யும் நீக்கவா?','Clear all history?','पूरी हिस्ट्री मिटाएँ?'))){save([]);draw()}
  };
 }
-function tile(){var g=document.querySelector('#app .grid');if(view!=='home'||!g||g.querySelector('[data-mlg]'))return;var b=document.createElement('button');b.className='tile';b.setAttribute('data-mlg',1);b.innerHTML='<span class="ic" style="--g:#e8720c">⛽</span>'+T('மைலேஜ்','Mileage','माइलेज');b.onclick=open;g.appendChild(b)}
-(window.unT=window.unT||[]).push(tile);var O=render;render=function(){O.apply(this,arguments);tile()};tile();
+window.unMileage=function(){result=null;draw()};
+document.addEventListener('click',function(e){if(e.target.closest('#unBottomNav button'))close()},true);
+function tile(){var g=document.querySelector('#app .grid');if(view!=='home'||!g||g.querySelector('[data-mlg]'))return;var b=document.createElement('button');b.className='tile';b.setAttribute('data-mlg',1);b.setAttribute('data-extra','mlg');b.innerHTML='<span class="ic" style="--g:#e8720c">⛽</span>'+T('மைலேஜ்','Mileage','माइलेज');b.onclick=window.unMileage;g.appendChild(b)}
+(window.unT=window.unT||[]).push(tile);var O=render;render=function(){O.apply(this,arguments);if(!window.USR)close();tile()};tile();
 })();</script>
+<style id="un-mileage-style">
+#unMlg,#unMsg{position:fixed;inset:0 0 calc(var(--un-nav-h,68px) + 14px) 0;z-index:99998;overflow:auto;background:var(--bg,#030a1f);color:var(--ink,#f2f6ff);box-shadow:0 120px 0 var(--bg,#030a1f)}
+#unMlg .w{max-width:600px;margin:0 auto;padding:14px}
+#unMlg h1{font-size:1.3rem;margin:8px 0}#unMlg h3{margin:0 0 10px}
+#unMlg button{font:inherit;border:1.5px solid var(--line,#ffffff33);border-radius:12px;padding:10px 14px;background:var(--card,#0d1735);color:inherit}
+#unMlg .cd{background:var(--card,#0d1735);border:1px solid var(--line,#ffffff1f);border-radius:18px;padding:14px;margin:12px 0}
+#unMlg .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:8px 0}
+#unMlg [aria-pressed=true]{border-color:#f5b82e;background:#f5b82e2e;font-weight:700}
+#unMlg label{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;font-size:.85rem;font-weight:700;margin:4px 0}
+#unMlg input,#unMlg select{width:100%;box-sizing:border-box;margin:0;padding:11px;border-radius:12px;border:1px solid var(--line,#ffffff33);background:var(--bg,#030a1f);color:inherit;font:400 16px inherit}
+#unMlg .br,#unMlg .hr{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#unMlg .br{background:var(--bg,#030a1f);border-radius:14px;padding:12px;margin:8px 0}
+#unMlg span{display:block;font-size:.8rem;opacity:.7}
+#unMlg .mu{font-size:.85rem;opacity:.7;line-height:1.5}
+#unMlg .go{width:100%;background:#2f6bff;color:#fff;border:0;font-weight:700;padding:14px}
+#unMlg .sm{font-size:.85rem;margin-top:6px}
+#unMlg .mres{text-align:center;margin-top:12px}#unMlg .mres h2{color:#4cd39a;font-size:2rem;margin:4px}
+#unMlg .hr{border-bottom:1px solid var(--line,#ffffff1f);padding:10px 0}#unMlg .hr>div{flex:1;min-width:0}#unMlg .hr strong{white-space:nowrap}#unMlg .hr button{padding:6px 10px}
+</style>
+<style id="un-msg-style">
+#unMsg{display:flex;flex-direction:column;overflow:hidden}
+#unMsg .hd{display:flex;align-items:center;gap:8px;padding:10px;background:#0a3fa8;color:#fff;padding-top:calc(10px + env(safe-area-inset-top))}
+#unMsg .hd b{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#unMsg .hd small{display:block;font-weight:400;opacity:.8}
+#unMsg button{font:inherit;border:0;border-radius:12px;padding:9px 12px;background:#ffffff1f;color:inherit;margin:0}
+#unMsg .tabs{display:flex;gap:4px;padding:6px}#unMsg .tabs button{flex:1}#unMsg .tabs [aria-pressed=true]{background:#2f6bff;color:#fff}
+#unMsg .bd{flex:1;overflow:auto;padding:10px;width:100%;max-width:600px;margin:0 auto;box-sizing:border-box}
+#unMsg .row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:6px 0;background:var(--card,#0d1735);border-radius:14px;padding:10px;box-sizing:border-box}
+#unMsg .row>div{flex:1;min-width:0}#unMsg .row div span{display:block;font-size:.82rem;opacity:.7;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#unMsg .av{width:44px;height:44px;border-radius:50%;background:#2f6bff;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;object-fit:cover}
+#unMsg .n{background:#1fa855;color:#fff;border-radius:99px;padding:2px 8px;font-size:.75rem}
+#unMsg .m{max-width:82%;width:fit-content;margin:5px 0;padding:8px 10px;border-radius:14px;background:var(--card,#0d1735);overflow-wrap:anywhere;white-space:pre-wrap}
+#unMsg .m.me{margin-left:auto;background:#144a8f;color:#fff}
+#unMsg .m img{max-width:100%;border-radius:10px;display:block}#unMsg .m audio,#unMsg .m video{max-width:100%}
+#unMsg .m i{display:block;font-size:.68rem;opacity:.7;text-align:right;font-style:normal}#unMsg .m u{text-decoration:none;color:#59c8ff;font-weight:700}
+#unMsg .m a{color:inherit}
+#unMsg .bar{display:flex;gap:6px;padding:8px;max-width:600px;margin:0 auto;width:100%;box-sizing:border-box}
+#unMsg input,#unMsg textarea{font:400 16px inherit;box-sizing:border-box;width:100%;padding:11px;margin:4px 0;border-radius:12px;border:1px solid var(--line,#ffffff33);background:var(--card,#0d1735);color:inherit}
+#unMsg .bar input{margin:0;flex:1;min-width:0}
+#unMsg label.ck{display:flex;gap:10px;align-items:center;padding:8px}#unMsg label.ck input{width:22px;height:22px}
+#unMsg .go{background:#2f6bff;color:#fff;width:100%;margin-top:8px}
+#unMsg .mu{opacity:.7;font-size:.88rem;line-height:1.5}
+#unCall{position:fixed;inset:0;z-index:100001;background:#06122e;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center}
+#unCall video{max-width:100%;border-radius:14px;background:#000}#unCall #vr{max-height:55vh;width:100%}#unCall #vl{width:110px}
+#unCall button{font:700 1rem inherit;border:0;border-radius:99px;padding:14px 22px;margin:4px;color:#fff;background:#c9352b}
+</style>
+<script type="module" id="un-messenger">
+import { getApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getDatabase, ref, get, set, update, remove, push, onValue, onDisconnect, serverTimestamp, query, limitToLast } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+const app = getApp(), auth = getAuth(app), db = getDatabase(app);
+const R = p => ref(db, "chat/" + p);
+const T = (a, b, c) => T3(a, b, c || b);
+const h = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const MAX = 700 * 1024, DAY = 86400000;
+let me = null, inbox = {}, blocks = {}, profiles = {}, subs = [], view_ = null, tab = "chats", chat = null, chatSubs = [], media = new Map(), acked = {}, started = 0;
+
+const fail = e => { console.warn(e); toast(/denied/i.test(String(e && (e.code || e.message))) ? T("அனுமதி இல்லை. Firebase rules சேர்த்தீர்களா?", "Permission denied. Check Firebase rules.") : T("முடியவில்லை. Internet சரிபார்க்கவும்.", "Failed. Check your internet.")); };
+const val = async p => (await get(R(p))).val();
+const readMap = () => { try { return JSON.parse(localStorage.getItem("msgr_" + me.uid)) || {}; } catch (e) { return {}; } };
+const markRead = (rid, t) => { const m = readMap(); m[rid] = t; try { localStorage.setItem("msgr_" + me.uid, JSON.stringify(m)); } catch (e) {} };
+const unread = rid => { const x = inbox[rid]; return !!(x && x.f && x.f !== me.uid && x.t > (readMap()[rid] || 0)); };
+const otherOf = rid => rid.startsWith("g_") ? null : rid.split("_").find(x => x !== me.uid) || me.uid;
+const clock = t => t ? new Date(t).toLocaleString([], { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+const avatar = (p, n) => p && /^data:image\//.test(p.photo || "") ? '<img class="av" alt="" src="' + h(p.photo) + '">' : '<span class="av">' + h(Array.from(n || "?")[0].toUpperCase()) + "</span>";
+const nameOf = uid => (profiles[uid] && profiles[uid].name) || "User";
+const title = rid => { const x = inbox[rid] || {}; return rid.startsWith("g_") ? x.n || "Group" : (profiles[otherOf(rid)] && profiles[otherOf(rid)].name) || x.n || "User"; };
+
+const watching = {};
+function watchProfile(uid) {
+  if (watching[uid]) return;
+  watching[uid] = onValue(R("profiles/" + uid), s => { profiles[uid] = s.val() || {}; refresh(); }, e => console.warn(e));
+}
+
+/* ---------- login state: ஆப் login-ஐயே பயன்படுத்துகிறது ---------- */
+function stopAll() {
+  subs.forEach(f => f()); subs = []; closeChat(); Object.values(watching).forEach(f => f());
+  for (const k in watching) delete watching[k];
+  inbox = {}; blocks = {}; profiles = {}; acked = {}; media.clear(); close(); endCall(false); me = null; badge();
+}
+onAuthStateChanged(auth, async u => {
+  if (me && (!u || u.uid !== me.uid)) stopAll();
+  if (!u || !/@ungalnanban\.app$/.test(u.email || "") || me) return;
+  me = u; started = Date.now();
+  const phone = u.email.split("@")[0];
+  try {
+    const p = (await val("profiles/" + u.uid)) || {};
+    await update(R("profiles/" + u.uid), { name: p.name || u.displayName || phone });
+    await set(R("phones/" + phone), u.uid);
+  } catch (e) { console.warn(e); }
+  if (!me || me.uid !== u.uid) return;
+  subs.push(onValue(ref(db, ".info/connected"), s => {
+    if (!s.val() || !me) return;
+    const r = R("profiles/" + me.uid);
+    onDisconnect(r).update({ online: false, last: serverTimestamp() }).then(() => update(r, { online: true })).catch(e => console.warn(e));
+  }));
+  subs.push(onValue(R("inbox/" + u.uid), s => {
+    inbox = s.val() || {};
+    for (const rid in inbox) {
+      const x = inbox[rid], o = otherOf(rid);
+      if (o) watchProfile(o);
+      if (x.f && x.f !== u.uid && acked[rid] !== x.t) {
+        const fresh = x.t > started;
+        acked[rid] = x.t;
+        set(R("rooms/" + rid + "/seen/" + u.uid + "/d"), serverTimestamp()).catch(() => {});
+        if (fresh && !(chat && chat.rid === rid && !document.hidden) && !blocks[o]) notify(title(rid), x.x);
+      }
+    }
+    badge(); refresh();
+  }, fail));
+  subs.push(onValue(R("blocks/" + u.uid), s => { blocks = s.val() || {}; refresh(); }, e => console.warn(e)));
+  subs.push(onValue(R("calls/" + u.uid), s => incoming(s.val()), e => console.warn(e)));
+});
+const F = window.ungalNanbanFirebase;
+if (F) {
+  const out = F.logout.bind(F);
+  F.logout = async () => {
+    if (me) await Promise.race([update(R("profiles/" + me.uid), { online: false, last: serverTimestamp() }).catch(() => {}), new Promise(ok => setTimeout(ok, 1500))]);
+    return out();
+  };
+}
+function notify(n, text) {
+  toast("💬 " + n + ": " + (text || ""));
+  try { if (document.hidden && window.Notification && Notification.permission === "granted") new Notification(n, { body: text || "" }); } catch (e) {}
+}
+function badge() {
+  const n = me ? Object.keys(inbox).filter(unread).length : 0, t = document.querySelector("#app [data-msg] .mb");
+  if (t) t.textContent = n ? " (" + n + ")" : "";
+}
+
+/* ---------- screens ---------- */
+function box() { let d = document.getElementById("unMsg"); if (!d) { d = document.createElement("div"); d.id = "unMsg"; document.body.appendChild(d); } return d; }
+function close() { closeChat(); view_ = null; const d = document.getElementById("unMsg"); if (d) d.remove(); }
+function closeChat() { chatSubs.forEach(f => f()); chatSubs = []; chat = null; stopRec(false); }
+function screen(name, head, body, foot) {
+  view_ = name;
+  const d = box();
+  d.innerHTML = '<div class="hd"><button data-a="back">←</button>' + head + '</div>' + body + (foot || "");
+}
+function refresh() {
+  if (view_ === "list") list();
+  else if (view_ === "chat") { chatHead(); paint(); }
+}
+window.unMessenger = function () {
+  if (!me) { box(); return screen("wait", "<b>Ungal Nanban Messenger</b>", '<div class="bd"><p>' + T("Messenger-க்கு internet தேவை. இணைப்பு இல்லை என்றால் ஒருமுறை Logout செய்து மீண்டும் உள்நுழையவும்.", "Messenger needs internet. If it still does not connect, log out and log in once.") + "</p></div>"); }
+  list();
+};
+function list() {
+  closeChat();
+  const keep = view_ === "list" && box().querySelector(".bd") ? box().querySelector(".bd").scrollTop : 0;
+  const tabs = '<div class="tabs">' + [["chats", "Chats"], ["status", "Status"], ["me", "Profile"]].map(x => '<button data-tab="' + x[0] + '" aria-pressed="' + (tab === x[0]) + '">' + x[1] + "</button>").join("") + "</div>";
+  if (tab !== "chats") {
+    if (view_ === tab) return;
+    screen(tab, "<b>Ungal Nanban Messenger</b>", tabs + '<div class="bd" id="mbd">…</div>');
+    return tab === "status" ? statusPage() : profilePage();
+  }
+  const ids = Object.keys(inbox).filter(r => !blocks[otherOf(r)]).sort((a, b) => inbox[b].t - inbox[a].t);
+  screen("list", "<b>Ungal Nanban Messenger</b><button data-a=\"new\">＋ Chat</button><button data-a=\"group\">👥</button>", tabs + '<div class="bd">' +
+    (ids.length ? ids.map(r => {
+      const o = otherOf(r), x = inbox[r], p = o ? profiles[o] : null;
+      return '<button class="row" data-open="' + h(r) + '">' + avatar(p, title(r)) + "<div><b>" + h(title(r)) + "</b><span>" + h(x.x || "") + "</span></div>" + (unread(r) ? '<span class="n">new</span>' : "") + "</button>";
+    }).join("") : '<p class="mu">' + T("இன்னும் chat இல்லை. ＋ Chat அழுத்தி நண்பரின் மொபைல் எண்ணைப் போடுங்கள். அவர் இந்த ஆப்பில் ஒருமுறையாவது உள்நுழைந்திருக்க வேண்டும்.", "No chats yet. Tap ＋ Chat and enter your friend's mobile number. They must have opened this app at least once.") + "</p>") +
+    Object.keys(blocks).map(u => '<div class="row"><div><b>🚫 ' + h(nameOf(u)) + '</b></div><button data-unblock="' + h(u) + '">Unblock</button></div>').join("") + "</div>");
+  Object.keys(blocks).forEach(watchProfile);
+  box().querySelector(".bd").scrollTop = keep;
+  try { if (window.Notification && Notification.permission === "default") box().querySelector(".bd").insertAdjacentHTML("afterbegin", '<button class="go" data-a="notify">🔔 ' + T("அறிவிப்புகளை அனுமதி", "Allow notifications") + "</button>"); } catch (e) {}
+}
+function newChat() {
+  screen("new", "<b>" + T("புதிய Chat", "New chat") + "</b>", '<div class="bd"><input id="mph" type="tel" inputmode="numeric" maxlength="14" placeholder="' + T("நண்பரின் 10 இலக்க மொபைல் எண்", "Friend's 10-digit mobile number") + '"><button class="go" data-a="find">' + T("தேடு", "Find") + "</button></div>");
+}
+async function find() {
+  const p = document.getElementById("mph").value.replace(/\D/g, "").slice(-10);
+  if (p.length !== 10) return toast(T("10 இலக்க எண் போடுங்கள்", "Enter a 10-digit number"));
+  try {
+    const uid = await val("phones/" + p);
+    if (!uid) return toast(T("இந்த எண் இன்னும் Messenger-ல் இல்லை", "This number is not on Messenger yet"));
+    if (uid === me.uid) return toast(T("இது உங்கள் எண்", "That is your own number"));
+    if (blocks[uid]) return toast(T("இவரை block செய்துள்ளீர்கள்", "You have blocked this person"));
+    watchProfile(uid);
+    openChat([me.uid, uid].sort().join("_"));
+  } catch (e) { fail(e); }
+}
+function groupPage() {
+  const c = Object.keys(inbox).map(otherOf).filter(u => u && !blocks[u]);
+  screen("group", "<b>" + T("புதிய குழு", "New group") + "</b>", '<div class="bd">' + (c.length ? '<input id="gn" maxlength="40" placeholder="' + T("குழு பெயர்", "Group name") + '">' + c.map(u => '<label class="ck"><input type="checkbox" value="' + h(u) + '">' + h(nameOf(u)) + "</label>").join("") + '<button class="go" data-a="mkgroup">' + T("உருவாக்கு", "Create") + "</button>" : '<p class="mu">' + T("முதலில் நண்பர்களுடன் தனி chat தொடங்குங்கள்.", "Start personal chats with friends first.") + "</p>") + "</div>");
+}
+async function makeGroup() {
+  const n = document.getElementById("gn").value.trim(), ids = [...box().querySelectorAll("input[type=checkbox]:checked")].map(x => x.value);
+  if (!n || !ids.length) return toast(T("பெயர், உறுப்பினர்கள் தேவை", "Add a name and members"));
+  const rid = "g_" + push(R("rooms")).key, members = {};
+  [me.uid, ...ids].forEach(u => members[u] = true);
+  try {
+    await set(R("rooms/" + rid + "/meta"), { name: n, admin: me.uid, members });
+    await Promise.all(Object.keys(members).map(u => update(R("inbox/" + u + "/" + rid), { t: serverTimestamp(), n, g: true, f: me.uid, x: "👥 " + n }).catch(e => console.warn(e))));
+    openChat(rid);
+  } catch (e) { fail(e); }
+}
+
+/* ---------- chat ---------- */
+function openChat(rid) {
+  closeChat();
+  chat = { rid, msgs: {}, seen: {}, members: null };
+  const c = chat, o = otherOf(rid);
+  screen("chat", '<span id="chd" style="display:contents"></span>', '<div class="bd" id="ml"></div>',
+    '<div class="bar"><button data-a="attach">📎</button><input id="mt" maxlength="4000" autocomplete="off" placeholder="Message"><button data-a="mic">🎤</button><button data-a="send">➤</button></div><input id="mfile" type="file" hidden>');
+  document.getElementById("mt").addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) sendText(); });
+  document.getElementById("mfile").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) sendFile(f); });
+  chatHead();
+  const listen = () => {
+    chatSubs.push(onValue(query(R("rooms/" + rid + "/msgs"), limitToLast(60)), s => { if (chat !== c) return; c.msgs = s.val() || {}; paint(true); seen(); }, e => console.warn(e)));
+    chatSubs.push(onValue(R("rooms/" + rid + "/seen"), s => { if (chat !== c) return; c.seen = s.val() || {}; paint(); }, e => console.warn(e)));
+  };
+  if (o) watchProfile(o);
+  else chatSubs.push(onValue(R("rooms/" + rid + "/meta"), s => { if (chat !== c) return; const m = s.val(); c.members = m ? Object.keys(m.members || {}) : []; c.admin = m && m.admin; c.members.forEach(watchProfile); chatHead(); }, () => { toast(T("நீங்கள் இந்தக் குழுவில் இல்லை", "You are not in this group")); }));
+  listen();
+}
+function chatHead() {
+  const el = document.getElementById("chd");
+  if (!el || !chat) return;
+  const o = otherOf(chat.rid), p = o ? profiles[o] || {} : null;
+  const sub = o ? (p.online ? "online" : p.last ? "last seen " + clock(p.last) : p.about || "") : (chat.members || []).map(nameOf).join(", ");
+  el.innerHTML = avatar(p, title(chat.rid)) + "<b>" + h(title(chat.rid)) + "<small>" + h(sub) + "</small></b>" +
+    (o ? '<button data-a="call">📞</button><button data-a="video">📹</button>' : "") + '<button data-a="info">⋮</button>';
+}
+function ticks(m) {
+  const who = otherOf(chat.rid) ? [otherOf(chat.rid)] : (chat.members || []).filter(u => u !== me.uid);
+  if (!who.length) return "✓";
+  if (who.every(u => (chat.seen[u] || {}).r >= m.t)) return "<u>✓✓</u>";
+  return who.every(u => (chat.seen[u] || {}).d >= m.t) ? "✓✓" : "✓";
+}
+function content(id, m) {
+  if (m.type === "text") return h(m.text);
+  const d = media.get(chat.rid + id);
+  if (!d) {
+    if (m.type === "img" || m.type === "audio") { load(id); return "…"; }
+    return '<button data-load="' + h(id) + '">⬇ ' + h(m.name || "File") + "</button>";
+  }
+  if (!/^data:/.test(d)) return "⚠️";
+  if (m.type === "img" && /^data:image\//.test(d)) return '<img alt="photo" src="' + h(d) + '">';
+  if (m.type === "audio") return '<audio controls src="' + h(d) + '"></audio>';
+  if (m.type === "video" && /^data:video\//.test(d)) return '<video controls playsinline src="' + h(d) + '"></video>';
+  return '<a download="' + h(m.name || "file") + '" href="' + h(d) + '">📄 ' + h(m.name || "File") + " ⬇</a>";
+}
+async function load(id) {
+  const rid = chat.rid, k = rid + id;
+  if (media.has(k)) return;
+  media.set(k, "");
+  try { const x = await val("rooms/" + rid + "/media/" + id); if (x) media.set(k, x.d); else media.delete(k); if (chat && chat.rid === rid) paint(); }
+  catch (e) { media.delete(k); console.warn(e); }
+}
+function paint(scroll) {
+  const el = document.getElementById("ml");
+  if (!el || !chat) return;
+  if (el.querySelector("audio,video") && [...el.querySelectorAll("audio,video")].some(x => !x.paused)) return;
+  const near = el.scrollHeight - el.scrollTop - el.clientHeight < 80, g = !otherOf(chat.rid);
+  el.innerHTML = Object.entries(chat.msgs).filter(([, m]) => !blocks[m.from]).map(([id, m]) => {
+    const mine = m.from === me.uid;
+    return '<div class="m' + (mine ? " me" : "") + '"' + (mine ? ' data-del="' + h(id) + '"' : "") + ">" + (g && !mine ? "<b>" + h(m.n || nameOf(m.from)) + "</b><br>" : "") + content(id, m) + "<i>" + h(clock(m.t)) + (mine ? " " + ticks(m) : "") + "</i></div>";
+  }).join("") || '<p class="mu">' + T("செய்தி அனுப்பி தொடங்குங்கள்.", "Send a message to start.") + "</p>";
+  if (scroll || near) el.scrollTop = el.scrollHeight;
+}
+function seen() {
+  if (!chat || document.hidden) return;
+  const rid = chat.rid, all = Object.values(chat.msgs);
+  if (inbox[rid]) markRead(rid, inbox[rid].t);
+  if (all.some(m => m.from !== me.uid)) update(R("rooms/" + rid + "/seen/" + me.uid), { d: serverTimestamp(), r: serverTimestamp() }).catch(() => {});
+  badge();
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) seen(); });
+async function send(type, text, data, name) {
+  if (!chat) return;
+  const rid = chat.rid, o = otherOf(rid), id = push(R("rooms/" + rid + "/msgs")).key;
+  const members = o ? [me.uid, o] : chat.members || [];
+  try {
+    if (data) { await set(R("rooms/" + rid + "/media/" + id), { from: me.uid, d: data }); media.set(rid + id, data); }
+    const m = { from: me.uid, n: nameOf(me.uid) === "User" ? me.displayName || "User" : nameOf(me.uid), t: serverTimestamp(), type };
+    if (text) m.text = text;
+    if (name) m.name = name.slice(0, 80);
+    await set(R("rooms/" + rid + "/msgs/" + id), m);
+  } catch (e) {
+    if (o && /denied/i.test(String(e.code || e.message))) { toast(T("அனுப்ப முடியவில்லை", "Could not send")); return false; }
+    fail(e); return false;
+  }
+  const x = type === "text" ? text.slice(0, 60) : { img: "📷 Photo", video: "🎬 Video", audio: "🎤 Voice", file: "📄 File" }[type];
+  for (const u of members) {
+    const e = { t: serverTimestamp(), x, f: me.uid, g: !o };
+    e.n = o ? (u === me.uid ? nameOf(o) : me.displayName || nameOf(me.uid)) : title(rid);
+    update(R("inbox/" + u + "/" + rid), e).catch(err => console.warn(err));
+  }
+  return true;
+}
+async function sendText() {
+  const i = document.getElementById("mt"), v = i.value.trim();
+  if (!v) return;
+  i.value = "";
+  if (await send("text", v) === false && i.isConnected) i.value = v;
+}
+const dataURL = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
+async function shrink(f, size, q) {
+  const url = URL.createObjectURL(f), im = new Image();
+  try {
+    await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = url; });
+    const k = Math.min(1, size / Math.max(im.width, im.height)), c = document.createElement("canvas");
+    c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", q);
+  } finally { URL.revokeObjectURL(url); }
+}
+async function sendFile(f) {
+  try {
+    if (/^image\/(jpe?g|png|webp|heic|heif)/.test(f.type)) return send("img", "", await shrink(f, 1280, 0.7), f.name);
+    if (f.size > MAX) return toast(T("File 700 KB-க்குள் இருக்க வேண்டும்", "Files must be under 700 KB"));
+    send(/^video\//.test(f.type) ? "video" : "file", "", await dataURL(f), f.name);
+  } catch (e) { fail(e); }
+}
+let rec = null, recTimer = 0;
+function stopRec(keep) { if (!rec) return; const r = rec; rec = null; clearTimeout(recTimer); r.keep = keep; try { r.stop(); } catch (e) {} }
+async function mic(btn) {
+  if (rec) { stopRec(true); btn.textContent = "🎤"; return; }
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ audio: true }), rid = chat && chat.rid;
+    const type = ["audio/mp4", "audio/webm"].find(t => MediaRecorder.isTypeSupported(t));
+    const r = new MediaRecorder(s, Object.assign({ audioBitsPerSecond: 32000 }, type ? { mimeType: type } : {})), parts = [];
+    r.ondataavailable = e => parts.push(e.data);
+    r.onstop = async () => {
+      s.getTracks().forEach(t => t.stop());
+      if (!r.keep || !chat || chat.rid !== rid) return;
+      const d = await dataURL(new Blob(parts, { type: r.mimeType }));
+      if (d.length < 1400000) send("audio", "", d);
+    };
+    r.start(); rec = r; btn.textContent = "⏹";
+    recTimer = setTimeout(() => { stopRec(true); btn.textContent = "🎤"; }, 60000);
+    toast(T("பேசுங்கள். ⏹ அழுத்தினால் அனுப்பும்", "Recording. Tap ⏹ to send"));
+  } catch (e) { toast(T("Microphone அனுமதி தேவை", "Microphone permission needed")); }
+}
+function info() {
+  const rid = chat.rid, o = otherOf(rid), p = o ? profiles[o] || {} : null, mem = chat.members || [], admin = chat.admin;
+  closeChat();
+  screen("info", "<b>" + h(title(rid)) + "</b>", '<div class="bd">' + (o ?
+    "<p>" + h(p.about || "") + '</p><button class="go" data-block="' + h(o) + '">🚫 Block</button><button class="go" data-report="' + h(o) + '">⚠️ Report</button>' :
+    mem.map(u => '<div class="row">' + avatar(profiles[u], nameOf(u)) + "<div><b>" + h(nameOf(u)) + "</b><span>" + (u === admin ? "Admin" : "") + "</span></div></div>").join("") + '<button class="go" data-leave="' + h(rid) + '">' + T("குழுவிலிருந்து வெளியேறு", "Leave group") + '</button><button class="go" data-report="' + h(rid) + '">⚠️ Report</button>') + "</div>");
+}
+
+/* ---------- profile & status ---------- */
+async function profilePage() {
+  let p = {};
+  try { p = (await val("profiles/" + me.uid)) || {}; } catch (e) { fail(e); }
+  const el = document.getElementById("mbd");
+  if (!el || view_ !== "me") return;
+  el.innerHTML = '<div style="display:flex;justify-content:center">' + avatar(p, p.name) + '</div><label class="mu">Photo<input id="pp" type="file" accept="image/*"></label><input id="pn" maxlength="40" placeholder="Name" value="' + h(p.name || "") + '"><input id="pa" maxlength="100" placeholder="About" value="' + h(p.about || "") + '"><button class="go" data-a="saveme">' + T("சேமி", "Save") + "</button>";
+}
+async function saveProfile() {
+  const n = document.getElementById("pn").value.trim(), f = document.getElementById("pp").files[0];
+  if (!n) return toast(T("பெயர் தேவை", "Name needed"));
+  try {
+    const u = { name: n, about: document.getElementById("pa").value.trim() };
+    if (f) u.photo = await shrink(f, 200, 0.7);
+    await update(R("profiles/" + me.uid), u);
+    toast(T("சேமிக்கப்பட்டது", "Saved"));
+    view_ = null; list();
+  } catch (e) { fail(e); }
+}
+async function statusPage() {
+  const ids = [me.uid, ...new Set(Object.keys(inbox).map(otherOf).filter(u => u && !blocks[u]))];
+  const all = [];
+  await Promise.all(ids.map(async u => {
+    try {
+      const s = (await val("status/" + u)) || {};
+      for (const k in s) {
+        if (s[k].t > Date.now() - DAY) all.push({ u, k, ...s[k] });
+        else if (u === me.uid) remove(R("status/" + u + "/" + k)).catch(() => {});
+      }
+    } catch (e) { console.warn(e); }
+  }));
+  const el = document.getElementById("mbd");
+  if (!el || view_ !== "status") return;
+  el.innerHTML = '<input id="st" maxlength="300" placeholder="' + T("உங்கள் Status (24 மணி நேரம்)", "Your status (24 hours)") + '"><label class="mu">Photo<input id="sp" type="file" accept="image/*"></label><button class="go" data-a="post">' + T("பதிவிடு", "Post") + "</button>" +
+    all.sort((a, b) => b.t - a.t).map(x => '<div class="m"><b>' + h(x.u === me.uid ? T("நீங்கள்", "You") : nameOf(x.u)) + "</b><br>" + (/^data:image\//.test(x.d || "") ? '<img alt="" src="' + h(x.d) + '">' : "") + h(x.text || "") + "<i>" + h(clock(x.t)) + "</i>" + (x.u === me.uid ? '<button data-unstatus="' + h(x.k) + '">✕</button>' : "") + "</div>").join("");
+}
+async function postStatus() {
+  const text = document.getElementById("st").value.trim(), f = document.getElementById("sp").files[0];
+  if (!text && !f) return;
+  try {
+    const s = { t: serverTimestamp(), text };
+    if (f) s.d = await shrink(f, 900, 0.65);
+    await set(push(R("status/" + me.uid)), s);
+    view_ = null; list();
+  } catch (e) { fail(e); }
+}
+
+/* ---------- 1:1 voice / video call (WebRTC) ---------- */
+let call = null, ringing = null;
+const ICE = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
+function callBox(html) {
+  let d = document.getElementById("unCall");
+  if (!d) { d = document.createElement("div"); d.id = "unCall"; document.body.appendChild(d); d.addEventListener("click", e => { const a = e.target.dataset.c; if (a === "end") endCall(true); if (a === "ok") answer(); }); }
+  d.innerHTML = html;
+}
+const callUI = (n, st, video) => callBox("<h2>" + h(n) + '</h2><p id="cst">' + h(st) + "</p>" + (video ? '<video id="vr" autoplay playsinline></video><video id="vl" autoplay playsinline muted></video>' : '<audio id="vr" autoplay></audio>') + '<button data-c="end">✕ End</button>');
+async function peer(node, mine, video) {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video });
+  const pc = new RTCPeerConnection(ICE);
+  stream.getTracks().forEach(t => pc.addTrack(t, stream));
+  const l = document.getElementById("vl"); if (l) l.srcObject = stream;
+  pc.ontrack = e => { const v = document.getElementById("vr"); if (v) v.srcObject = e.streams[0]; };
+  pc.onicecandidate = e => { if (e.candidate) set(push(R("calls/" + node + "/ice/" + mine)), JSON.stringify(e.candidate)).catch(() => {}); };
+  pc.onconnectionstatechange = () => { const s = document.getElementById("cst"); if (s) s.textContent = pc.connectionState; if (pc.connectionState === "failed") { toast(T("இணைப்பு கிடைக்கவில்லை", "Could not connect")); endCall(true); } };
+  return { pc, stream };
+}
+function addIce(c, list) { for (const k in list || {}) if (!c.got.has(k) && c.pc.remoteDescription) { c.got.add(k); c.pc.addIceCandidate(JSON.parse(list[k])).catch(e => console.warn(e)); } }
+async function startCall(video) {
+  const o = chat && otherOf(chat.rid);
+  if (!o || call || ringing) return;
+  const c = call = { node: o, got: new Set(), subs: [] };
+  callUI(nameOf(o), T("அழைக்கிறது…", "Calling…"), video);
+  try {
+    Object.assign(c, await peer(o, "a", video));
+    if (call !== c) return cleanup(c);
+    const offer = await c.pc.createOffer();
+    await c.pc.setLocalDescription(offer);
+    await set(R("calls/" + o), { from: me.uid, name: me.displayName || nameOf(me.uid), video, offer: offer.sdp, t: serverTimestamp() });
+    c.sent = true;
+    c.subs.push(onValue(R("calls/" + o), async s => {
+      const v = s.val();
+      if (call !== c) return;
+      if (!v || v.from !== me.uid) return endCall(false);
+      if (v.answer && !c.pc.remoteDescription && !c.answering) { c.answering = true; await c.pc.setRemoteDescription({ type: "answer", sdp: v.answer }); c.ice = v.ice; }
+      addIce(c, v.ice && v.ice.b);
+    }, () => { if (call === c) endCall(false); }));
+    c.timer = setTimeout(() => { if (call === c && !c.pc.remoteDescription) { toast(T("பதில் இல்லை", "No answer")); endCall(true); } }, 45000);
+  } catch (e) { fail(e); endCall(true); }
+}
+function incoming(v) {
+  if (call && call.node === me.uid) { if (!v) return endCall(false); if (call.pc) addIce(call, v.ice && v.ice.a); return; }
+  if (!v || !v.offer || v.answer || blocks[v.from] || Date.now() - v.t > 60000) { if (ringing) { ringing = null; const d = document.getElementById("unCall"); if (d && !call) d.remove(); } return; }
+  if (call) return;
+  ringing = v;
+  callBox("<h2>" + h(v.name) + "</h2><p>" + (v.video ? "📹 Video call" : "📞 Voice call") + '</p><div><button data-c="ok" style="background:#1fa855">✓ Answer</button><button data-c="end">✕ Decline</button></div>');
+}
+async function answer() {
+  const v = ringing;
+  if (!v) return;
+  ringing = null;
+  const c = call = { node: me.uid, got: new Set(), subs: [], sent: true };
+  callUI(v.name, T("இணைகிறது…", "Connecting…"), v.video);
+  try {
+    Object.assign(c, await peer(me.uid, "b", v.video));
+    if (call !== c) return cleanup(c);
+    await c.pc.setRemoteDescription({ type: "offer", sdp: v.offer });
+    const a = await c.pc.createAnswer();
+    await c.pc.setLocalDescription(a);
+    await update(R("calls/" + me.uid), { answer: a.sdp });
+    const now = await val("calls/" + me.uid);
+    if (now) addIce(c, now.ice && now.ice.a);
+  } catch (e) { fail(e); endCall(true); }
+}
+function cleanup(c) { c.subs.forEach(f => f()); clearTimeout(c.timer); if (c.stream) c.stream.getTracks().forEach(t => t.stop()); if (c.pc) c.pc.close(); }
+function endCall(tell) {
+  const c = call; call = null;
+  const node = c ? (c.sent ? c.node : null) : ringing ? me && me.uid : null;
+  ringing = null;
+  if (c) cleanup(c);
+  if (tell && node) remove(R("calls/" + node)).catch(e => console.warn(e));
+  const d = document.getElementById("unCall"); if (d) d.remove();
+}
+
+/* ---------- clicks ---------- */
+document.addEventListener("click", async e => {
+  if (e.target.closest("#unBottomNav button")) return close();
+  const d = e.target.closest("#unMsg");
+  if (!d) return;
+  const del = e.target.closest("[data-del]"), b = e.target.closest("button");
+  if (!b) {
+    if (del && !e.target.closest("audio,video,a") && confirm(T("இந்த செய்தியை நீக்கவா?", "Delete this message?"))) {
+      const id = del.dataset.del, rid = chat.rid;
+      if (chat.msgs[id] && chat.msgs[id].type !== "text") await remove(R("rooms/" + rid + "/media/" + id)).catch(() => {});
+      remove(R("rooms/" + rid + "/msgs/" + id)).catch(fail);
+    }
+    return;
+  }
+  const x = b.dataset;
+  try {
+    if (x.a === "back") { if (view_ === "list" || view_ === "status" || view_ === "me" || view_ === "wait") close(); else { view_ = null; tab = "chats"; list(); } }
+    else if (x.tab) { tab = x.tab; view_ = null; list(); }
+    else if (x.open) openChat(x.open);
+    else if (x.load) load(x.load);
+    else if (x.a === "new") newChat();
+    else if (x.a === "find") find();
+    else if (x.a === "group") groupPage();
+    else if (x.a === "mkgroup") makeGroup();
+    else if (x.a === "send") sendText();
+    else if (x.a === "attach") document.getElementById("mfile").click();
+    else if (x.a === "mic") mic(b);
+    else if (x.a === "call") startCall(false);
+    else if (x.a === "video") startCall(true);
+    else if (x.a === "info") info();
+    else if (x.a === "saveme") saveProfile();
+    else if (x.a === "post") postStatus();
+    else if (x.a === "notify") { await Notification.requestPermission(); view_ = null; list(); }
+    else if (x.block) { if (confirm(T("Block செய்யவா?", "Block this person?"))) { await set(R("blocks/" + me.uid + "/" + x.block), true); view_ = null; tab = "chats"; list(); } }
+    else if (x.unblock) await remove(R("blocks/" + me.uid + "/" + x.unblock));
+    else if (x.report) { const why = prompt(T("என்ன பிரச்சனை?", "What is the problem?")); if (why) { await set(push(R("reports")), { by: me.uid, about: x.report, why: why.slice(0, 500), t: serverTimestamp() }); toast(T("Report அனுப்பப்பட்டது", "Report sent")); } }
+    else if (x.leave) { if (confirm(T("குழுவிலிருந்து வெளியேறவா?", "Leave this group?"))) { await remove(R("rooms/" + x.leave + "/meta/members/" + me.uid)); await remove(R("inbox/" + me.uid + "/" + x.leave)); view_ = null; list(); } }
+    else if (x.unstatus) { await remove(R("status/" + me.uid + "/" + x.unstatus)); view_ = null; list(); }
+  } catch (err) { fail(err); }
+});
+
+/* ---------- home tile ---------- */
+function tile() {
+  const g = document.querySelector("#app .grid");
+  if (view !== "home" || !g || g.querySelector("[data-msg]")) return;
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "tile"; b.setAttribute("data-msg", 1); b.setAttribute("data-extra", "msg");
+  b.innerHTML = '<span class="ic" style="--g:#1fa855">💬</span>Messenger<span class="mb"></span>';
+  b.onclick = window.unMessenger;
+  g.appendChild(b); badge();
+}
+(window.unT = window.unT || []).push(tile);
+const O = window.render;
+window.render = function () { O.apply(this, arguments); tile(); };
+window.render();
+</script>
+
 
 <style>
 #unRtn{position:fixed;inset:0 0 calc(var(--un-nav-h,68px) + 14px) 0;z-index:99998;overflow:auto;padding:16px;background:var(--bg,#030a1f);color:var(--ink,#f2f6ff);box-shadow:0 120px 0 var(--bg,#030a1f)}
