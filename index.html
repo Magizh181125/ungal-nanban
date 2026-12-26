@@ -5478,8 +5478,43 @@ render=function(){r.apply(this,arguments);
 var T=function(a,b,c){return T3(a,b,c)};
 var DATA={bike:{'Bajaj':['Platina 100','Platina 110','CT 110X','Pulsar 125','Pulsar 150','Pulsar NS160','Pulsar NS200'],'TVS':['XL100','Sport','Radeon','Star City+','Jupiter','Ntorq 125','Raider 125','Apache RTR 160','Apache RTR 180','Apache RTR 200 4V','Ronin'],'Hero':['HF Deluxe','Splendor Plus','Super Splendor','Passion Plus','Glamour','Xtreme 125R'],'Honda':['Activa','Dio','Shine 100','Shine 125','SP 125','Unicorn'],'Suzuki':['Access 125','Burgman Street','Gixxer'],'Yamaha':['FZ-S','MT-15','R15','RayZR','Fascino'],'Royal Enfield':['Hunter 350','Classic 350','Bullet 350','Meteor 350'],'Other':['Other']},
 car:{'Maruti Suzuki':['Alto K10','S-Presso','Celerio','WagonR','Swift','Dzire','Baleno','Brezza','Ertiga','Fronx'],'Hyundai':['Grand i10 Nios','i20','Exter','Venue','Creta','Verna'],'Tata':['Tiago','Tigor','Altroz','Punch','Nexon','Harrier'],'Mahindra':['Bolero','XUV 3XO','Scorpio','XUV700','Thar'],'Toyota':['Glanza','Rumion','Innova Crysta','Fortuner'],'Kia':['Sonet','Seltos','Carens'],'Honda':['Amaze','City','Elevate'],'Other':['Other']}};
+var B={
+'Bajaj Platina 100':[70],'Bajaj Platina 110':[70],'Bajaj CT 110X':[70],'Bajaj Pulsar 125':[51.46],'Bajaj Pulsar 150':[47.5],'Bajaj Pulsar NS160':[40.36],'Bajaj Pulsar NS200':[40.36],
+'TVS XL100':[65],'TVS Sport':[70],'TVS Radeon':[73.68],'TVS Star City+':[86],'TVS Jupiter':[61.2],'TVS Ntorq 125':[53.4],'TVS Raider 125':[71.94],'TVS Apache RTR 160':[47],'TVS Apache RTR 180':[45],'TVS Apache RTR 200 4V':[37],'TVS Ronin':[42.95],
+'Hero HF Deluxe':[70],'Hero Splendor Plus':[80.6],'Hero Super Splendor':[55],'Hero Passion Plus':[70],'Hero Glamour':[55],'Hero Xtreme 125R':[66],
+'Honda Activa':[59.5],'Honda Dio':[50],'Honda Shine 100':[55],'Honda Shine 125':[55],'Honda SP 125':[63],'Honda Unicorn':[50],
+'Suzuki Access 125':[45],'Suzuki Burgman Street':[48],'Suzuki Gixxer':[38],
+'Yamaha FZ-S':[46],'Yamaha MT-15':[56.87],'Yamaha R15':[45],'Yamaha RayZR':[49],'Yamaha Fascino':[49],
+'Royal Enfield Hunter 350':[36.2],'Royal Enfield Classic 350':[41.55],'Royal Enfield Bullet 350':[37],'Royal Enfield Meteor 350':[41.88],
+'Maruti Suzuki Alto K10':[24.39,0,33.85],'Maruti Suzuki S-Presso':[24.76,0,32.73],'Maruti Suzuki Celerio':[25.24,0,34.43],'Maruti Suzuki WagonR':[24.35,0,34.05],'Maruti Suzuki Swift':[24.8,0,32.85],'Maruti Suzuki Dzire':[24.79,0,33.73],'Maruti Suzuki Baleno':[22.35,0,30.61],'Maruti Suzuki Brezza':[17.38,0,25.51],'Maruti Suzuki Ertiga':[20.3,0,26.11],'Maruti Suzuki Fronx':[20.01,0,28.51],
+'Hyundai Grand i10 Nios':[18,0,27.5],'Hyundai i20':[16],'Hyundai Exter':[19.2,0,27.1],'Hyundai Venue':[18.74,20.99],'Hyundai Creta':[17.4,21.8],'Hyundai Verna':[18.6],
+'Tata Tiago':[20.09,0,26.49],'Tata Tigor':[19.6,0,26.49],'Tata Altroz':[19.33,0,26.2],'Tata Punch':[20.09,0,26.99],'Tata Nexon':[17.44,24.08,24.03],'Tata Harrier':[0,16.8],
+'Mahindra Bolero':[0,16],'Mahindra XUV 3XO':[17.96,20.6],'Mahindra Scorpio':[0,12.12],'Mahindra XUV700':[0,13],
+'Toyota Glanza':[22.3,0,30.6],'Toyota Rumion':[20.11,0,26.11],'Toyota Innova Crysta':[0,15.1],
+'Kia Sonet':[18.4,24.1],'Kia Seltos':[17,20.7],'Kia Carens':[15.7],
+'Honda Amaze':[18.65],'Honda City':[17.77],'Honda Elevate':[15.31]};
+function auto(){var r=B[S.company+' '+S.model];return r&&r[{Petrol:0,Diesel:1,CNG:2}[S.fuel]]||0}
+function mileage(){return +claims()[key()]||auto()}
+function unit(){return S.fuel==='CNG'?'km/kg':'km/l'}
+function price(){if(S.pp!=='')return S.pp;var R={petrol:'107.77',diesel:'99.55'};try{Object.assign(R,JSON.parse(localStorage.getItem('un_rate')||'{}'))}catch(e){}return S.fuel==='Petrol'?R.petrol:S.fuel==='Diesel'?R.diesel:''}
+function tripOut(){
+ var m=mileage(),v=+S.pa,p=+price(),q=S.pm==='rs'?(p>0?v/p:0):v,u=S.fuel==='CNG'?T('கிலோ','kg','kg'):T('லிட்டர்','litres','लीटर');
+ if(!(v>0))return '<p class="mu">'+T('தொகையைப் போட்டால் எவ்வளவு கிமீ போகும் என்று தெரியும்.','Enter a value to see how far you can go.','कितनी दूरी जाएगी, देखने के लिए मान डालें।')+'</p>';
+ if(!(q>0))return '<p class="mu">'+T('1 யூனிட் விலையைப் போடுங்கள்','Enter the fuel price','ईंधन की कीमत डालें')+'</p>';
+ var km=q*m,cost=S.pm==='rs'?v:(p>0?v*p:0);
+ return '<div class="mres"><h2>≈ '+Math.round(km)+' km</h2><p>'+q.toFixed(2)+' '+u+' × '+m+' '+unit()+(cost?'<br>₹'+Math.round(cost)+' · ₹'+(cost/km).toFixed(2)+' / km':'')+'</p></div>';
+}
+function tripBox(){
+ if(!mileage())return '';
+ var cng=S.fuel==='CNG';
+ return '<div class="g2">'+sel('pm',T('எப்படிப் போடுவீர்கள்?','Enter by','किससे'),'<option value="rs"'+(S.pm==='rs'?' selected':'')+'>₹ '+T('தொகை','Amount','रकम')+'</option><option value="l"'+(S.pm==='l'?' selected':'')+'>'+(cng?T('கிலோ','Kg','kg'):T('லிட்டர்','Litres','लीटर'))+'</option>')
+ +inp('pa',S.pm==='rs'?T('எவ்வளவு ரூபாய்க்கு?','Amount (₹)','कितने रुपये'):T('எவ்வளவு அளவு?','Quantity','मात्रा'),S.pm==='rs'?'200':'2')+'</div>'
+ +'<label>'+T('1 யூனிட் விலை (₹)','Price per unit (₹)','प्रति यूनिट कीमत (₹)')+'<input data-f="pp" type="number" inputmode="decimal" min="0" step="any" value="'+h(price())+'"></label>'
+ +'<div id="mlgTrip">'+tripOut()+'</div>'
+ +'<p class="mu">'+T('இது Brochure மைலேஜ் கணக்கு. Road, traffic பொறுத்து நிஜ தூரம் பொதுவாகக் குறைவாக இருக்கும்.','Based on brochure mileage. Real distance is usually lower, depending on road and traffic.','ब्रोशर माइलेज पर आधारित। असली दूरी आम तौर पर कम होती है।')+'</p>';
+}
 var F={bike:['Petrol'],car:['Petrol','Diesel','CNG']};
-var S={type:'bike',company:'',model:'',year:'',fuel:'Petrol',variant:'',k0:'',k1:'',l:'',p:''};
+var S={type:'bike',company:'',model:'',year:'',fuel:'Petrol',variant:'',k0:'',k1:'',l:'',p:'',pm:'rs',pa:'',pp:''};
 try{var sv=JSON.parse(localStorage.getItem('un_mlg_sel'));if(sv)for(var q in sv)S[q]=sv[q]}catch(e){}
 function keep(){try{localStorage.setItem('un_mlg_sel',JSON.stringify({type:S.type,company:S.company,model:S.model,year:S.year,fuel:S.fuel,variant:S.variant}))}catch(e){}}
 function load(k){try{var a=JSON.parse(localStorage.getItem(k||'un_mlg'));return a||[]}catch(e){return []}}
@@ -5498,10 +5533,10 @@ function history_(){
   var from=x.k0;if(from==null){var prev=a.filter(function(y){return y.v===x.v&&y.k<x.k}).sort(function(p,q){return q.k-p.k})[0];from=prev?prev.k:null}
   return '<div class="hr"><div><b>'+h(x.v)+'</b><span>'+h(x.d)+' · '+x.k+' km · '+(+x.l).toFixed(2)+' L · ₹'+Math.round(x.l*x.p)+'</span></div><strong>'+(from!=null?((x.k-from)/x.l).toFixed(1)+' km/l':'—')+'</strong><button data-del="'+x.i+'" aria-label="delete">✕</button></div>'}).join('');
 }
-function claimBox(){var c=claims()[key()];return '<div class="br"><div><b>'+T('Brochure மைலேஜ்','Brochure mileage','ब्रोशर माइलेज')+'</b><span>'+(c?T('நீங்கள் உள்ளிட்டது','Entered by you','आपने डाला'):T('அதிகாரப்பூர்வ மதிப்பு இல்லை','No official figure available','आधिकारिक आँकड़ा नहीं'))+'</span></div><strong>'+(c?c+' km/l':T('தகவல் இல்லை','No data','जानकारी नहीं'))+'</strong></div>'+(vname()?'<button data-claim="1" class="sm">✏️ '+T('Brochure-ல் உள்ள மதிப்பை சேர்','Add figure from brochure','ब्रोशर का आँकड़ा डालें')+'</button>':'')}
+function claimBox(){var own=+claims()[key()],m=mileage();return '<div class="br"><div><b>'+T('Brochure மைலேஜ்','Brochure mileage','ब्रोशर माइलेज')+'</b><span>'+(own?T('நீங்கள் உள்ளிட்டது','Entered by you','आपने डाला'):m?T('தோராய மதிப்பு · variant-க்கு ஏற்ப மாறும்','Approximate · varies by variant','अनुमानित · वेरिएंट के अनुसार अलग'):vname()?T('இந்த மாடலுக்கு மதிப்பு இல்லை','No figure for this model','इस मॉडल का आँकड़ा नहीं'):T('Company, Model தேர்வு செய்யுங்கள்','Choose company and model','कंपनी और मॉडल चुनें'))+'</span></div><strong>'+(m?m+' '+unit():'—')+'</strong></div>'+(vname()?'<button data-claim="1" class="sm">✏️ '+T('Brochure மதிப்பை மாற்று','Change brochure figure','ब्रोशर आँकड़ा बदलें')+'</button>':'')+tripBox()}
 function resultBox(){
  if(!result)return '';
- var c=+claims()[result.key]||0;
+ var c=+claims()[result.key]||auto();
  return '<div class="mres"><h2>'+result.m.toFixed(1)+' km/l</h2><p>'+T('ஓடியது','Distance','दूरी')+': '+result.km+' km'+(result.cost?'<br>'+T('எரிபொருள் செலவு','Fuel cost','ईंधन खर्च')+': ₹'+result.cost.toFixed(0)+' · ₹'+(result.cost/result.km).toFixed(2)+' / km':'')+(c?'<br>'+T('Brochure-ஐ விட','Compared to brochure','ब्रोशर से')+': '+(result.m-c>=0?'+':'')+(result.m-c).toFixed(1)+' km/l':'')+'</p>'+(result.saved?'<p>✅ '+T('சேமிக்கப்பட்டது','Saved','सेव हो गया')+'</p>':'<button data-save="1" class="go">💾 '+T('History-ல் சேமி','Save to history','हिस्ट्री में सेव करें')+'</button>')+'</div>';
 }
 function inp(id,l,ph){return '<label>'+l+'<input data-f="'+id+'" type="number" inputmode="decimal" min="0" step="any" placeholder="'+ph+'" value="'+h(S[id])+'"></label>'}
@@ -5528,11 +5563,11 @@ function draw(){
  +'<button data-calc="1" class="go">Calculate Mileage</button><div id="mlgRs">'+resultBox()+'</div></div>'
  +'<div class="cd"><h3>🗂️ Mileage History</h3>'+history_()+(load().length?'<button data-clear="1" class="sm">'+T('History நீக்கு','Clear history','हिस्ट्री मिटाएँ')+'</button>':'')+'</div></div>';
  d.scrollTop=top;
- d.oninput=function(e){var f=e.target.dataset.f;if(!f||e.target.tagName==='SELECT')return;S[f]=e.target.value;if(f==='variant'){keep();document.getElementById('mlgBr').innerHTML=claimBox()}else if(result){result=null;document.getElementById('mlgRs').innerHTML=''}};
- d.onchange=function(e){var f=e.target.dataset.f;if(f&&e.target.tagName==='SELECT'){S[f]=e.target.value;result=null;keep();draw()}};
+ d.oninput=function(e){var f=e.target.dataset.f;if(!f||e.target.tagName==='SELECT')return;S[f]=e.target.value;if(f==='pa'||f==='pp'){document.getElementById('mlgTrip').innerHTML=tripOut();return}if(f==='variant'){keep();document.getElementById('mlgBr').innerHTML=claimBox()}else if(result){result=null;document.getElementById('mlgRs').innerHTML=''}};
+ d.onchange=function(e){var f=e.target.dataset.f;if(f&&e.target.tagName==='SELECT'){S[f]=e.target.value;if(f==='pm')S.pa='';else{result=null;S.pp=''}keep();draw()}};
  d.onclick=function(e){var b=e.target.closest('button');if(!b)return;var x=b.dataset;
   if(x.x)return close();
-  if(x.t){S.type=x.t;result=null;draw();keep();return}
+  if(x.t){S.type=x.t;S.pp='';result=null;draw();keep();return}
   if(x.claim){var v=prompt(T('Brochure-ல் உள்ள மைலேஜ் (km/l)','Brochure mileage (km/l)','ब्रोशर माइलेज (km/l)'),claims()[key()]||'');if(v===null)return;var c=claims();if(+v>0)c[key()]=+v;else delete c[key()];try{localStorage.setItem('un_mlg_claim',JSON.stringify(c))}catch(z){}return draw()}
   if(x.calc){var k0=+S.k0,k1=+S.k1,l=+S.l,p=+S.p;
    if(S.k0===''||!(k0>=0)||!(k1>k0))return toast(T('தற்போதைய KM, பழைய KM-ஐ விட அதிகமாக இருக்க வேண்டும்','Current KM must be higher than previous KM','मौजूदा KM पिछली से ज़्यादा हो'));
