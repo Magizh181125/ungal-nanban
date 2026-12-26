@@ -1499,6 +1499,8 @@ function page(){cv=document.createElement('canvas');cv.width=1240;cv.height=1754
 function line(a,b,bold){if(y>1660)page();x.font=(bold?'700 ':'')+'32px "Noto Sans","Noto Sans Tamil","Noto Sans Devanagari",sans-serif';x.textAlign='left';x.fillText(a,80,y,850);x.textAlign='right';x.fillText(b,1160,y,230);y+=52}
 page();var tot=0,cats={};l.forEach(function(i){tot+=i.a;cats[i.c]=(cats[i.c]||0)+i.a});
 line('Ungal Nanban - '+mo,'',true);line(USR.n,'');y+=10;line(T3('மொத்தம்','Total','कुल'),money(tot),true);
+var sal=0;try{sal=+localStorage.getItem('un_budget')||0}catch(e){}
+if(sal&&String(mo).length===7){line(T3('மாத சம்பளம்','Monthly salary','मासिक वेतन'),money(sal));line(T3('மீதி பணம்','Balance','बचा हुआ पैसा'),money(sal-tot),true)}
 x.drawImage(xdonut(cats),330,y,580,580);y+=640;
 xkeys(cats).forEach(function(k,i){if(y>1660)page();x.fillStyle=XCOL[i%XCOL.length];x.fillRect(80,y-27,30,30);x.fillStyle='#14213D';x.font='32px sans-serif';x.textAlign='left';x.fillText(cnm(k)+' · '+Math.round(cats[k]/tot*100)+'%',125,y,800);x.textAlign='right';x.fillText(money(cats[k]),1160,y,230);y+=52});y+=30;
 l.forEach(function(i){line(i.d+'  '+cnm(i.c)+(i.n?' - '+i.n:''),money(i.a))});
@@ -4834,7 +4836,7 @@ var R=render;window.render=render=function(){R.apply(this,arguments);auto()};aut
 
 <script>
 (function(){
-var UN_VER='2026.12.26.11',later='';window.unCurVer=UN_VER;
+var UN_VER='2026.12.26.12',later='';window.unCurVer=UN_VER;
 function ask(v){if(document.getElementById('un_up_box')||document.getElementById('alm'))return;var d=document.createElement('div');d.id='un_up_box';d.setAttribute('role','alertdialog');d.style.cssText='position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
 d.innerHTML='<div style="background:#fff;color:#111;border-radius:16px;padding:20px;max-width:340px;width:100%;text-align:center"><p style="font-weight:700">🔄 '+T3('புது update வந்திருக்கு. பண்ணட்டுமா?','A new update is available. Update now?','नया अपडेट आया है। अपडेट करें?')+'</p><button type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#0a7d5a;color:#fff;font:inherit">'+T3('ஆமா, Update பண்ணு','Yes, update','हाँ, अपडेट करें')+'</button><button type="button" style="width:100%;padding:12px;margin-top:8px;border:0;border-radius:10px;background:#eee;color:#111;font:inherit">'+T3('அப்புறம்','Later','बाद में')+'</button></div>';
 document.body.appendChild(d);var b=d.querySelectorAll('button');
@@ -5215,6 +5217,11 @@ function print_(){
  if(!ok())return;
  var go_=function(h){var f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0';f.onload=function(){f.contentWindow.focus();f.contentWindow.print();setTimeout(function(){f.remove()},60000)};f.srcdoc=h;document.body.appendChild(f)};
  if(view==='exp'){var bv=document.getElementById('bv');if(!bv)return;var c=bv.cloneNode(true);[].forEach.call(c.querySelectorAll('button'),function(e){e.remove()});
+   var sal=0;try{sal=+localStorage.getItem('un_budget')||0}catch(e){}
+   if(sal&&String(xper()).length===7){var li={ta:0,en:1,hi:2}[lang]||0,spent=xlist().reduce(function(n,x){return n+x.a},0),sm=document.createElement('div');
+    sm.style.cssText='margin-top:10px;padding:8px;border-top:2px solid #14213D;font-weight:700';
+    [[['மாத சம்பளம்','Monthly salary','मासिक वेतन'],sal],[['மொத்த செலவு','Total spent','कुल खर्च'],spent],[['மீதி பணம்','Balance','बचा हुआ पैसा'],sal-spent]].forEach(function(r){var d=document.createElement('div');d.style.cssText='display:flex;justify-content:space-between;padding:3px 0';var a=document.createElement('span'),b=document.createElement('span');a.textContent=r[0][li];b.textContent=money(r[1]);d.append(a,b);sm.append(d)});
+    c.append(sm)}
   return go_('<!doctype html><meta charset="utf-8"><title>Expense-'+xper()+'</title><style>body{margin:0;padding:12px;font:14px sans-serif;color:#14213D;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bh,.bm{display:flex;justify-content:space-between;padding:8px 16px}.bh{border-bottom:2px solid #14213D}table{width:100%;border-collapse:collapse;margin:10px 0}td{padding:6px 2px;border-bottom:1px dashed #ccc}.r{text-align:right}.bt{padding:0 8px}img{break-inside:avoid}</style>'+c.innerHTML)}
  if(PIC.indexOf(view)<0)return go_(page(true));
  file().then(function(f){if(!f)return;var r=new FileReader();r.onload=function(){go_('<img style="max-width:100%" src="'+r.result+'">')};r.readAsDataURL(f)}).catch(fail)}
