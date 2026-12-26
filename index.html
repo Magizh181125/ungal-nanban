@@ -1489,6 +1489,25 @@ window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(w?'இனிய த�
 if(x)waSelf('Ungal Nanban ⏰\n'+x.n+' — '+x.d+' '+(x.t||'09:00'))}
 document.addEventListener('click',function(){try{if(window.Notification&&Notification.permission==='default'&&['rem','med','kdn'].indexOf(view)>=0)Notification.requestPermission()}catch(e){}});
 setInterval(alTick,10000);setTimeout(alTick,1500);
+/* push server: send future reminder times so notifications arrive when the app is closed */
+var PUSH_URL='https://ungal-nanban.vangaenglishpesalam80.workers.dev',PUSH_BUSY=0;
+function pushTimes(){var o=[],now=Date.now(),td=today();
+function add(d,t){var p=d.split('-'),q=(t||'09:00').split(':'),v=new Date(+p[0],p[1]-1,+p[2],+q[0],+q[1]).getTime();if(v>now)o.push(v)}
+if(!allowed('rem'))return o;
+jg('un_rem').forEach(function(x){var y={d:x.d,r:x.r,day:x.day},i=0,n=0;while(n<6&&i++<500){if(y.d>=td){add(y.d,x.t);if(x.bf)add(addDays(y.d,-x.bf),x.t);n++}if(!y.r)break;y.d=nextDate(y)}});
+jg('un_med').forEach(function(x){if(!medLive(x))return;for(var i=0;i<7&&addDays(td,i)<addDays(x.s,x.k);i++)x.t.forEach(function(t){add(addDays(td,i),t)})});
+jg('un_kdn').forEach(function(x){if(x.due)add(x.due,x.t)});
+return o.sort(function(a,b){return a-b}).slice(0,600)}
+async function pushSync(){try{
+if(PUSH_BUSY||!USR||!('PushManager' in window)||!window.Notification||Notification.permission!=='granted')return;PUSH_BUSY=1;
+var reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+if(!sub){var k=(await (await fetch(PUSH_URL+'/key')).text()).replace(/-/g,'+').replace(/_/g,'/');
+sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(k),function(c){return c.charCodeAt(0)})})}
+var t=pushTimes(),h=today()+sub.endpoint+t.join();
+if(localStorage.getItem('un_push')!==h){var r=await fetch(PUSH_URL+'/sync',{method:'POST',body:JSON.stringify({endpoint:sub.endpoint,times:t})});if(r.ok)localStorage.setItem('un_push',h)}
+}catch(e){console.log('push',e)}PUSH_BUSY=0}
+setInterval(pushSync,10000);setTimeout(pushSync,3000);
+
 
 /* monthly PDF */
 function pdfFrom(pages){var enc=new TextEncoder(),parts=[],len=0,off=[];

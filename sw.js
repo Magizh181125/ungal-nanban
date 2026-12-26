@@ -10,3 +10,6 @@ self.addEventListener('fetch',function(e){
  e.waitUntil(net.catch(function(){}));
  e.respondWith(caches.open(C).then(function(c){return c.match(key).then(function(hit){return hit||net.catch(function(){if(q.mode==='navigate')return c.match('index.html');throw new Error('offline')})})}));
 });
+
+self.addEventListener('push',function(e){e.waitUntil(self.registration.showNotification('Ungal Nanban',{body:'⏰ நினைவூட்டல் நேரம் · Reminder time',tag:'un-rem',renotify:true,vibrate:[300,150,300]}))});
+self.addEventListener('notificationclick',function(e){e.notification.close();e.waitUntil(clients.matchAll({type:'window'}).then(function(l){return l.length?l[0].focus():clients.openWindow('./')}))});
