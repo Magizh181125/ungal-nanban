@@ -310,7 +310,7 @@ h=head(t)+homeDist()+'<p style="display:flex;justify-content:space-between;align
 var mi=monthItems(),sum=mi.reduce(function(a,i){return a+i.a},0),cats={};
 mi.forEach(function(i){cats[i.c]=(cats[i.c]||0)+i.a});
 h='<button class="back" onclick="go(\'home\')">'+t.home+'</button><div class="total"><small>'+t.month+'</small><div class="amt">'+money(sum)+'</div></div>'+
-budgetBox(sum)+'<form id="f" onsubmit="return addItem(event)"><input id="amt" type="number" inputmode="decimal" min="1" step="any" placeholder="'+t.amt+'" aria-label="'+t.amt+'">'+
+'<form id="f" onsubmit="return addItem(event)"><input id="amt" type="number" inputmode="decimal" min="1" step="any" placeholder="'+t.amt+'" aria-label="'+t.amt+'">'+
 '<select id="cat" aria-label="'+t.exp+'">'+Object.keys(t.c).map(function(k){return '<option value="'+k+'">'+t.c[k]+'</option>'}).join("")+'</select>'+
 '<input id="note" type="text" maxlength="60" placeholder="'+t.note+'" aria-label="'+t.note+'"><p class="err" id="err"></p><button class="add" type="submit">'+t.add+'</button></form>';
 var ks=Object.keys(cats).sort(function(a,b){return cats[b]-cats[a]});
@@ -347,12 +347,6 @@ function addItem(e){e.preventDefault();var t=T[lang],a=parseFloat(document.getEl
 if(!(a>0)){document.getElementById("err").textContent=t.bad;return false}
 items.push({id:Date.now(),a:a,c:document.getElementById("cat").value,n:document.getElementById("note").value.trim(),d:new Date().toISOString().slice(0,10)});
 save();render();return false}
-function budgetBox(sum){var i={ta:0,en:1,hi:2}[lang]||0,sal=0;try{sal=+localStorage.getItem('un_sal')||0}catch(e){}
-var L=function(a){return a[i]},left=sal-sum,col=left<0?'var(--bad)':'var(--good)';
-var h='<div class="row" style="display:block"><label>'+L(['இந்த மாத சம்பளம் (₹)','This month’s salary (₹)','इस महीने का वेतन (₹)'])+'<input type="number" min="0" inputmode="numeric" style="width:100%" value="'+(sal||'')+'" onchange="setSal(this.value)"></label>';
-if(sal)h+='<p style="margin:8px 0">'+L(['மீதி பணம்','Balance','बचा हुआ पैसा'])+': <b style="font-size:24px;color:'+col+'">'+money(left)+'</b></p><div style="height:10px;border-radius:9px;background:var(--line);overflow:hidden"><div style="height:100%;width:'+Math.min(100,sum/sal*100)+'%;background:'+col+'"></div></div>'+(left<0?'<small>'+L(['பட்ஜெட் தாண்டிவிட்டது!','Over budget!','बजट से ज़्यादा खर्च!'])+'</small>':left<sal*.2?'<small>'+L(['கவனம், பணம் குறைவாக உள்ளது.','Careful, money is running low.','ध्यान दें, पैसे कम बचे हैं।'])+'</small>':'');
-return h+'</div>'}
-function setSal(v){try{localStorage.setItem('un_sal',Math.max(0,+v||0))}catch(e){}render()}
 function delItem(id){items=items.filter(function(i){return i.id!==id});save();render()}
 U.ta.cal='நாள்காட்டி';U.en.cal='Calendar';U.hi.cal='कैलेंडर';
 U.ta.chol='அரசு விடுமுறை';U.en.chol='Public holiday';U.hi.chol='सार्वजनिक छुट्टी';
@@ -1580,9 +1574,9 @@ window.budSet=function(v){try{localStorage.setItem('un_budget',Math.max(0,+v||0)
 window.expShare=function(){var c={};items.forEach(function(i){if(i.d.slice(0,7)===XM)c[i.c]=(c[i.c]||0)+i.a});
 var m=lt(['செலவு கணக்கு','Expenses','खर्च'])+' '+XM+'\n'+Object.keys(c).map(function(k){return cnm(k)+': '+money(c[k])}).join('\n')+'\n'+lt(['மொத்தம்','Total','कुल'])+': '+money(mSum());
 window.open('https://wa.me/?text='+encodeURIComponent(m),'_blank','noopener')};
-expV=function(){var b=bud(),s=mSum(),p=b?Math.round(s/b*100):0;
-var w=!b?'':p>=100?'🔴 '+lt(['பட்ஜெட் தீர்ந்தது','Budget used up','बजट खत्म']):p>=80?'🟠 '+lt(['பட்ஜெட்டில் 80% தாண்டியது','Over 80% of budget','बजट का 80% पार']):'🟢';
-return '<div class="total"><label>'+lt(['மாத பட்ஜெட் ₹','Monthly budget ₹','मासिक बजट ₹'])+' <input type="number" inputmode="numeric" min="0" value="'+(b||'')+'" onchange="budSet(this.value)"></label>'+(b?'<div role="status">'+w+' '+money(s)+' / '+money(b)+' ('+p+'%)</div>':'')+'<button type="button" class="add" onclick="expShare()">WhatsApp</button></div>'+ev.apply(this,arguments)};
+expV=function(){var b=bud(),s=mSum(),left=b-s,p=b?Math.round(s/b*100):0,col=left<0?'#ff8a7d':p>=80?'#ffc14d':'#4fd39a';
+var card='<div class="total"><label>'+lt(['இந்த மாத சம்பளம் ₹','This month’s salary ₹','इस महीने का वेतन ₹'])+' <input type="number" inputmode="numeric" min="0" value="'+(b||'')+'" onchange="budSet(this.value)"></label>'+(b?'<div role="status" style="margin:8px 0">'+lt(['மீதி பணம்','Balance','बचा हुआ पैसा'])+': <b style="font-size:26px;color:'+col+'">'+money(left)+'</b><div style="height:10px;border-radius:5px;background:#8884;overflow:hidden"><div style="height:100%;width:'+Math.min(100,p)+'%;background:'+col+'"></div></div><small>'+money(s)+' / '+money(b)+' ('+p+'%) '+(left<0?lt(['பட்ஜெட் தாண்டிவிட்டது!','Over budget!','बजट से ज़्यादा खर्च!']):'')+'</small></div>':'')+'<button type="button" class="add" onclick="expShare()">WhatsApp</button></div>';
+return ev.apply(this,arguments).replace(/<div class="total"><small>[^<]*<\/small><div class="amt">[^<]*<\/div><\/div>/,function(m){return m+card})};
 render();
 })();
 </script>
@@ -4840,7 +4834,7 @@ var R=render;window.render=render=function(){R.apply(this,arguments);auto()};aut
 
 <script>
 (function(){
-var UN_VER='2026.12.26.9',later='';window.unCurVer=UN_VER;
+var UN_VER='2026.12.26.10',later='';window.unCurVer=UN_VER;
 function ask(v){if(document.getElementById('un_up_box')||document.getElementById('alm'))return;var d=document.createElement('div');d.id='un_up_box';d.setAttribute('role','alertdialog');d.style.cssText='position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
 d.innerHTML='<div style="background:#fff;color:#111;border-radius:16px;padding:20px;max-width:340px;width:100%;text-align:center"><p style="font-weight:700">🔄 '+T3('புது update வந்திருக்கு. பண்ணட்டுமா?','A new update is available. Update now?','नया अपडेट आया है। अपडेट करें?')+'</p><button type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#0a7d5a;color:#fff;font:inherit">'+T3('ஆமா, Update பண்ணு','Yes, update','हाँ, अपडेट करें')+'</button><button type="button" style="width:100%;padding:12px;margin-top:8px;border:0;border-radius:10px;background:#eee;color:#111;font:inherit">'+T3('அப்புறம்','Later','बाद में')+'</button></div>';
 document.body.appendChild(d);var b=d.querySelectorAll('button');
