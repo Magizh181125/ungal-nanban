@@ -129,6 +129,7 @@ html,body{width:100%;min-width:0;overflow-x:hidden}*{box-sizing:border-box}#app{
 
 
 
+<style>#bv td,#bv td *{white-space:normal!important;overflow-wrap:anywhere}</style>
 <style>#unBoot~#app,#unBoot~#unBottomNav{display:none!important}</style></head>
 <body>
 <div id="unBoot" style="position:fixed;inset:0;z-index:2147483647;background:#030a1f"></div>
@@ -1317,8 +1318,9 @@ var cv=document.createElement('canvas');cv.width=cv.height=640;var x=cv.getConte
 x.fillStyle='#fff';x.fillRect(0,0,640,640);
 k.forEach(function(n,i){var f=cats[n]/tot,e=a+f*2*Math.PI;x.beginPath();x.arc(320,320,300,a,e);x.arc(320,320,165,e,a,true);x.closePath();x.fillStyle=XCOL[i%XCOL.length];x.fill();
 if(k.length>1){x.strokeStyle='#fff';x.lineWidth=8;x.stroke()}if(f>=.07)lab.push([cnm(n),Math.round(f*100)+'%',(a+e)/2]);a=e});
-x.textAlign='center';x.fillStyle='#fff';lab.forEach(function(l){var px=320+232*Math.cos(l[2]),py=320+232*Math.sin(l[2]);x.font='700 26px sans-serif';x.fillText(l[0],px,py-4,130);x.fillText(l[1],px,py+28)});
+x.textAlign='center';x.fillStyle='#fff';lab.forEach(function(l){var px=320+232*Math.cos(l[2]),py=320+232*Math.sin(l[2]);x.font='700 26px sans-serif';x.lineWidth=7;x.lineJoin='round';x.strokeStyle='#14213D';var w=l[0].split(' '),ls=[''];w.forEach(function(t){var c=ls[ls.length-1],d=c?c+' '+t:t;if(c&&x.measureText(d).width>160)ls.push(t);else ls[ls.length-1]=d});if(ls.length>2)ls=[ls[0],ls.slice(1).join(' ')];ls.push(l[1]);var y0=py+12-(ls.length-1)*15;ls.forEach(function(q,j){x.strokeText(q,px,y0+j*30,170);x.fillText(q,px,y0+j*30,170)})});
 x.fillStyle='#14213D';x.font='700 90px sans-serif';x.fillText(k.length,320,325);x.fillStyle='#5B6783';x.font='32px sans-serif';x.fillText(T3('வகைகள்','categories','श्रेणियाँ'),320,375,260);return cv}
+function salRows(){var s=0;try{s=+localStorage.getItem('un_budget')||0}catch(e){}if(!s||XP!=='m')return '';var t=xlist().reduce(function(n,i){return n+i.a},0);return '<div style="border-top:1px dashed #5B6783;margin-top:6px;padding-top:6px;font-weight:700">'+ln(T3('மாத சம்பளம்','Monthly salary','मासिक वेतन'),money(s))+ln(T3('மொத்த செலவு','Total spent','कुल खर्च'),money(t))+ln(T3('மீதி பணம்','Balance','बचा हुआ पैसा'),money(s-t))+'</div>'}
 function expV(){var t=T[lang],L=T3,pay={cash:L('பணம்','Cash','नकद'),upi:'UPI',card:L('கார்டு','Card','कार्ड'),credit:L('கடன்','Credit','उधार')};
 var L0=xlist(),sum=0,cats={};
 L0.forEach(function(i){sum+=i.a;cats[i.c]=(cats[i.c]||0)+i.a});
@@ -1336,7 +1338,7 @@ inp('note',L('விவரம்','Details','विवरण'),'maxlength="150"'
 '<h2>'+L('அறிக்கை','Report','रिपोर्ट')+'</h2><div style="display:flex;gap:8px;margin-bottom:8px">'+[['m',L('மாதம்','Monthly','मासिक')],['y',L('வருடம்','Yearly','वार्षिक')]].map(function(p){return '<button type="button" class="add" style="flex:1;'+(XP===p[0]?'':'opacity:.5')+'" aria-pressed="'+(XP===p[0])+'" onclick="XP=\''+p[0]+'\';render()">'+p[1]+'</button>'}).join('')+'</div><input type="month" aria-label="Month" value="'+XM+'" onchange="XM=this.value||XM;render()">';
 var rows=L0.map(function(i){return '<tr><td>'+i.d.slice(8)+'/'+i.d.slice(5,7)+'</td><td><b>'+esc(cnm(i.c))+'</b><br><small>'+esc([i.to,i.n,pay[i.p]].filter(Boolean).join(', '))+'</small></td><td class="r">'+money(i.a)+' <button data-html2canvas-ignore="true" class="del noprint" onclick="delItem('+i.id+')" aria-label="'+t.del+'">✕</button></td></tr>'}).join('');
 h+='<div id="bv"><div class="bill"><div class="bh"><b>'+L('செலவு அறிக்கை','Expense report','खर्च रिपोर्ट')+'</b><span>'+xper()+'</span></div>'+(sum?'<img alt="'+L('செலவு chart','Expense chart','खर्च चार्ट')+'" src="'+xdonut(cats).toDataURL()+'" style="display:block;width:100%;max-width:300px;margin:12px auto 0">':'')+'<table><tbody>'+(rows||'<tr><td>'+t.none+'</td></tr>')+'</tbody></table><div class="bt">'+
-xkeys(cats).map(function(k,i){return ln('<i style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;background:'+XCOL[i%XCOL.length]+';-webkit-print-color-adjust:exact;print-color-adjust:exact"></i>'+esc(cnm(k))+' · '+Math.round(cats[k]/sum*100)+'%',money(cats[k]))}).join('')+'<div class="g">'+ln(L('மொத்தம்','Total','कुल'),money(sum))+'</div></div></div></div>'+
+xkeys(cats).map(function(k,i){return ln('<i style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;background:'+XCOL[i%XCOL.length]+';-webkit-print-color-adjust:exact;print-color-adjust:exact"></i>'+esc(cnm(k))+' · '+Math.round(cats[k]/sum*100)+'%',money(cats[k]))}).join('')+'<div class="g">'+ln(L('மொத்தம்','Total','कुल'),money(sum))+'</div>'+salRows()+'</div></div></div>'+
 '<button type="button" class="add" style="width:100%;margin-top:10px" onclick="window.print()">🖨️ Print / PDF</button>';
 G2('app').innerHTML=h+'<p class="ft">'+t.by+'</p>'}
 addItem=function(e){e.preventDefault();var a=parseFloat(G2('amt').value),c=G2('cat').value,n;
@@ -4050,7 +4052,7 @@ render();
       }
       if (Object.keys(up).length) await update(ref(db, path), up);
       wr(bk, { ...base, ...next });
-      if (reload) location.reload();
+      if (reload) { const later = () => view === "wfc" ? setTimeout(later, 3000) : location.reload(); later(); }
       state = "ok";
     } catch (e) { console.warn(e); state = "fail"; }
     finally { dBusy = false; note(); }
@@ -4838,7 +4840,7 @@ var R=render;window.render=render=function(){R.apply(this,arguments);auto()};aut
 
 <script>
 (function(){
-var UN_VER='2026.12.26.14',later='';window.unCurVer=UN_VER;
+var UN_VER='2026.12.26.16',later='';window.unCurVer=UN_VER;
 function ask(v){if(document.getElementById('un_up_box')||document.getElementById('alm'))return;var d=document.createElement('div');d.id='un_up_box';d.setAttribute('role','alertdialog');d.style.cssText='position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
 d.innerHTML='<div style="background:#fff;color:#111;border-radius:16px;padding:20px;max-width:340px;width:100%;text-align:center"><p style="font-weight:700">🔄 '+T3('புது update வந்திருக்கு. பண்ணட்டுமா?','A new update is available. Update now?','नया अपडेट आया है। अपडेट करें?')+'</p><button type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#0a7d5a;color:#fff;font:inherit">'+T3('ஆமா, Update பண்ணு','Yes, update','हाँ, अपडेट करें')+'</button><button type="button" style="width:100%;padding:12px;margin-top:8px;border:0;border-radius:10px;background:#eee;color:#111;font:inherit">'+T3('அப்புறம்','Later','बाद में')+'</button></div>';
 document.body.appendChild(d);var b=d.querySelectorAll('button');
@@ -5177,7 +5179,7 @@ window.unBillView=function(b,edit){
 </script>
 
 <style>#unBar{display:flex;gap:8px;margin:14px 0}#unBar button{flex:1;padding:13px 4px;border:0;border-radius:12px;background:#14213D;color:#fff;font:inherit}.unOff{display:none!important}
-#unChart{margin:12px 0;padding:12px;border:1px solid #8885;border-radius:12px}#unChart div{display:grid;grid-template-columns:5em 1fr auto;gap:8px;align-items:center;margin:6px 0}#unChart i{display:block;height:14px;border-radius:4px;background:#2a7de1;-webkit-print-color-adjust:exact;print-color-adjust:exact}</style>
+</style>
 <script>
 (function(){
 var V='exp moi sqft land int eb scan qrx pass sig tlr trd jwl drv hom pdfx ocrx lockx res vid imgx'.split(' '),PIC='scan qrx pass sig imgx vid hom'.split(' ');
@@ -5219,11 +5221,6 @@ function print_(){
  if(!ok())return;
  var go_=function(h){var f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0';f.onload=function(){f.contentWindow.focus();f.contentWindow.print();setTimeout(function(){f.remove()},60000)};f.srcdoc=h;document.body.appendChild(f)};
  if(view==='exp'){var bv=document.getElementById('bv');if(!bv)return;var c=bv.cloneNode(true);[].forEach.call(c.querySelectorAll('button'),function(e){e.remove()});
-   var sal=0;try{sal=+localStorage.getItem('un_budget')||0}catch(e){}
-   if(sal&&String(xper()).length===7){var li={ta:0,en:1,hi:2}[lang]||0,spent=xlist().reduce(function(n,x){return n+x.a},0),sm=document.createElement('div');
-    sm.style.cssText='margin-top:10px;padding:8px;border-top:2px solid #14213D;font-weight:700';
-    [[['மாத சம்பளம்','Monthly salary','मासिक वेतन'],sal],[['மொத்த செலவு','Total spent','कुल खर्च'],spent],[['மீதி பணம்','Balance','बचा हुआ पैसा'],sal-spent]].forEach(function(r){var d=document.createElement('div');d.style.cssText='display:flex;justify-content:space-between;padding:3px 0';var a=document.createElement('span'),b=document.createElement('span');a.textContent=r[0][li];b.textContent=money(r[1]);d.append(a,b);sm.append(d)});
-    c.append(sm)}
   return go_('<!doctype html><meta charset="utf-8"><title>Expense-'+xper()+'</title><style>body{margin:0;padding:12px;font:14px sans-serif;color:#14213D;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bh,.bm{display:flex;justify-content:space-between;padding:8px 16px}.bh{border-bottom:2px solid #14213D}table{width:100%;border-collapse:collapse;margin:10px 0}td{padding:6px 2px;border-bottom:1px dashed #ccc}.r{text-align:right}.bt{padding:0 8px}img{break-inside:avoid}</style>'+c.innerHTML)}
  if(PIC.indexOf(view)<0)return go_(page(true));
  file().then(function(f){if(!f)return;var r=new FileReader();r.onload=function(){go_('<img style="max-width:100%" src="'+r.result+'">')};r.readAsDataURL(f)}).catch(fail)}
@@ -5236,19 +5233,12 @@ function save_(){
 function share_(){if(!ok())return;if(view==='exp')return report();file().then(function(f){if(!f)return;
  if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f]});
  down(f);say('File சேமிக்கப்பட்டது. அதை WhatsApp-ல் அனுப்பவும்.')}).catch(function(e){if(e.name!=='AbortError')fail()})}
-function chart(){
- if(view!=='exp'||document.getElementById('unChart'))return;var t=app.querySelector('.total');if(!t)return;
- var m={};items.forEach(function(i){var k=i.d.slice(0,7);m[k]=(m[k]||0)+i.a});
- var k=Object.keys(m).sort().slice(-12),max=Math.max.apply(null,k.map(function(x){return m[x]}));
- var d=document.createElement('section');d.id='unChart';
- d.innerHTML='<b>📊 மாத செலவு</b>'+(k.length?k.map(function(x){return '<div><span>'+x.slice(5)+'/'+x.slice(0,4)+'</span><span><i style="width:'+(m[x]/max*100)+'%"></i></span><b>'+money(m[x])+'</b></div>'}).join(''):'<p>செலவு சேர்த்ததும் chart வரும்.</p>');
- t.after(d)}
 function fix(){
  var z=document.getElementById('zn');if(z&&z.getAttribute('inputmode')!=='text'){z.type='text';z.setAttribute('inputmode','text');z.removeAttribute('pattern')}
  var bar=document.getElementById('unBar');
  if(typeof view==='undefined'||V.indexOf(view)<0||!window.USR){if(bar)bar.remove();return}
  all('button,a[download]').forEach(function(b){var t=b.textContent.trim();if(t.length<35&&!b.closest('#unBar,header')&&!b.classList.contains('unOff')&&old(t))b.classList.add('unOff')});
- chart();
+ 
  if(!bar){bar=document.createElement('div');bar.id='unBar';[['🖨️ Print',print_],['💾 Save',save_],['📤 Share',share_]].forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x[0];b.onclick=x[1];bar.appendChild(b)});app.appendChild(bar)}}
 new MutationObserver(fix).observe(app,{childList:true,subtree:true});fix();
 })();
@@ -5415,6 +5405,23 @@ NV.wfc=function(){
  setTimeout(function(){ensurePeer()},0);
  return '<div class="row" style="display:block"><b>📡 '+X('ஒரே Wi-Fi-ல் கோப்பு பரிமாற்றம்','File transfer between phones','एक Wi-Fi पर फ़ाइल ट्रांसफ़र')+'</b><p class="mu2">'+X('இரண்டு மொபைல்களிலும் இந்தப் பக்கத்தைத் திறக்கவும். Pairing-க்கு Internet தேவை; கோப்புகள் நேரடியாக சாதனங்களுக்கு இடையே அனுப்பப்படும்.','Open this page on both phones. Internet is needed for pairing; files transfer directly between devices.','दोनों फ़ोन पर यह पेज खोलें। पेयरिंग के लिए इंटरनेट चाहिए; फ़ाइलें सीधे डिवाइसों के बीच जाएँगी।')+'</p><button class="add" style="width:100%" onclick="unWfcStart()">🔗 '+X('என் மொபைலை Connect செய்ய தயார் செய்','Prepare this phone','इस फ़ोन को तैयार करें')+'</button><p>'+X('என் ID:','My ID:','मेरी ID:')+' <b id="wfcMyId">—</b></p><div id="wfcQr" style="display:flex;justify-content:center;margin:10px"></div><hr><label>'+X('மற்ற மொபைலின் ID','Other phone ID','दूसरे फ़ोन की ID')+'</label><button type="button" class="add" style="width:100%;margin-top:8px" onclick="unWfcScan()">📷 '+X('QR Scan செய்','Scan QR','QR स्कैन करें')+'</button><video id="wfcVideo" playsinline muted style="width:100%;max-height:260px;display:none;margin-top:8px;border-radius:12px"></video><input id="wfcRemote" placeholder="un-xxxxxxx" style="width:100%;margin:8px 0"><button class="add" style="width:100%" onclick="unWfcConnect()">🔗 '+X('Connect','Connect','कनेक्ट')+'</button><p id="wfcLink" style="font-weight:700;text-align:center" aria-live="polite"></p><hr><label>'+X('அனுப்ப வேண்டிய Photos / Videos / PDF / Documents தேர்வு செய்யுங்கள்','Choose Photos / Videos / PDF / Documents to send','भेजने के लिए फ़ाइलें चुनें')+'</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0">'+[['📁 '+X('Choose File','Choose File','फ़ाइल चुनें'),''],['🖼️ '+X('Gallery','Gallery','गैलरी'),'image/*,video/*']].map(function(o){return '<label class="add" style="display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;padding:12px;border-radius:999px;border:1px solid #8886">'+o[0]+'<input type="file" multiple'+(o[1]?' accept="'+o[1]+'"':'')+' onchange="unWfcPick(this)" style="display:none"></label>'}).join('')+'</div><div id="wfcList"></div><button class="add" style="width:100%;margin-bottom:8px" onclick="unWfcShare()">📲 '+X('Quick Share / WhatsApp வழியாக அனுப்பு','Share via Quick Share / WhatsApp','Quick Share / WhatsApp से भेजें')+'</button><button class="add" style="width:100%" onclick="unWfcSend()">📤 '+X('கோப்புகளை அனுப்பு','Send files','फ़ाइल भेजें')+'</button><div id="wfcStatus" class="total" style="margin-top:12px" aria-live="polite">'+X('இணைக்க தயார்.','Ready to connect.','कनेक्ट करने के लिए तैयार।')+'</div><h3>'+X('பெறப்பட்ட கோப்புகள்','Received files','प्राप्त फ़ाइलें')+'</h3><div id="wfcDownloads"></div><button class="del" style="margin-top:12px" onclick="unWfcClose()">✖ '+X('Disconnect','Disconnect','डिस्कनेक्ट')+'</button></div>';
 };
+})();
+</script>
+<script id="un-keep-view">
+(function(){
+var K='nav_view',old=null;
+try{old=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
+function put(){try{localStorage.setItem(K,JSON.stringify({v:view,t:Date.now()}))}catch(e){}}
+var r=render,ready=false;
+render=window.render=function(){r.apply(this,arguments);if(ready)put()};
+document.addEventListener('visibilitychange',put);addEventListener('pagehide',put);
+var touched=false;addEventListener('pointerdown',function(){touched=true},{once:true,capture:true});
+var n=0;
+function back(){
+ if(!touched&&view==='home'&&USR&&old&&old.v!=='home'&&old.v!=='sub'&&Date.now()-old.t<18e5){
+  if(allowed(old.v))go(old.v);else if(++n<20){setTimeout(back,300);return}}
+ ready=true;put()}
+if(document.readyState==='complete')back();else addEventListener('load',back);
 })();
 </script>
 </body>
