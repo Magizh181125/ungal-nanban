@@ -310,7 +310,7 @@ h=head(t)+homeDist()+'<p style="display:flex;justify-content:space-between;align
 var mi=monthItems(),sum=mi.reduce(function(a,i){return a+i.a},0),cats={};
 mi.forEach(function(i){cats[i.c]=(cats[i.c]||0)+i.a});
 h='<button class="back" onclick="go(\'home\')">'+t.home+'</button><div class="total"><small>'+t.month+'</small><div class="amt">'+money(sum)+'</div></div>'+
-'<form id="f" onsubmit="return addItem(event)"><input id="amt" type="number" inputmode="decimal" min="1" step="any" placeholder="'+t.amt+'" aria-label="'+t.amt+'">'+
+budgetBox(sum)+'<form id="f" onsubmit="return addItem(event)"><input id="amt" type="number" inputmode="decimal" min="1" step="any" placeholder="'+t.amt+'" aria-label="'+t.amt+'">'+
 '<select id="cat" aria-label="'+t.exp+'">'+Object.keys(t.c).map(function(k){return '<option value="'+k+'">'+t.c[k]+'</option>'}).join("")+'</select>'+
 '<input id="note" type="text" maxlength="60" placeholder="'+t.note+'" aria-label="'+t.note+'"><p class="err" id="err"></p><button class="add" type="submit">'+t.add+'</button></form>';
 var ks=Object.keys(cats).sort(function(a,b){return cats[b]-cats[a]});
@@ -347,6 +347,12 @@ function addItem(e){e.preventDefault();var t=T[lang],a=parseFloat(document.getEl
 if(!(a>0)){document.getElementById("err").textContent=t.bad;return false}
 items.push({id:Date.now(),a:a,c:document.getElementById("cat").value,n:document.getElementById("note").value.trim(),d:new Date().toISOString().slice(0,10)});
 save();render();return false}
+function budgetBox(sum){var i={ta:0,en:1,hi:2}[lang]||0,sal=0;try{sal=+localStorage.getItem('un_sal')||0}catch(e){}
+var L=function(a){return a[i]},left=sal-sum,col=left<0?'var(--bad)':'var(--good)';
+var h='<div class="row" style="display:block"><label>'+L(['இந்த மாத சம்பளம் (₹)','This month’s salary (₹)','इस महीने का वेतन (₹)'])+'<input type="number" min="0" inputmode="numeric" style="width:100%" value="'+(sal||'')+'" onchange="setSal(this.value)"></label>';
+if(sal)h+='<p style="margin:8px 0">'+L(['மீதி பணம்','Balance','बचा हुआ पैसा'])+': <b style="font-size:24px;color:'+col+'">'+money(left)+'</b></p><div style="height:10px;border-radius:9px;background:var(--line);overflow:hidden"><div style="height:100%;width:'+Math.min(100,sum/sal*100)+'%;background:'+col+'"></div></div>'+(left<0?'<small>'+L(['பட்ஜெட் தாண்டிவிட்டது!','Over budget!','बजट से ज़्यादा खर्च!'])+'</small>':left<sal*.2?'<small>'+L(['கவனம், பணம் குறைவாக உள்ளது.','Careful, money is running low.','ध्यान दें, पैसे कम बचे हैं।'])+'</small>':'');
+return h+'</div>'}
+function setSal(v){try{localStorage.setItem('un_sal',Math.max(0,+v||0))}catch(e){}render()}
 function delItem(id){items=items.filter(function(i){return i.id!==id});save();render()}
 U.ta.cal='நாள்காட்டி';U.en.cal='Calendar';U.hi.cal='कैलेंडर';
 U.ta.chol='அரசு விடுமுறை';U.en.chol='Public holiday';U.hi.chol='सार्वजनिक छुट्टी';
@@ -5317,10 +5323,11 @@ function ensurePeer(cb){
  loadPeer(['https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js']).then(function(){loading=false;makePeer()},
   function(){loading=false;waiting=[];status(X('இணைப்பு சேவை ஏற்றப்படவில்லை. Internet சரிபார்க்கவும்.','Could not load connection service. Check internet.','कनेक्शन सेवा लोड नहीं हुई।'))});
 }
+function link(id){return /^https?:/.test(location.protocol)?location.origin+location.pathname+'?wfc='+id:id}
 function makePeer(){
  status(X('பாதுகாப்பான இணைப்பு உருவாக்கப்படுகிறது…','Creating a secure connection…','सुरक्षित कनेक्शन बनाया जा रहा है…'));
  peer=new Peer('un-'+Math.random().toString(36).slice(2,9));
- peer.on('open',function(id){var e=document.getElementById('wfcMyId');if(e)e.textContent=id;var q=document.getElementById('wfcQr');if(q){q.innerHTML='';if(window.QRCode)new QRCode(q,{text:id,width:150,height:150});else{var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=function(){if(window.QRCode)new QRCode(q,{text:id,width:150,height:150})};document.head.appendChild(sc)}}status(X('உங்கள் இணைப்பு ID தயார்.','Your connection ID is ready.','आपकी कनेक्शन ID तैयार है।'));waiting.splice(0).forEach(function(f){f()})});
+ peer.on('open',function(id){var e=document.getElementById('wfcMyId');if(e)e.textContent=id;var q=document.getElementById('wfcQr');if(q){q.innerHTML='';if(window.QRCode)new QRCode(q,{text:link(id),width:200,height:200});else{var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=function(){if(window.QRCode)new QRCode(q,{text:link(id),width:200,height:200})};document.head.appendChild(sc)}}status(X('உங்கள் இணைப்பு ID தயார்.','Your connection ID is ready.','आपकी कनेक्शन ID तैयार है।'));waiting.splice(0).forEach(function(f){f()})});
  peer.on('disconnected',function(){if(peer&&!peer.destroyed)setTimeout(function(){if(peer&&peer.disconnected&&!peer.destroyed)peer.reconnect()},1500)});
  peer.on('connection',function(c){if(conn&&conn.open)conn.close();conn=c;wire(c)});
  peer.on('error',function(e){clearTimeout(tmr);var t=e.type||e.message||'';
@@ -5328,13 +5335,13 @@ function makePeer(){
   if(peer&&!peer.open&&!peer.disconnected){peer.destroy();peer=null;waiting=[]}});
 }
 function wire(c){
- c.on('open',function(){clearTimeout(tmr);toast(X('இணைந்தது ✅','Connected ✅','जुड़ गया ✅'));status(X('சாதனங்கள் இணைக்கப்பட்டன. கோப்புகளை அனுப்பலாம்.','Devices connected. You can send files.','डिवाइस जुड़ गए। फ़ाइल भेज सकते हैं।'))});
+ c.on('open',function(){clearTimeout(tmr);busy=false;if(picked.length)setTimeout(unWfcSend,500);toast(X('இணைந்தது ✅','Connected ✅','जुड़ गया ✅'));status(X('சாதனங்கள் இணைக்கப்பட்டன. கோப்புகளை அனுப்பலாம்.','Devices connected. You can send files.','डिवाइस जुड़ गए। फ़ाइल भेज सकते हैं।'))});
  c.on('data',function(d){
   if(d&&d.kind==='meta'){received.push({name:d.name,size:d.size,type:d.type,chunks:[]});status(X('பெறப்படுகிறது: ','Receiving: ','प्राप्त हो रहा है: ')+d.name)}
   else if(d&&d.kind==='chunk'){var r=received[received.length-1];if(r)r.chunks.push(d.data)}
   else if(d&&d.kind==='done'){var r=received[received.length-1];if(r){var blob=new Blob(r.chunks,{type:r.type||'application/octet-stream'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=r.name;a.textContent='⬇ '+r.name+' ('+Math.round(r.size/1024)+' KB)';a.style.display='block';a.style.padding='12px';a.style.marginTop='8px';a.style.background='#e8f2ff';a.style.borderRadius='12px';a.style.color='#123';var box=document.getElementById('wfcDownloads');if(box)box.appendChild(a);status(X('கோப்பு வந்துவிட்டது. Download செய்யுங்கள்.','File received. Tap to download.','फ़ाइल मिल गई। डाउनलोड करें।'))}}
  });
- c.on('close',function(){if(conn!==c)return;status(X('இணைப்பு துண்டிக்கப்பட்டது.','Connection closed.','कनेक्शन बंद हो गया।'))});
+ c.on('close',function(){if(conn!==c)return;busy=false;status(X('இணைப்பு துண்டிக்கப்பட்டது.','Connection closed.','कनेक्शन बंद हो गया।'))});
  c.on('error',function(){status(X('தரவு பரிமாற்றத்தில் பிழை.','Transfer error.','ट्रांसफ़र में त्रुटि।'))});
 }
 window.unWfcConnect=function(){
@@ -5349,7 +5356,12 @@ function showPicked(){var box=document.getElementById('wfcList');if(!box)return;
   var a=document.createElement('span');a.style.cssText='flex:1;overflow-wrap:anywhere';a.textContent=f.name+' ('+(f.size/1048576).toFixed(1)+' MB)';
   var d=document.createElement('button');d.type='button';d.className='del';d.textContent='✕';d.onclick=function(){if(busy)return;picked.splice(n,1);showPicked()};r.append(a,d);box.appendChild(r)});
  if(picked.length){var s=document.createElement('b');s.textContent=picked.length+' '+X('கோப்புகள்','files','फ़ाइलें')+' · '+(total/1048576).toFixed(1)+' MB';box.appendChild(s)}}
-window.unWfcPick=function(el){Array.from(el.files).forEach(function(f){picked.push(f)});el.value='';showPicked()};
+window.unWfcPick=function(el){Array.from(el.files).forEach(function(f){picked.push(f)});el.value='';showPicked();if(conn&&conn.open)unWfcSend()};
+window.unWfcShare=function(){
+ if(!picked.length){status(X('முதலில் கோப்புகளைத் தேர்வு செய்யுங்கள்.','Choose files first.','पहले फ़ाइल चुनें।'));return}
+ var bad=function(){status(X('இந்த மொபைலில் Share வேலை செய்யவில்லை. QR வழியை பயன்படுத்துங்கள்.','Share is not supported here. Use the QR way.','यहाँ Share काम नहीं करता। QR इस्तेमाल करें।'))};
+ if(!navigator.canShare||!navigator.canShare({files:picked}))return bad();
+ navigator.share({files:picked}).catch(function(e){if(e.name!=='AbortError')bad()})};
 function stopScan(){clearTimeout(camT);if(cam)cam.getTracks().forEach(function(t){t.stop()});cam=null;var v=document.getElementById('wfcVideo');if(v){v.srcObject=null;v.style.display='none'}}
 window.unWfcScan=async function(){
  if(cam){stopScan();return}
@@ -5363,7 +5375,7 @@ window.unWfcScan=async function(){
  (async function tick(){if(!cam)return;if(!video.isConnected||typeof view!=='undefined'&&view!=='wfc'){stopScan();return}
   var found='';try{if(det){var r=await det.detect(video);if(r.length)found=r[0].rawValue}else if(video.videoWidth){c.width=video.videoWidth;c.height=video.videoHeight;var x=c.getContext('2d',{willReadFrequently:true});x.drawImage(video,0,0);var q=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);if(q)found=q.data}}catch(e){}
   if(!cam)return;
-  if(/^un-[a-z0-9]+$/.test(found.trim())){stopScan();document.getElementById('wfcRemote').value=found.trim();status(X('QR கிடைத்தது. இணைக்கிறது…','QR found. Connecting…','QR मिल गया। जुड़ रहा है…'));unWfcConnect();return}
+  var hit=found.trim().match(/(?:^|[?&]wfc=)(un-[a-z0-9]+)$/);if(hit){stopScan();document.getElementById('wfcRemote').value=hit[1];status(X('QR கிடைத்தது. இணைக்கிறது…','QR found. Connecting…','QR मिल गया। जुड़ रहा है…'));unWfcConnect();return}
   camT=setTimeout(tick,250)})();
 };
 window.unWfcSend=function(){
@@ -5381,9 +5393,12 @@ window.unWfcSend=function(){
  }next()
 };
 window.unWfcStart=function(){ensurePeer()};
+var qid=(location.search.match(/[?&]wfc=(un-[a-z0-9]+)/)||[])[1];
+if(qid)window.addEventListener('load',function(){setTimeout(function(){go('wfc');setTimeout(function(){var e=document.getElementById('wfcRemote');if(e){e.value=qid;unWfcConnect()}},500)},800)});
 window.unWfcClose=function(){stopScan();if(conn)conn.close();if(peer){peer.destroy();peer=null}conn=null;status(X('இணைப்பு முடிக்கப்பட்டது.','Disconnected.','कनेक्शन समाप्त।'))};
 NV.wfc=function(){
- return '<div class="row" style="display:block"><b>📡 '+X('ஒரே Wi-Fi-ல் கோப்பு பரிமாற்றம்','File transfer between phones','एक Wi-Fi पर फ़ाइल ट्रांसफ़र')+'</b><p class="mu2">'+X('இரண்டு மொபைல்களிலும் இந்தப் பக்கத்தைத் திறக்கவும். Pairing-க்கு Internet தேவை; கோப்புகள் நேரடியாக சாதனங்களுக்கு இடையே அனுப்பப்படும்.','Open this page on both phones. Internet is needed for pairing; files transfer directly between devices.','दोनों फ़ोन पर यह पेज खोलें। पेयरिंग के लिए इंटरनेट चाहिए; फ़ाइलें सीधे डिवाइसों के बीच जाएँगी।')+'</p><button class="add" style="width:100%" onclick="unWfcStart()">🔗 '+X('என் மொபைலை Connect செய்ய தயார் செய்','Prepare this phone','इस फ़ोन को तैयार करें')+'</button><p>'+X('என் ID:','My ID:','मेरी ID:')+' <b id="wfcMyId">—</b></p><div id="wfcQr" style="display:flex;justify-content:center;margin:10px"></div><hr><label>'+X('மற்ற மொபைலின் ID','Other phone ID','दूसरे फ़ोन की ID')+'</label><button type="button" class="add" style="width:100%;margin-top:8px" onclick="unWfcScan()">📷 '+X('QR Scan செய்','Scan QR','QR स्कैन करें')+'</button><video id="wfcVideo" playsinline muted style="width:100%;max-height:260px;display:none;margin-top:8px;border-radius:12px"></video><input id="wfcRemote" placeholder="un-xxxxxxx" style="width:100%;margin:8px 0"><button class="add" style="width:100%" onclick="unWfcConnect()">🔗 '+X('Connect','Connect','कनेक्ट')+'</button><p id="wfcLink" style="font-weight:700;text-align:center" aria-live="polite"></p><hr><label>'+X('அனுப்ப வேண்டிய Photos / Videos / PDF / Documents தேர்வு செய்யுங்கள்','Choose Photos / Videos / PDF / Documents to send','भेजने के लिए फ़ाइलें चुनें')+'</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0">'+[['🖼️ '+X('Photos','Photos','फ़ोटो'),'image/*'],['🎬 '+X('Video / Movie','Video / Movie','वीडियो'),'video/*'],['📄 PDF / Docs','.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip'],['🎵 '+X('Audio','Audio','ऑडियो'),'audio/*'],['📁 '+X('எல்லா கோப்புகளும்','All files','सभी फ़ाइलें'),'']].map(function(o){return '<label class="add" style="display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;padding:12px;border-radius:999px;border:1px solid #8886'+(o[1]?'':';grid-column:1/-1')+'">'+o[0]+'<input type="file" multiple'+(o[1]?' accept="'+o[1]+'"':'')+' onchange="unWfcPick(this)" style="display:none"></label>'}).join('')+'</div><div id="wfcList"></div><button class="add" style="width:100%" onclick="unWfcSend()">📤 '+X('கோப்புகளை அனுப்பு','Send files','फ़ाइल भेजें')+'</button><div id="wfcStatus" class="total" style="margin-top:12px" aria-live="polite">'+X('இணைக்க தயார்.','Ready to connect.','कनेक्ट करने के लिए तैयार।')+'</div><h3>'+X('பெறப்பட்ட கோப்புகள்','Received files','प्राप्त फ़ाइलें')+'</h3><div id="wfcDownloads"></div><button class="del" style="margin-top:12px" onclick="unWfcClose()">✖ '+X('Disconnect','Disconnect','डिस्कनेक्ट')+'</button></div>';
+ setTimeout(function(){ensurePeer()},0);
+ return '<div class="row" style="display:block"><b>📡 '+X('ஒரே Wi-Fi-ல் கோப்பு பரிமாற்றம்','File transfer between phones','एक Wi-Fi पर फ़ाइल ट्रांसफ़र')+'</b><p class="mu2">'+X('இரண்டு மொபைல்களிலும் இந்தப் பக்கத்தைத் திறக்கவும். Pairing-க்கு Internet தேவை; கோப்புகள் நேரடியாக சாதனங்களுக்கு இடையே அனுப்பப்படும்.','Open this page on both phones. Internet is needed for pairing; files transfer directly between devices.','दोनों फ़ोन पर यह पेज खोलें। पेयरिंग के लिए इंटरनेट चाहिए; फ़ाइलें सीधे डिवाइसों के बीच जाएँगी।')+'</p><button class="add" style="width:100%" onclick="unWfcStart()">🔗 '+X('என் மொபைலை Connect செய்ய தயார் செய்','Prepare this phone','इस फ़ोन को तैयार करें')+'</button><p>'+X('என் ID:','My ID:','मेरी ID:')+' <b id="wfcMyId">—</b></p><div id="wfcQr" style="display:flex;justify-content:center;margin:10px"></div><hr><label>'+X('மற்ற மொபைலின் ID','Other phone ID','दूसरे फ़ोन की ID')+'</label><button type="button" class="add" style="width:100%;margin-top:8px" onclick="unWfcScan()">📷 '+X('QR Scan செய்','Scan QR','QR स्कैन करें')+'</button><video id="wfcVideo" playsinline muted style="width:100%;max-height:260px;display:none;margin-top:8px;border-radius:12px"></video><input id="wfcRemote" placeholder="un-xxxxxxx" style="width:100%;margin:8px 0"><button class="add" style="width:100%" onclick="unWfcConnect()">🔗 '+X('Connect','Connect','कनेक्ट')+'</button><p id="wfcLink" style="font-weight:700;text-align:center" aria-live="polite"></p><hr><label>'+X('அனுப்ப வேண்டிய Photos / Videos / PDF / Documents தேர்வு செய்யுங்கள்','Choose Photos / Videos / PDF / Documents to send','भेजने के लिए फ़ाइलें चुनें')+'</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0">'+[['🖼️ '+X('Photos','Photos','फ़ोटो'),'image/*'],['🎬 '+X('Video / Movie','Video / Movie','वीडियो'),'video/*'],['📄 PDF / Docs','.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip'],['🎵 '+X('Audio','Audio','ऑडियो'),'audio/*'],['📁 '+X('எல்லா கோப்புகளும்','All files','सभी फ़ाइलें'),'']].map(function(o){return '<label class="add" style="display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;padding:12px;border-radius:999px;border:1px solid #8886'+(o[1]?'':';grid-column:1/-1')+'">'+o[0]+'<input type="file" multiple'+(o[1]?' accept="'+o[1]+'"':'')+' onchange="unWfcPick(this)" style="display:none"></label>'}).join('')+'</div><div id="wfcList"></div><button class="add" style="width:100%;margin-bottom:8px" onclick="unWfcShare()">📲 '+X('Quick Share / WhatsApp வழியாக அனுப்பு','Share via Quick Share / WhatsApp','Quick Share / WhatsApp से भेजें')+'</button><button class="add" style="width:100%" onclick="unWfcSend()">📤 '+X('கோப்புகளை அனுப்பு','Send files','फ़ाइल भेजें')+'</button><div id="wfcStatus" class="total" style="margin-top:12px" aria-live="polite">'+X('இணைக்க தயார்.','Ready to connect.','कनेक्ट करने के लिए तैयार।')+'</div><h3>'+X('பெறப்பட்ட கோப்புகள்','Received files','प्राप्त फ़ाइलें')+'</h3><div id="wfcDownloads"></div><button class="del" style="margin-top:12px" onclick="unWfcClose()">✖ '+X('Disconnect','Disconnect','डिस्कनेक्ट')+'</button></div>';
 };
 })();
 </script>
