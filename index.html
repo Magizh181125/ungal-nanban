@@ -4279,19 +4279,27 @@ var R=[
 ['Haunted Hospital','🏥','#33424a','நோயாளி அறையின் உண்மையான எண் எது?',[['📋','கோப்பில் எழுதியது: 681'],['🪞','கண்ணாடி: எல்லாம் தலைகீழ் வரிசை'],['🕯️','பின்னாலிருந்து படி']],'186'],
 ['Space Station','🚀','#241b55','MOON எழுத்துகளின் இட எண்களைக் கூட்டு',[['🖥️','A = 1, B = 2, C = 3 ...'],['🌙','Password: MOON'],['🛰️','M = 13, N = 14']],'57'],
 ['Secret Lab','🧪','#14502f','3 இலக்க எண்ணைக் கண்டுபிடி',[['⚗️','மூன்று இலக்கங்களின் கூட்டல் 12'],['🔬','நடு இலக்கம் 3'],['💾','முதல் இலக்கம், கடைசியின் இரு மடங்கு']],'633']];
-var cur=-1,seen=[];
+var cur=-1,seen=[],hn=0;
+var H=[['ஒவ்வொரு பொருளிலும் உள்ள எண்ணை மட்டும் எடு.','ஓவியம் முதலில், கடிகாரம் அடுத்து, பெட்டி கடைசி.'],
+['A-ஐ வைத்து B, பிறகு C கண்டுபிடி.','B = 3, C = 8. இப்போ D-ஐ நீயே சொல்!'],
+['ஒவ்வொரு எண்ணும் முந்தையதன் இரு மடங்கு.','அடுத்த எண் 32. அதன் பக்கத்தில் மணிகளின் எண்ணிக்கையை எழுது.'],
+['கோப்பில் உள்ள எண்ணை அப்படியே போடாதே.','681-ன் கடைசி இலக்கத்தை முதலில் எழுது.'],
+['M, O, O, N – நான்கு எழுத்துகளின் எண்களையும் கூட்டு.','M = 13, O = 15, N = 14. O இரண்டு முறை!'],
+['நடு இலக்கம் 3 என்றால், மற்ற இரண்டின் கூட்டல் 9.','முதல் இலக்கம் = கடைசி × 2. கடைசி × 3 = 9.']];
+function kurangu(t){return '<div class="kr"><b>🐒</b><span id="escK">'+t+'</span></div>'}
 function done(){try{return +localStorage.getItem('un_esc')||0}catch(e){return 0}}
 function box(){var d=document.getElementById('unEsc');if(!d){d=document.createElement('div');d.id='unEsc';document.body.appendChild(d)}return d}
 function close(){var d=document.getElementById('unEsc');if(d)d.remove()}
 function gate(){if(window.USR&&allowed('esc'))return true;close();go('sub');return false}
-function list(){cur=-1;var n=done();box().innerHTML='<h2>🔐 Escape Room</h2><p>தப்பித்து வெளியே வா!</p>'+R.map(function(r,i){return '<button '+(i>n?'disabled':'')+' data-r="'+i+'">'+r[1]+' Level '+(i+1)+' – '+r[0]+(i<n?' ✅':i>n?' 🔒':'')+'</button>'}).join('')}
-function room(i){cur=i;seen=[];var r=R[i];box().innerHTML='<button data-b="1">← அறைகள்</button><h2>Level '+(i+1)+' – '+r[0]+'</h2><p>'+r[3]+'</p><div class="rm" style="--w:'+r[2]+'">'+r[4].map(function(o,k){return '<button data-o="'+k+'">'+o[0]+'</button>'}).join('')+'</div><p id="escC">பொருட்களைத் தொட்டு தடயம் தேடு</p><input id="escI" inputmode="numeric" maxlength="6" placeholder="குறியீடு"><button data-k="1" style="background:#12a65c">🔓 கதவைத் திற</button>'}
+function list(){cur=-1;var n=done();box().innerHTML='<h2>🔐 Escape Room</h2>'+kurangu('வணக்கம்! நான் உன் துணை. சேர்ந்து தப்பிக்கலாம்!')+R.map(function(r,i){return '<button '+(i>n?'disabled':'')+' data-r="'+i+'">'+r[1]+' Level '+(i+1)+' – '+r[0]+(i<n?' ✅':i>n?' 🔒':'')+'</button>'}).join('')}
+function room(i){cur=i;seen=[];hn=0;var r=R[i];box().innerHTML='<button data-b="1">← அறைகள்</button><h2>Level '+(i+1)+' – '+r[0]+'</h2><p>'+r[3]+'</p><div class="rm" style="--w:'+r[2]+'">'+r[4].map(function(o,k){return '<button data-o="'+k+'">'+o[0]+'</button>'}).join('')+'</div>'+kurangu('தடுமாறினால் என்னைக் கேள்.')+'<button data-h="1">💡 குரங்கிடம் உதவி கேள்</button><p id="escC">பொருட்களைத் தொட்டு தடயம் தேடு</p><input id="escI" inputmode="numeric" maxlength="6" placeholder="குறியீடு"><button data-k="1" style="background:#12a65c">🔓 கதவைத் திற</button>'}
 document.addEventListener('click',function(e){
  var t=e.target.closest('#unEsc button');
  if(!t){if(e.target.closest('#unBottomNav button:not([data-esc])'))close();return}
  if(!gate())return;
  var d=t.dataset,c=document.getElementById('escC');
- if(d.r)room(+d.r);else if(d.b)list();else if(d.o)c.textContent='🔎 '+R[cur][4][+d.o][1];
+ if(d.h){document.getElementById('escK').textContent=H[cur][Math.min(hn++,1)]}
+ else if(d.r)room(+d.r);else if(d.b)list();else if(d.o)c.textContent='🔎 '+R[cur][4][+d.o][1];
  else if(d.n){+d.n<R.length?room(+d.n):list()}
  else if(d.k){if(document.getElementById('escI').value.trim()===R[cur][5]){try{localStorage.setItem('un_esc',Math.max(done(),cur+1))}catch(x){}var last=cur===R.length-1;box().innerHTML='<h1>'+(last?'🏆':'🚪✨')+'</h1><h2>'+(last?'எல்லா அறைகளிலிருந்தும் தப்பித்தாய்!':'கதவு திறந்தது!')+'</h2><button data-n="'+(cur+1)+'">'+(last?'அறைகள்':'அடுத்த அறை')+'</button>'}else c.textContent='❌ தவறான குறியீடு. மீண்டும் முயற்சி செய்'}
 },true);
@@ -4301,10 +4309,10 @@ function nav(){
  if(!b){
   var h=[].find.call(n.children,function(x){return /வரலாறு|History|इतिहास/.test(x.textContent)});if(!h)return;
   b=document.createElement('button');b.type='button';b.setAttribute('data-esc','1');
-  b.onclick=function(){close();unWater()};
+  b.onclick=function(){if(gate())list()};
   n.insertBefore(b,h);
  }
- var s='<span class="un-ico">💧</span><span>'+T3('தண்ணீர்','Water','पानी')+'</span>';
+ var s='<span class="un-ico">🐒</span><span>'+T3('துணை','Companion','साथी')+'</span>';
  if(b._s!==s){b._s=s;b.innerHTML=s}
  [].forEach.call(n.children,function(x){var t=x.textContent,o=x.hasAttribute('data-esc')?'3':/வரலாறு|History|इतिहास/.test(t)?'4':/சுயவிவரம்|Profile|प्रोफ/.test(t)?'5':/செயலிகள்|Apps|ऐप/.test(t)?'2':/முகப்பு|Home|होम/.test(t)?'1':'';if(o&&x.style.order!==o)x.style.order=o});
  if(!window.USR)close();
@@ -5564,6 +5572,53 @@ function tile(){var g=document.querySelector('#app .grid');if(view!=='home'||!g|
 (window.unT=window.unT||[]).push(tile);var O=render;render=function(){O.apply(this,arguments);tile()};tile();
 })();</script>
 
+<style id="un-flat-theme">
+@media screen{
+html:root,html:root[data-theme]{--bg:#222845;--card:#39405f;--ink:#f1f3fb;--mute:#aab1cd;--line:#4b5274;--head:#313856;--head-ink:#fff;--accent:#12a9ab;--accent-ink:#fff;--un-nav-bg:#313856;--un-nav-active:#fff;--good:#3fd0a8;--bad:#ff7d91;color-scheme:dark}
+html{background:#222845!important}
+html body,html body.drw,html body.un-home,html:root[data-theme] body.drw{background:#222845!important;color:#f1f3fb}
+html body #app .tile,html body .un-profile-card,html body .un-saved-list button,html body #app .row,html body #app form:not(.lgf),html body .total,html body #app .bar{background:#39405f!important;color:#f1f3fb!important;border:0!important;border-radius:6px!important;box-shadow:none!important}
+html body #app .tile:nth-child(4n+1){box-shadow:inset 0 3px #e64c65!important}
+html body #app .tile:nth-child(4n+2){box-shadow:inset 0 3px #12a9ab!important}
+html body #app .tile:nth-child(4n+3){box-shadow:inset 0 3px #fcb04d!important}
+html body #app .tile:nth-child(4n){box-shadow:inset 0 3px #4fc1f5!important}
+html body .total{background:#3468af!important}
+html body #app .add,html body #app #unBar button,html body #unEsc button[data-k],html body #unEsc button[data-n]{background:#12a9ab!important;color:#fff!important;border:0!important;border-radius:5px!important}
+html body #app .del{color:#ff7d91!important}
+html body #app button[type=submit].add{background:#e64c65!important}
+html body #app input:not([type=range]):not([type=checkbox]):not([type=radio]),html body #app select,html body #app textarea{background:#444c6e!important;color:#fff!important;border:1px solid #535b80!important;border-radius:5px!important}
+html body #app input:focus,html body #app select:focus,html body #app textarea:focus{border-color:#12a9ab!important}
+html body .back{background:#3468af!important;color:#fff!important;border-radius:5px!important}
+html body .lang button{background:#39405f;color:#fff;border-color:#4b5274;border-radius:5px}
+html body .lang button[aria-pressed="true"]{background:#12a9ab;color:#fff;border-color:#12a9ab}
+html body .dots{border-radius:5px!important;background:#39405f!important}
+html body .bar .b i,html body progress{background:#4fc1f5!important}
+html body #unBottomNav{background:#313856!important;border-color:#4b5274!important}
+html body #unBottomNav button{border-radius:0!important}
+html body #unBottomNav button.active{background:#39405f!important;box-shadow:inset 0 -3px #12a9ab!important}
+html body.un-home #app .fpl>a,html body.un-home #app .ffl>a,html body.un-home #app .un-cap,html body.un-home #app label:has(select){background:#39405f!important;border-color:#4b5274!important;border-radius:6px!important}
+#unHero .q button{border:0;border-radius:6px;background:#3468af}
+#unHero .q button:nth-child(4n+2){background:#12a9ab}
+#unHero .q button:nth-child(4n+3){background:#e64c65}
+#unHero .q button:nth-child(4n){background:#39405f}
+html body.un-home #unAsk{background:#39405f;border:0;border-radius:6px}
+#unAsk em{background:#12a9ab;border-radius:5px}
+html body #unEsc{background:#222845!important;color:#f1f3fb!important}
+html body #unEsc button{background:#39405f;color:#fff;border-radius:6px}
+html body #unEsc input{background:#444c6e;color:#fff;border-radius:5px}
+#unEsc .kr{display:flex;align-items:center;gap:10px;max-width:420px;margin:10px auto;padding:10px 12px;background:#3468af;border-radius:6px;text-align:left}
+#unEsc .kr b{font-size:2rem}
+#unQP form{background:#39405f!important;color:#fff!important;border-radius:6px!important}
+html body #app .un-news,html body #app .un-rate,html body #app .un-sp,html body #app .un-sp button{background:#39405f!important;color:#f1f3fb!important;border-color:#4b5274!important;border-radius:6px!important}
+html body #app .un-news *:not(:first-child),html body #app .un-rate *:not(:first-child),html body #app .un-sp *{color:#f1f3fb!important}
+html body #app .un-news{box-shadow:inset 3px 0 #e64c65}
+html body #app .un-rate{box-shadow:inset 3px 0 #fcb04d}
+html body #unEsc{box-shadow:0 120px 0 #222845}
+html body #app button[onclick^="unWiki"]{border:0!important;border-radius:6px!important;color:#fff!important}
+html body #app button[onclick*="'hist'"]{background:#3468af!important}
+html body #app button[onclick*="'fest'"]{background:#e64c65!important}
+}
+</style>
 <script id="un-water">window.unWater=function(){var d=document.getElementById('unWtr');
 if(!d){d=document.createElement('div');d.id='unWtr';d.style.cssText='position:fixed;inset:0;z-index:99999;background:#eef7fa;display:flex;flex-direction:column';
 var x=document.createElement('button');x.textContent='←';x.style.cssText='font-size:22px;padding:10px;align-self:flex-start';x.onclick=function(){d.style.display='none'};
