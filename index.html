@@ -4269,6 +4269,8 @@ mark();
 #unEsc .rm button{font-size:2.4rem;background:rgba(0,0,0,.4);transform:rotateX(8deg);box-shadow:0 10px 14px #0008}
 #unEsc input{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:0;text-align:center;font-size:1.3rem!important}
 #unEsc p{min-height:2.6em;line-height:1.5}
+#unEsc .kr{display:flex;align-items:center;gap:10px;max-width:420px;margin:10px auto;padding:10px 12px;background:#ffffff1a;border-radius:16px;text-align:left}
+#unEsc .kr b{font-size:2rem}
 </style>
 <script id="un-escape">
 (function(){
@@ -4309,14 +4311,16 @@ function nav(){
  if(!b){
   var h=[].find.call(n.children,function(x){return /வரலாறு|History|इतिहास/.test(x.textContent)});if(!h)return;
   b=document.createElement('button');b.type='button';b.setAttribute('data-esc','1');
-  b.onclick=function(){if(gate())list()};
+  b.onclick=function(){close();unRoutine()};
   n.insertBefore(b,h);
  }
- var s='<span class="un-ico">🐒</span><span>'+T3('துணை','Companion','साथी')+'</span>';
+ var s='<span class="un-ico">📋</span><span>'+T3('தினசரி','Routine','दिनचर्या')+'</span>';
  if(b._s!==s){b._s=s;b.innerHTML=s}
  [].forEach.call(n.children,function(x){var t=x.textContent,o=x.hasAttribute('data-esc')?'3':/வரலாறு|History|इतिहास/.test(t)?'4':/சுயவிவரம்|Profile|प्रोफ/.test(t)?'5':/செயலிகள்|Apps|ऐप/.test(t)?'2':/முகப்பு|Home|होम/.test(t)?'1':'';if(o&&x.style.order!==o)x.style.order=o});
  if(!window.USR)close();
 }
+function etile(){var g=document.querySelector('#app .grid');if(view!=='home'||!g||g.querySelector('[data-escr]'))return;var b=document.createElement('button');b.className='tile';b.setAttribute('data-escr',1);b.innerHTML='<span class="ic" style="--g:#7a4fd0">🔐</span>Escape Room';b.onclick=function(){if(gate())list()};g.appendChild(b)}
+(window.unT=window.unT||[]).push(etile);var OR=render;render=function(){OR.apply(this,arguments);etile()};etile();
 setInterval(function(){nav();if(document.getElementById('unEsc')&&!(window.USR&&allowed('esc'))){close();go('sub')}},1000);
 new MutationObserver(function(){nav()}).observe(document.body,{childList:true});
 nav();
@@ -5542,9 +5546,17 @@ function open(){
  if(names.indexOf(cur)<0)cur=names[names.length-1]||'';
  var mine=a.filter(function(x){return x.v===cur}).sort(function(p,q){return p.k-q.k}),km=0,lt=0,rows='';
  mine.forEach(function(x,i){if(i){km+=x.k-mine[i-1].k;lt+=mine[i-1].l}
-  rows='<p style="border-bottom:1px solid #ddd;padding:8px 0">'+h(x.d)+' | '+x.k+' km | '+x.l+' L | ₹'+Math.round(x.l*x.p)+' <button data-del="'+x.i+'">'+T('நீக்கு','Delete','हटाएँ')+'</button></p>'+rows});
+  rows='<p style="border-bottom:1px solid #ddd;padding:8px 0">'+h(x.d)+' | '+x.k+' km | '+x.l+' L | ₹'+Math.round(x.l*x.p)+(i?' | <b>'+((x.k-mine[i-1].k)/mine[i-1].l).toFixed(1)+' km/l</b>':'')+' <button data-del="'+x.i+'">'+T('நீக்கு','Delete','हटाएँ')+'</button></p>'+rows});
  var f='style="display:block;width:100%;box-sizing:border-box;padding:12px;margin:6px 0;font-size:16px"';
  d.innerHTML='<button data-x="1">←</button><h2>⛽ '+T('மைலேஜ்','Mileage','माइलेज')+'</h2>'
+ +'<div style="border:2px solid #e8720c;border-radius:14px;padding:12px;margin:8px 0"><h3 style="margin:0">'+T('உடனே மைலேஜ் கணக்கு','Quick mileage','तुरंत माइलेज')+'</h3>'
+ +'<input id="qk" '+f+' type="number" inputmode="decimal" min="0" placeholder="'+T('ஓடிய கிலோமீட்டர்','Kilometres driven','चले किलोमीटर')+'">'
+ +'<input id="ql" '+f+' type="number" inputmode="decimal" min="0" placeholder="'+T('போட்ட பெட்ரோல் (லிட்டர்)','Petrol filled (litres)','भरा पेट्रोल (लीटर)')+'">'
+ +'<p style="margin:6px 0">'+T('லிட்டர் தெரியாவிட்டால்: ரூபாயும் விலையும் போடுங்கள்','No litres? Enter rupees and price','लीटर पता नहीं? रुपये और कीमत डालें')+'</p>'
+ +'<input id="qr" '+f+' type="number" inputmode="decimal" min="0" placeholder="'+T('போட்ட ரூபாய் ₹','Amount paid ₹','दी गई रकम ₹')+'">'
+ +'<input id="qp" '+f+' type="number" inputmode="decimal" min="0" placeholder="'+T('ஒரு லிட்டர் விலை ₹','Price per litre ₹','प्रति लीटर कीमत ₹')+'">'
+ +'<h2 id="qo" style="margin:6px 0;color:#1b8a5a"></h2></div>'
+ +'<h3>'+T('பதிவு செய்து வைக்க','Keep a record','रिकॉर्ड रखें')+'</h3>'
  +'<select id="mb" '+f+'><option value="">'+T('பைக் மாடல் தேர்வு செய்க','Choose bike model','बाइक मॉडल चुनें')+'</option>'+BK.map(function(b){return '<option value="'+b[0]+'"'+(b[0]===cur?' selected':'')+'>'+b[0]+' — ≈'+b[1]+' km/l</option>'}).join('')+'</select>'
  +'<p>'+T('பட்டியல் அளவு கம்பெனி சொல்வது (claimed); ரோட்டில் குறைவாக வரலாம்.','List figures are company claims; road mileage is usually lower.','सूची के आँकड़े कंपनी के दावे हैं; सड़क पर माइलेज कम हो सकता है।')+'</p>'
  +'<input id="mv" '+f+' placeholder="'+T('வண்டி பெயர்','Vehicle name','वाहन का नाम')+'" value="'+h(cur)+'">'
@@ -5553,9 +5565,12 @@ function open(){
  +'<input id="mp" '+f+' type="number" inputmode="decimal" placeholder="'+T('ஒரு லிட்டர் விலை ₹','Price per litre ₹','प्रति लीटर कीमत ₹')+'">'
  +'<button data-add="1" '+f+'>'+T('சேமி','Save','सेव करें')+'</button>'
  +names.map(function(n){return '<button data-v="'+h(n)+'">'+h(n)+'</button> '}).join('')
- +'<h3>'+T('சராசரி','Average','औसत')+': '+(mine.length>2?'≈ '+(km/lt).toFixed(1)+' km/l':T('3 பதிவுக்கு பிறகு வரும்','after 3 entries','3 एंट्री के बाद'))+'</h3>'+rows
+ +'<h3>'+T('சராசரி','Average','औसत')+': '+(mine.length>1?'≈ '+(km/lt).toFixed(1)+' km/l':T('2 பதிவுக்கு பிறகு வரும்','after 2 entries','2 एंट्री के बाद'))+'</h3>'+rows
  +'<h3>'+T('மாதச் செலவு (எல்லா வண்டி)','Monthly cost (all vehicles)','मासिक खर्च (सभी वाहन)')+'</h3>'
  +Object.keys(month).sort().reverse().map(function(m){return '<p>'+m+': ₹'+Math.round(month[m])+'</p>'}).join('');
+ ['qk','ql','qr','qp'].forEach(function(id){document.getElementById(id).oninput=function(){
+  var v=function(i){return +document.getElementById(i).value||0},k=v('qk'),r=v('qr'),p=v('qp'),l=v('ql')||(r>0&&p>0?r/p:0),c=r||l*p;
+  document.getElementById('qo').textContent=k>0&&l>0?T('மைலேஜ்','Mileage','माइलेज')+': '+(k/l).toFixed(1)+' km/l'+(c>0?' · ₹'+(c/k).toFixed(2)+' / km':''):''}});
  document.getElementById('mb').onchange=function(){if(this.value)document.getElementById('mv').value=this.value};
  d.onclick=function(e){var b=e.target.closest('button');if(!b)return;
   if(b.dataset.x)return close();
@@ -5572,53 +5587,41 @@ function tile(){var g=document.querySelector('#app .grid');if(view!=='home'||!g|
 (window.unT=window.unT||[]).push(tile);var O=render;render=function(){O.apply(this,arguments);tile()};tile();
 })();</script>
 
-<style id="un-flat-theme">
-@media screen{
-html:root,html:root[data-theme]{--bg:#222845;--card:#39405f;--ink:#f1f3fb;--mute:#aab1cd;--line:#4b5274;--head:#313856;--head-ink:#fff;--accent:#12a9ab;--accent-ink:#fff;--un-nav-bg:#313856;--un-nav-active:#fff;--good:#3fd0a8;--bad:#ff7d91;color-scheme:dark}
-html{background:#222845!important}
-html body,html body.drw,html body.un-home,html:root[data-theme] body.drw{background:#222845!important;color:#f1f3fb}
-html body #app .tile,html body .un-profile-card,html body .un-saved-list button,html body #app .row,html body #app form:not(.lgf),html body .total,html body #app .bar{background:#39405f!important;color:#f1f3fb!important;border:0!important;border-radius:6px!important;box-shadow:none!important}
-html body #app .tile:nth-child(4n+1){box-shadow:inset 0 3px #e64c65!important}
-html body #app .tile:nth-child(4n+2){box-shadow:inset 0 3px #12a9ab!important}
-html body #app .tile:nth-child(4n+3){box-shadow:inset 0 3px #fcb04d!important}
-html body #app .tile:nth-child(4n){box-shadow:inset 0 3px #4fc1f5!important}
-html body .total{background:#3468af!important}
-html body #app .add,html body #app #unBar button,html body #unEsc button[data-k],html body #unEsc button[data-n]{background:#12a9ab!important;color:#fff!important;border:0!important;border-radius:5px!important}
-html body #app .del{color:#ff7d91!important}
-html body #app button[type=submit].add{background:#e64c65!important}
-html body #app input:not([type=range]):not([type=checkbox]):not([type=radio]),html body #app select,html body #app textarea{background:#444c6e!important;color:#fff!important;border:1px solid #535b80!important;border-radius:5px!important}
-html body #app input:focus,html body #app select:focus,html body #app textarea:focus{border-color:#12a9ab!important}
-html body .back{background:#3468af!important;color:#fff!important;border-radius:5px!important}
-html body .lang button{background:#39405f;color:#fff;border-color:#4b5274;border-radius:5px}
-html body .lang button[aria-pressed="true"]{background:#12a9ab;color:#fff;border-color:#12a9ab}
-html body .dots{border-radius:5px!important;background:#39405f!important}
-html body .bar .b i,html body progress{background:#4fc1f5!important}
-html body #unBottomNav{background:#313856!important;border-color:#4b5274!important}
-html body #unBottomNav button{border-radius:0!important}
-html body #unBottomNav button.active{background:#39405f!important;box-shadow:inset 0 -3px #12a9ab!important}
-html body.un-home #app .fpl>a,html body.un-home #app .ffl>a,html body.un-home #app .un-cap,html body.un-home #app label:has(select){background:#39405f!important;border-color:#4b5274!important;border-radius:6px!important}
-#unHero .q button{border:0;border-radius:6px;background:#3468af}
-#unHero .q button:nth-child(4n+2){background:#12a9ab}
-#unHero .q button:nth-child(4n+3){background:#e64c65}
-#unHero .q button:nth-child(4n){background:#39405f}
-html body.un-home #unAsk{background:#39405f;border:0;border-radius:6px}
-#unAsk em{background:#12a9ab;border-radius:5px}
-html body #unEsc{background:#222845!important;color:#f1f3fb!important}
-html body #unEsc button{background:#39405f;color:#fff;border-radius:6px}
-html body #unEsc input{background:#444c6e;color:#fff;border-radius:5px}
-#unEsc .kr{display:flex;align-items:center;gap:10px;max-width:420px;margin:10px auto;padding:10px 12px;background:#3468af;border-radius:6px;text-align:left}
-#unEsc .kr b{font-size:2rem}
-#unQP form{background:#39405f!important;color:#fff!important;border-radius:6px!important}
-html body #app .un-news,html body #app .un-rate,html body #app .un-sp,html body #app .un-sp button{background:#39405f!important;color:#f1f3fb!important;border-color:#4b5274!important;border-radius:6px!important}
-html body #app .un-news *:not(:first-child),html body #app .un-rate *:not(:first-child),html body #app .un-sp *{color:#f1f3fb!important}
-html body #app .un-news{box-shadow:inset 3px 0 #e64c65}
-html body #app .un-rate{box-shadow:inset 3px 0 #fcb04d}
-html body #unEsc{box-shadow:0 120px 0 #222845}
-html body #app button[onclick^="unWiki"]{border:0!important;border-radius:6px!important;color:#fff!important}
-html body #app button[onclick*="'hist'"]{background:#3468af!important}
-html body #app button[onclick*="'fest'"]{background:#e64c65!important}
-}
+<style>
+#unRtn{position:fixed;inset:0 0 calc(var(--un-nav-h,68px) + 14px) 0;z-index:99998;overflow:auto;padding:16px;background:var(--bg,#030a1f);color:var(--ink,#f2f6ff);box-shadow:0 120px 0 var(--bg,#030a1f)}
+#unRtn .r{display:flex;align-items:center;gap:10px;padding:12px;margin:8px 0;border-radius:16px;background:var(--card,#0d1735)}
+#unRtn .r input{width:24px;height:24px;flex:none}
+#unRtn .r span{flex:1;overflow-wrap:anywhere}
+#unRtn .r.d span{text-decoration:line-through;opacity:.55}
+#unRtn button{font:inherit;border:0;border-radius:12px;padding:10px 14px;background:#ffffff1a;color:inherit}
+#unRtn form input{display:block;width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border-radius:12px;border:1px solid #ffffff33;background:#0b1636;color:#fff;font-size:16px}
+#unRtn form button{width:100%;background:#2f6bff;color:#fff}
+#unRtn progress{width:100%;height:12px}
 </style>
+<script id="un-routine">(function(){
+var T=function(a,b,c){return T3(a,b,c)};
+function today(){var n=new Date();n.setMinutes(n.getMinutes()-n.getTimezoneOffset());return n.toISOString().slice(0,10)}
+function load(){var a;try{a=JSON.parse(localStorage.getItem('un_routine'))}catch(e){}
+ if(Array.isArray(a))return a;
+ return [['06:00','எழுந்திருத்தல்','Wake up','उठना'],['06:30','நடைப்பயிற்சி','Walking','सैर'],['08:30','காலை உணவு','Breakfast','नाश्ता'],['13:00','மதிய உணவு','Lunch','दोपहर का खाना'],['18:00','குடும்ப நேரம்','Family time','परिवार का समय'],['22:00','தூக்கம்','Sleep','सोना']].map(function(x,i){return {i:i+1,t:x[0],n:T(x[1],x[2],x[3]),d:''}})}
+function save(a){try{localStorage.setItem('un_routine',JSON.stringify(a))}catch(e){toast(T('சேமிக்க முடியவில்லை','Could not save','सेव नहीं हुआ'))}}
+function esc_(s){return String(s).replace(/[&<>"]/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function close(){var d=document.getElementById('unRtn');if(d)d.remove()}
+function open(){
+ var d=document.getElementById('unRtn');if(!d){d=document.createElement('div');d.id='unRtn';document.body.appendChild(d)}
+ var a=load().sort(function(x,y){return x.t.localeCompare(y.t)}),day=today(),done=a.filter(function(x){return x.d===day}).length;
+ d.innerHTML='<button data-x="1">←</button><h2>📋 '+T('தினசரி வேலைகள்','Daily routine','दिनचर्या')+'</h2><p>'+T('இன்று முடித்தது','Done today','आज पूरे')+': '+done+' / '+a.length+'</p><progress max="'+(a.length||1)+'" value="'+done+'"></progress>'
+ +a.map(function(x){var k=x.d===day;return '<div class="r'+(k?' d':'')+'"><input type="checkbox" data-c="'+x.i+'"'+(k?' checked':'')+'><b>'+esc_(x.t)+'</b><span>'+esc_(x.n)+'</span><button data-del="'+x.i+'">✕</button></div>'}).join('')
+ +'<form><input name="t" type="time" required><input name="n" maxlength="60" required placeholder="'+T('வேலையின் பெயர்','Task name','काम का नाम')+'"><button>➕ '+T('சேர்','Add','जोड़ें')+'</button></form>';
+ d.querySelector('form').onsubmit=function(e){e.preventDefault();var f=this.elements,n=f.n.value.trim();if(!n)return;var l=load();l.push({i:Date.now(),t:f.t.value,n:n,d:''});save(l);open()};
+ d.onclick=function(e){var t=e.target;
+  if(t.dataset.x)return close();
+  if(t.dataset.c){var l=load();l.forEach(function(x){if(String(x.i)===t.dataset.c)x.d=t.checked?today():''});save(l);open()}
+  if(t.dataset.del&&confirm(T('நீக்கவா?','Delete?','हटाएँ?'))){save(load().filter(function(x){return String(x.i)!==t.dataset.del}));open()}};
+}
+window.unRoutine=open;
+document.addEventListener('click',function(e){var b=e.target.closest('#unBottomNav button');if(b&&!b.hasAttribute('data-esc'))close()},true);
+})();</script>
 <script id="un-water">window.unWater=function(){var d=document.getElementById('unWtr');
 if(!d){d=document.createElement('div');d.id='unWtr';d.style.cssText='position:fixed;inset:0;z-index:99999;background:#eef7fa;display:flex;flex-direction:column';
 var x=document.createElement('button');x.textContent='←';x.style.cssText='font-size:22px;padding:10px;align-self:flex-start';x.onclick=function(){d.style.display='none'};
