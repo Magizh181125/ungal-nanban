@@ -2985,7 +2985,7 @@ body{width:100%;min-width:0;margin:0;overflow-x:hidden;padding-bottom:calc(var(-
 .un-chips button{flex:1;border:1px solid #c9d6f5;background:#fff;color:#14213D;border-radius:12px;padding:8px 10px;font:600 13px inherit;white-space:nowrap}
 .un-chips button[aria-pressed=true]{background:#0a3fd1;color:#fff}
 #app.un-apps .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#app.un-apps .grid .tile{grid-column:auto;flex-direction:column;min-height:108px;padding:28px 4px 10px;font-size:.8rem;gap:6px;color:#14213D;border-color:transparent}
+#app.un-apps .un-page button{touch-action:pan-x pan-y;grid-column:auto;flex-direction:column;min-height:108px;padding:28px 4px 10px;font-size:.8rem;gap:6px;color:#14213D;border-color:transparent}
 #app.un-apps .grid .tile:nth-child(6n+1){background:#e3f8e8}#app.un-apps .grid .tile:nth-child(6n+2){background:#ffe3ea}#app.un-apps .grid .tile:nth-child(6n+3){background:#dcf7d9}
 #app.un-apps .grid .tile:nth-child(6n+4){background:#fff0da}#app.un-apps .grid .tile:nth-child(6n+5){background:#dbeeff}#app.un-apps .grid .tile:nth-child(6n){background:#eee3ff}
 .un-explore{display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;border:0;border-radius:18px;padding:14px;background:linear-gradient(110deg,#0a2fb8,#1565e8);color:#fff;font:700 1rem inherit;text-align:left;cursor:pointer}
@@ -3811,7 +3811,7 @@ function pages(app){
  function mark(){var i=Math.round(box.scrollLeft/(box.clientWidth||1));[].forEach.call(dots.children,function(d,k){d.className=k===i?'on':''})}
  function paint(){
   var q=find.value.trim().toLowerCase();
-  var list=[].filter.call(grid.querySelectorAll('.tile'),function(t){return !t.hidden&&t.textContent.toLowerCase().indexOf(q)>=0});
+  var list=[].filter.call(grid.querySelectorAll('.tile'),function(t){return !t.hidden&&t.textContent.toLowerCase().indexOf(q)>=0});if(window.unSortTiles)list=unSortTiles(list);
   box.textContent='';dots.textContent='';
   for(var i=0;i<list.length;i+=16){
    var pg=document.createElement('div');pg.className='un-page';
@@ -3819,7 +3819,7 @@ function pages(app){
     var b=document.createElement('button'),ic=t.querySelector('.ic').cloneNode(true),n=document.createElement('span'),c=t.cloneNode(true);
     c.querySelectorAll('.ic,.star,.un-fav-mark').forEach(function(x){x.remove()});n.textContent=c.textContent.replace(/[☆★]/g,'').trim();
     ic.className='ic';ic.style.cssText='--g:'+t.querySelector('.ic').style.getPropertyValue('--g');
-    b.type='button';b.append(ic,n);b.onclick=function(){t.click()};pg.appendChild(b)});
+    b.type='button';if(window.unTileId)b.dataset.k=unTileId(t);b.append(ic,n);b.onclick=function(){t.click()};pg.appendChild(b)});
    box.appendChild(pg);dots.appendChild(document.createElement('i'));
   }
   box.scrollLeft=0;mark();
@@ -4818,13 +4818,13 @@ var R=render;window.render=render=function(){R.apply(this,arguments);auto()};aut
 
 <script>
 (function(){
-var UN_VER='2026.12.26.19',later='';window.unCurVer=UN_VER;
+var UN_VER='2026.12.26.21',later='',seen=0;window.unCurVer=UN_VER;
 function ask(v){if(document.getElementById('un_up_box')||document.getElementById('alm'))return;var d=document.createElement('div');d.id='un_up_box';d.setAttribute('role','alertdialog');d.style.cssText='position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
 d.innerHTML='<div style="background:#fff;color:#111;border-radius:16px;padding:20px;max-width:340px;width:100%;text-align:center"><p style="font-weight:700">🔄 '+T3('புது update வந்திருக்கு. பண்ணட்டுமா?','A new update is available. Update now?','नया अपडेट आया है। अपडेट करें?')+'</p><button type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#0a7d5a;color:#fff;font:inherit">'+T3('ஆமா, Update பண்ணு','Yes, update','हाँ, अपडेट करें')+'</button><button type="button" style="width:100%;padding:12px;margin-top:8px;border:0;border-radius:10px;background:#eee;color:#111;font:inherit">'+T3('அப்புறம்','Later','बाद में')+'</button></div>';
 document.body.appendChild(d);var b=d.querySelectorAll('button');
 b[0].onclick=function(){later=v;d.remove();unApplyUpdate()};
 b[1].onclick=function(){later=v;d.remove()}}
-function check(){if(!/^https?:$/.test(location.protocol)||document.hidden)return;fetch(location.pathname+'?uv='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(/var UN_VER='([0-9.]+)'/);if(m&&m[1]!==UN_VER&&m[1]!==later)ask(m[1])}).catch(function(){})}
+function check(){if(!/^https?:$/.test(location.protocol)||document.hidden||Date.now()-seen<1800000-5000)return;seen=Date.now();fetch(location.pathname+'?uv='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=t.match(/var UN_VER='([0-9.]+)'/);if(m&&m[1]!==UN_VER&&m[1]!==later)ask(m[1])}).catch(function(){})}
 setTimeout(check,3000);setInterval(check,1800000);document.addEventListener('visibilitychange',check);
 })();
 </script>
@@ -5200,6 +5200,10 @@ function print_(){
  var go_=function(h){var f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0';f.onload=function(){f.contentWindow.focus();f.contentWindow.print();setTimeout(function(){f.remove()},60000)};f.srcdoc=h;document.body.appendChild(f)};
  if(view==='exp'){var bv=document.getElementById('bv');if(!bv)return;var c=bv.cloneNode(true);[].forEach.call(c.querySelectorAll('button'),function(e){e.remove()});
   return go_('<!doctype html><meta charset="utf-8"><title>Expense-'+xper()+'</title><style>body{margin:0;padding:12px;font:14px sans-serif;color:#14213D;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bh,.bm{display:flex;justify-content:space-between;padding:8px 16px}.bh{border-bottom:2px solid #14213D}table{width:100%;border-collapse:collapse;margin:10px 0}td{padding:6px 2px;border-bottom:1px dashed #ccc}.r{text-align:right}.bt{padding:0 8px}img{break-inside:avoid}</style>'+c.innerHTML)}
+ if(view==='hom'){var hv=document.getElementById('hmv'),hw=document.getElementById('hmw');if(!hv||!hv.querySelector('svg'))return say('முதலில் பிளானைத் தேர்வு செய்யவும்');
+  var c2=hv.cloneNode(true);[].forEach.call(c2.querySelectorAll('button'),function(e){e.remove()});c2.querySelector('svg').setAttribute('class','plan');
+  var rooms=[].map.call(hw.querySelectorAll('.row'),function(r){return '<span>'+r.querySelector('b').textContent+' <b>'+r.querySelector('.a').textContent+'</b></span>'}).join('');
+  return go_('<!doctype html><meta charset="utf-8"><style>@page{size:A4 portrait;margin:10mm}body{margin:0;font:13px sans-serif;color:#14213D;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}.total{margin-bottom:6px}svg.plan{display:block;margin:0 auto;width:100%!important;height:170mm!important;max-width:100%}.r{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:8px}.r span{border:1px solid #ccc;border-radius:6px;padding:4px}'+(free()?'body:after{content:"உங்கள் நண்பன்";position:fixed;left:0;right:0;top:40%;font:800 56px sans-serif;opacity:.2;transform:rotate(-30deg)}':'')+'</style>'+c2.innerHTML+'<div class="r">'+rooms+'</div>')}
  if(PIC.indexOf(view)<0)return go_(page(true));
  file().then(function(f){if(!f)return;var r=new FileReader();r.onload=function(){go_('<img style="max-width:100%" src="'+r.result+'">')};r.readAsDataURL(f)}).catch(fail)}
 function save_(){
@@ -5404,10 +5408,7 @@ if(document.readyState==='complete')back();else addEventListener('load',back);
 </script>
 </body>
 </html>
-<!-- Home page cleanup: keep the existing layout and gold-rate strip; remove only Weather and News sections. -->
-<style id="un-home-weather-news-cleanup">
-#app .un-wx { display: none !important; }
-</style>
+
 
 <script>requestAnimationFrame(function(){setTimeout(unBootOff,50)});setTimeout(unBootOff,300)</script>
 <script id="un-quick-add">
@@ -6145,11 +6146,112 @@ function open(){
 window.unRoutine=open;
 document.addEventListener('click',function(e){var b=e.target.closest('#unBottomNav button');if(b&&!b.hasAttribute('data-esc'))close()},true);
 })();</script>
-<script id="un-water">window.unWater=function(){var d=document.getElementById('unWtr');
-if(!d){d=document.createElement('div');d.id='unWtr';d.style.cssText='position:fixed;inset:0;z-index:99999;background:#eef7fa;display:flex;flex-direction:column';
-var x=document.createElement('button');x.textContent='←';x.style.cssText='font-size:22px;padding:10px;align-self:flex-start';x.onclick=function(){d.style.display='none'};
-var f=document.createElement('iframe');f.allow='autoplay; screen-wake-lock';f.style.cssText='flex:1;border:0;width:100%';f.srcdoc="<!doctype html>\n<html lang=\"ta\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n<title>\u0ba4\u0ba3\u0bcd\u0ba3\u0bc0\u0bb0\u0bcd \u0ba8\u0bbf\u0ba9\u0bc8\u0bb5\u0bc2\u0b9f\u0bcd\u0b9f\u0bb2\u0bcd<\/title>\n<meta name=\"claude:search\" content=\"A Tamil water drinking reminder. It speaks aloud when it is time to drink and repeats until the button is pressed. It tracks today's water toward a 3 litre target.\">\n<style>\n:root{color-scheme:light;--bg:#eef7fa;--ink:#0b3442;--card:#fff;--water:#1597c4;--on:#fff;--alert:#c2410c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}\n@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#071b23;--ink:#dff4fb;--card:#0f2c38;--water:#3bbbe6;--on:#04222d;--alert:#fb923c}}\n:root[data-theme=dark]{color-scheme:dark;--bg:#071b23;--ink:#dff4fb;--card:#0f2c38;--water:#3bbbe6;--on:#04222d;--alert:#fb923c}\n*{box-sizing:border-box}\nbody{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif;text-align:center}\nmain{max-width:420px;margin:auto;padding:20px}\nh1{font-size:1.4rem}\n.glass{width:170px;height:240px;margin:auto;border:5px solid var(--ink);border-top:0;border-radius:0 0 36px 36px;position:relative;overflow:hidden;background:var(--card)}\n#fill{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--water);transition:height .6s}\n#amt{font-size:1.8rem;font-weight:700;margin:12px 0 0}\n#msg{min-height:3em;font-weight:600}\n.ring #msg{color:var(--alert);font-size:1.2rem}\nbutton{font:inherit;width:100%;padding:14px;margin-top:10px;border-radius:14px;border:2px solid var(--water);background:var(--card);color:var(--ink);cursor:pointer}\n#drink{background:var(--water);color:var(--on);font-weight:700;font-size:1.2rem}\n.ring #drink{background:var(--alert);border-color:var(--alert)}\nselect{font:inherit;padding:6px;background:var(--card);color:var(--ink);border-radius:8px}\nsmall{display:block;margin-top:14px}\n<\/style>\n<\/head>\n<body>\n<main>\n<h1>\u0ba4\u0ba3\u0bcd\u0ba3\u0bc0\u0bb0\u0bcd \u0ba8\u0bbf\u0ba9\u0bc8\u0bb5\u0bc2\u0b9f\u0bcd\u0b9f\u0bb2\u0bcd<\/h1>\n<div class=\"glass\" aria-hidden=\"true\"><div id=\"fill\"><\/div><\/div>\n<p id=\"amt\"><\/p>\n<p id=\"msg\" role=\"status\"><\/p>\n<button id=\"drink\">\u0ba4\u0ba3\u0bcd\u0ba3\u0bc0\u0bb0\u0bcd \u0b95\u0bc1\u0b9f\u0bbf\u0ba4\u0bcd\u0ba4\u0bc1\u0bb5\u0bbf\u0b9f\u0bcd\u0b9f\u0bc7\u0ba9\u0bcd (250 ml)<\/button>\n<button id=\"start\">\u0ba8\u0bbf\u0ba9\u0bc8\u0bb5\u0bc2\u0b9f\u0bcd\u0b9f\u0bb2\u0bc8\u0ba4\u0bcd \u0ba4\u0bca\u0b9f\u0b99\u0bcd\u0b95\u0bc1<\/button>\n<button id=\"test\">\u0b95\u0bc1\u0bb0\u0bb2\u0bc8\u0b95\u0bcd \u0b95\u0bc7\u0b9f\u0bcd\u0b9f\u0bc1\u0baa\u0bcd \u0baa\u0bbe\u0bb0\u0bcd<\/button>\n<p><label>\u0b95\u0bc1\u0bb0\u0bb2\u0bcd \u0bae\u0bca\u0bb4\u0bbf <select id=\"lang\"><option value=\"ta\">\u0ba4\u0bae\u0bbf\u0bb4\u0bcd<\/option><option value=\"en\">English<\/option><option value=\"hi\">\u0939\u093f\u0928\u094d\u0926\u0940<\/option><\/select><\/label><\/p>\n<p><label>\u0b95\u0bc1\u0bb0\u0bb2\u0bcd <select id=\"voice\" style=\"max-width:220px\"><\/select><\/label><\/p>\n<p><label>\u0b87\u0b9f\u0bc8\u0bb5\u0bc6\u0bb3\u0bbf <select id=\"gap\"><option value=\"30\">30 \u0ba8\u0bbf\u0bae\u0bbf\u0b9f\u0bae\u0bcd<\/option><option value=\"60\" selected>1 \u0bae\u0ba3\u0bbf<\/option><option value=\"90\">1.5 \u0bae\u0ba3\u0bbf<\/option><option value=\"120\">2 \u0bae\u0ba3\u0bbf<\/option><\/select><\/label><\/p>\n<small>\u0b95\u0bbe\u0bb2\u0bc8 7 \u0bae\u0bc1\u0ba4\u0bb2\u0bcd \u0b87\u0bb0\u0bb5\u0bc1 9 \u0bb5\u0bb0\u0bc8 \u0ba8\u0bbf\u0ba9\u0bc8\u0bb5\u0bc2\u0b9f\u0bcd\u0b9f\u0bc1\u0bae\u0bcd. \u0b87\u0ba8\u0bcd\u0ba4\u0baa\u0bcd \u0baa\u0b95\u0bcd\u0b95\u0bae\u0bcd \u0ba4\u0bbf\u0bb1\u0ba8\u0bcd\u0ba4\u0bc1\u0bae\u0bcd \u0ba4\u0bbf\u0bb0\u0bc8 \u0b8e\u0bb0\u0bbf\u0ba8\u0bcd\u0ba4\u0bc1\u0bae\u0bcd \u0b87\u0bb0\u0bc1\u0ba8\u0bcd\u0ba4\u0bbe\u0bb2\u0bcd\u0ba4\u0bbe\u0ba9\u0bcd \u0b95\u0bc1\u0bb0\u0bb2\u0bcd \u0bb5\u0bb0\u0bc1\u0bae\u0bcd.<\/small>\n<\/main>\n<script>\nconst GOAL=3000,$=id=>document.getElementById(id);\nlet s={day:'',ml:0,next:0,gap:60},on=false,last=0,ac;\ntry{Object.assign(s,JSON.parse(localStorage.getItem('water')||'{}'))}catch(e){}\n$('gap').value=s.gap;\nconst save=()=>{try{localStorage.setItem('water',JSON.stringify(s))}catch(e){}};\nfunction speak(){\n  try{\n    ac=ac||new AudioContext();ac.resume();\n    const o=ac.createOscillator();o.frequency.value=880;o.connect(ac.destination);o.start();o.stop(ac.currentTime+.3);\n  }catch(e){}\n  if(!window.speechSynthesis)return;\n  speechSynthesis.cancel();\n  const L=$('lang').value,list=voices();\n  const v=list.find(x=>x.name===$('voice').value)||list[0];\n  const u=new SpeechSynthesisUtterance({ta:'\u0b95\u0bcb\u0baa\u0bbf, \u0ba8\u0bc0\u0b99\u0bcd\u0b95 \u0ba4\u0ba3\u0bcd\u0ba3\u0bc0\u0bb0\u0bcd \u0b95\u0bc1\u0b9f\u0bbf\u0b95\u0bcd\u0b95\u0bc1\u0bae\u0bcd \u0b9f\u0bc8\u0bae\u0bcd \u0bb5\u0ba8\u0bcd\u0ba4\u0bc1\u0bb5\u0bbf\u0b9f\u0bcd\u0b9f\u0ba4\u0bc1',en:'Gobi, it is time to drink water',hi:'\u0917\u094b\u092a\u0940, \u092a\u093e\u0928\u0940 \u092a\u0940\u0928\u0947 \u0915\u093e \u0938\u092e\u092f \u0939\u094b \u0917\u092f\u093e \u0939\u0948'}[L]);\n  u.lang={ta:'ta-IN',en:'en-IN',hi:'hi-IN'}[L];\n  if(v){u.voice=v;u.lang=v.lang}\n  u.rate=.9;speechSynthesis.speak(u);\n}\nconst voices=()=>window.speechSynthesis?speechSynthesis.getVoices().filter(v=>v.lang.startsWith($('lang').value)):[];\nfunction fillVoices(){\n  const l=voices();\n  $('voice').replaceChildren(...(l.length?l.map(v=>new Option(v.name,v.name)):[new Option('\u0baa\u0bcb\u0ba9\u0bbf\u0bb2\u0bcd \u0b87\u0ba8\u0bcd\u0ba4\u0b95\u0bcd \u0b95\u0bc1\u0bb0\u0bb2\u0bcd \u0b87\u0bb2\u0bcd\u0bb2\u0bc8','')]));\n  if(l.some(v=>v.name===s.voice))$('voice').value=s.voice;\n}\n$('lang').value=s.lang||'ta';fillVoices();\nif(window.speechSynthesis)speechSynthesis.onvoiceschanged=fillVoices;\n$('lang').onchange=()=>{s.lang=$('lang').value;save();fillVoices();speak()};\n$('voice').onchange=()=>{s.voice=$('voice').value;save();speak()};\nfunction tick(){\n  const d=new Date(),day=d.toDateString(),h=d.getHours();\n  if(s.day!==day){s.day=day;s.ml=0;s.next=0;save()}\n  const awake=h>=7&&h<21,done=s.ml>=GOAL;\n  const ring=on&&awake&&!done&&Date.now()>=s.next;\n  document.body.classList.toggle('ring',ring);\n  if(ring&&Date.now()-last>15000){last=Date.now();speak()}\n  $('fill').style.height=Math.min(100,s.ml/GOAL*100)+'%';\n  $('amt').textContent=(s.ml/1000).toFixed(2)+' / 3 \u0bb2\u0bbf\u0b9f\u0bcd\u0b9f\u0bb0\u0bcd';\n  $('msg').textContent=done?'\u0b87\u0ba9\u0bcd\u0bb1\u0bc8\u0baf \u0b87\u0bb2\u0b95\u0bcd\u0b95\u0bc1 \u0bae\u0bc1\u0b9f\u0bbf\u0ba8\u0bcd\u0ba4\u0ba4\u0bc1!':ring?'\u0b95\u0bcb\u0baa\u0bbf, \u0ba4\u0ba3\u0bcd\u0ba3\u0bc0\u0bb0\u0bcd \u0b95\u0bc1\u0b9f\u0bbf\u0b95\u0bcd\u0b95\u0bc1\u0bae\u0bcd \u0ba8\u0bc7\u0bb0\u0bae\u0bcd!':!on?'\u0ba4\u0bca\u0b9f\u0b99\u0bcd\u0b95\u0bc1 \u0baa\u0b9f\u0bcd\u0b9f\u0ba9\u0bc8 \u0b85\u0bb4\u0bc1\u0ba4\u0bcd\u0ba4\u0bc1\u0b99\u0bcd\u0b95\u0bb3\u0bcd':!awake?'\u0b95\u0bbe\u0bb2\u0bc8 7 \u0bae\u0ba3\u0bbf\u0b95\u0bcd\u0b95\u0bc1 \u0ba8\u0bbf\u0ba9\u0bc8\u0bb5\u0bc2\u0b9f\u0bcd\u0b9f\u0bc1\u0b95\u0bbf\u0bb1\u0bc7\u0ba9\u0bcd':'\u0b85\u0b9f\u0bc1\u0ba4\u0bcd\u0ba4 \u0ba8\u0bbf\u0ba9\u0bc8\u0bb5\u0bc2\u0b9f\u0bcd\u0b9f\u0bb2\u0bcd: '+new Date(s.next).toLocaleTimeString('ta-IN',{hour:'numeric',minute:'2-digit'});\n  $('start').textContent=on?'\u0ba8\u0bbf\u0ba9\u0bc8\u0bb5\u0bc2\u0b9f\u0bcd\u0b9f\u0bb2\u0bc8 \u0ba8\u0bbf\u0bb1\u0bc1\u0ba4\u0bcd\u0ba4\u0bc1':'\u0ba8\u0bbf\u0ba9\u0bc8\u0bb5\u0bc2\u0b9f\u0bcd\u0b9f\u0bb2\u0bc8\u0ba4\u0bcd \u0ba4\u0bca\u0b9f\u0b99\u0bcd\u0b95\u0bc1';\n}\nconst later=()=>{s.next=Date.now()+s.gap*60000;last=0;save()};\nconst quiet=()=>window.speechSynthesis&&speechSynthesis.cancel();\n$('drink').onclick=()=>{quiet();s.ml+=250;later();tick()};\n$('start').onclick=()=>{\n  on=!on;quiet();\n  if(on){\n    if(s.next<Date.now())later();\n    try{ac=ac||new AudioContext();ac.resume()}catch(e){}\n    try{speechSynthesis.speak(new SpeechSynthesisUtterance(' '))}catch(e){}\n    try{navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}\n  }\n  tick();\n};\n$('test').onclick=speak;\n$('gap').onchange=e=>{s.gap=+e.target.value;later();tick()};\ndocument.addEventListener('visibilitychange',()=>{if(on&&!document.hidden){try{navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}}});\nlet al='';\nfunction sync(){try{const L=parent.lang;if(L&&L!==al){al=L;$('lang').value=L;s.lang=L;save();fillVoices()}}catch(e){}}\nsync();tick();setInterval(()=>{sync();tick();if(document.body.classList.contains('ring'))parent.unWater()},1000);\n<\/script>\n<\/body>\n<\/html>\n";d.append(x,f);document.body.appendChild(d)}
-d.style.display='flex'};</script>
+<style id="un-drag-style">#app.un-apps .un-page button{touch-action:pan-x pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#app.un-apps .un-page button.un-drag{transform:scale(1.12);box-shadow:0 8px 22px rgba(0,0,0,.45);outline:3px solid #f2a900;z-index:5}.un-draghint{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:.82rem;margin:6px 0}.un-draghint button{font:inherit;padding:6px 10px;border-radius:10px;border:1px solid #999;background:transparent;color:inherit}</style>
+<script id="un-drag-order">(function(){
+var KEY='un_tile_order',timer=0,el=null,dragging=false,sx=0,sy=0,block=0;
+function id(t){var m=(t.getAttribute('onclick')||'').match(/(?:go|favTap)\('(\w+)'\)/);return m?m[1]:(t.getAttribute('data-security-tile')||t.getAttribute('data-extra')||(t.hasAttribute('data-mlg')?'mlg':'')||t.textContent.trim())}
+function order(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function box(){return document.querySelector('#app.un-apps .un-pages')}
+function all(){return [].slice.call(box().querySelectorAll('.un-page > button'))}
+function repaint(){var f=document.querySelector('#app .un-find');if(f)f.dispatchEvent(new Event('input'))}
+window.unSortTiles=function(list){var o=order();if(!o.length)return list;
+ var pos=function(t){var i=o.indexOf(id(t));return i<0?1000+list.indexOf(t):i};return list.slice().sort(function(a,b){return pos(a)-pos(b)})};
+window.unTileId=id;
+function place(l){var p=box().querySelectorAll('.un-page');l.forEach(function(b,i){p[Math.floor(i/16)].appendChild(b)})}
+/* keeps the positions of apps that are filtered out of view */
+function save(){var grid=document.querySelector('#app .grid'),full=window.unSortTiles([].slice.call(grid.querySelectorAll(':scope > .tile'))).map(id),
+ seen=all().map(function(b){return b.dataset.k}),i=0;
+ full=full.map(function(k){return seen.indexOf(k)<0?k:seen[i++]});
+ try{localStorage.setItem(KEY,JSON.stringify(full))}catch(e){toast(T3('சேமிக்க முடியவில்லை','Could not save','सेव नहीं हुआ'))}}
+function hint(){var b=box();if(!b||document.querySelector('.un-draghint'))return;
+ var h=document.createElement('div');h.className='un-draghint';
+ h.innerHTML='<span>✋ '+T3('App-ஐ அழுத்திப் பிடித்து, வேண்டிய இடத்துக்கு இழுக்கவும்','Press and hold an app, then drag it','ऐप को दबाकर रखें और खींचें')+'</span><button type="button">↺ '+T3('பழைய வரிசை','Reset','रीसेट')+'</button>';
+ h.lastChild.onclick=function(){try{localStorage.removeItem(KEY)}catch(e){}repaint()};
+ b.parentNode.insertBefore(h,b)}
+var turned=0;
+function end(){
+ clearTimeout(timer);
+ if(dragging){block=Date.now()+600;el.classList.remove('un-drag');if(box()){box().style.scrollSnapType='';save()}}
+ el=null;dragging=false}
+document.addEventListener('pointerdown',function(e){
+ var t=e.target.closest&&e.target.closest('#app.un-apps .un-page > button');if(!t||e.button>0)return;
+ end();el=t;sx=e.clientX;sy=e.clientY;
+ timer=setTimeout(function(){if(!el||!el.isConnected)return;dragging=true;el.classList.add('un-drag');if(navigator.vibrate)navigator.vibrate(30)},450)},true);
+function move(x,y){
+ if(!el||!box())return;
+ if(!dragging){if(Math.abs(x-sx)+Math.abs(y-sy)>10){clearTimeout(timer);el=null}return}
+ var bx=box(),w=bx.clientWidth,page=Math.round(bx.scrollLeft/w),dir=x>innerWidth-28?1:x<28?-1:0;
+ if(dir&&Date.now()-turned>800&&page+dir>=0&&page+dir<bx.children.length){turned=Date.now();bx.style.scrollSnapType='none';bx.scrollLeft=(page+dir)*w;return}
+ var u=document.elementFromPoint(x,y),t=u&&u.closest('.un-page > button');if(!t||t===el)return;
+ var l=all(),to=l.indexOf(t);l.splice(l.indexOf(el),1);l.splice(to,0,el);place(l)}
+document.addEventListener('mousemove',function(e){move(e.clientX,e.clientY)});
+document.addEventListener('touchmove',function(e){if(dragging&&e.cancelable)e.preventDefault();var p=e.touches[0];move(p.clientX,p.clientY)},{passive:false});
+document.addEventListener('pointerup',end);
+document.addEventListener('touchend',end);
+document.addEventListener('touchcancel',end);
+document.addEventListener('pointercancel',function(e){if(e.pointerType==='mouse'||!dragging)end()});
+window.addEventListener('click',function(e){if(Date.now()<block&&e.target.closest&&e.target.closest('.un-page > button')){e.preventDefault();e.stopImmediatePropagation();block=0}},true);
+document.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('.un-page > button'))e.preventDefault()});
+new MutationObserver(hint).observe(document.getElementById('app'),{childList:true,subtree:true});hint();
+})();</script>
+<script id="un-water">(function(){
+var HOUR=3600000,GOAL=3000,STEP=250,W={};
+function load(){try{W=JSON.parse(localStorage.getItem('water')||'{}')||{}}catch(e){}
+ var n=new Date(),day=n.toDateString();
+ if(W.day!==day){var seven=new Date(n);seven.setHours(7,0,0,0);W.day=day;W.ml=0;W.lock=0;W.next=n<seven?+seven:+n+HOUR;save()}
+ W.ml=Math.min(GOAL,+W.ml||0)}
+function save(){try{localStorage.setItem('water',JSON.stringify(W))}catch(e){}}
+function who(){return window.USR&&USR.n?USR.n:''}
+function line(){var n=who(),p=n?n+', ':'';return T3(p+'நீங்கள் தண்ணீர் குடிக்க வேண்டிய நேரம். தண்ணீர் குடியுங்கள்.',p+'it is time to drink water. Please drink water.',p+'पानी पीने का समय हो गया है। पानी पिएँ।')}
+function say(t){var S=window.speechSynthesis;if(!S)return false;var u=new SpeechSynthesisUtterance(t);u.lang={ta:'ta-IN',en:'en-IN',hi:'hi-IN'}[lang]||'ta-IN';u.rate=.9;S.speak(u);return true}
+function clock(t){return new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
+function tick(){
+ if(!window.USR)return;load();
+ var now=Date.now(),h=new Date().getHours(),S=window.speechSynthesis;
+ if(!W.off&&h>=7&&h<21&&W.ml<GOAL&&now>=W.next&&!(S&&S.speaking)&&!document.getElementById('alm')){
+  W.next=now+HOUR;save();say(line());if(window.toast)toast('💧 '+line())}
+ paint()}
+function paint(){
+ var d=document.getElementById('unWtr');if(!d||d.style.display==='none')return;
+ var now=Date.now(),done=W.ml>=GOAL,wait=!done&&now<W.lock,left=Math.ceil((W.lock-now)/60000);
+ var b=d.querySelector('[data-drink]');b.disabled=done||wait;b.style.opacity=done||wait?'.5':'1';
+ b.textContent=done?T3('✅ 3 லிட்டர் முடிந்தது','✅ 3 litres done','✅ 3 लीटर पूरा'):wait?'⏳ '+T3('இன்னும் '+left+' நிமிடம் கழித்து',left+' minutes to wait',left+' मिनट बाद'):'💧 '+T3('தண்ணீர் குடித்துவிட்டேன் (250 ml)','I drank water (250 ml)','पानी पी लिया (250 ml)');
+ d.querySelector('[data-fill]').style.height=(W.ml/GOAL*100)+'%';
+ d.querySelector('[data-amt]').textContent=(W.ml/1000).toFixed(2)+' / 3 '+T3('லிட்டர்','litres','लीटर');
+ d.querySelector('[data-next]').textContent=done?T3('இன்றைய இலக்கு முடிந்தது!','Today\'s target is complete!','आज का लक्ष्य पूरा!'):W.off?T3('குரல் நினைவூட்டல் OFF','Voice reminder is OFF','आवाज़ बंद है'):T3('அடுத்த குரல்: ','Next voice: ','अगली आवाज़: ')+(new Date().getHours()>=21||new Date(W.next).getHours()>=21?T3('காலை 7 மணி','7 AM','सुबह 7'):clock(Math.max(W.next,now)));
+ d.querySelector('[data-onoff]').textContent=W.off?'🔔 '+T3('நினைவூட்டலை ON செய்','Turn reminder ON','रिमाइंडर चालू करें'):'🔕 '+T3('நினைவூட்டலை OFF செய்','Turn reminder OFF','रिमाइंडर बंद करें');
+}
+function ics(){
+ var p=function(n){return ('0'+n).slice(-2)},n=new Date(),day=n.getFullYear()+p(n.getMonth()+1)+p(n.getDate()),
+ name=who().replace(/[\\;,\r\n]/g,' '),o=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ungal Nanban//Water//EN'];
+ for(var h=8;h<20;h++){var t='💧 '+(name?name+' - ':'')+T3('தண்ணீர் குடிக்கவும் (250 ml)','Drink water (250 ml)','पानी पिएँ (250 ml)');
+  o.push('BEGIN:VEVENT','UID:water-'+h+'@ungalnanban','DTSTAMP:'+n.toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+day+'T'+p(h)+'0000','DURATION:PT5M','RRULE:FREQ=DAILY','SUMMARY:'+t,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+t,'TRIGGER:PT0M','END:VALARM','END:VEVENT')}
+ o.push('END:VCALENDAR');
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([o.join('\r\n')],{type:'text/calendar'}));a.download='water-reminder.ics';document.body.appendChild(a);a.click();a.remove();
+}
+window.unWater=function(){load();
+ var d=document.getElementById('unWtr');
+ if(!d){d=document.createElement('div');d.id='unWtr';d.style.cssText='position:fixed;inset:0;z-index:99999;background:#eef7fa;color:#0b3442;overflow:auto;text-align:center';document.body.appendChild(d)}
+ var B='style="font:inherit;display:block;width:100%;box-sizing:border-box;padding:14px;margin-top:10px;border-radius:14px;border:2px solid #1597c4;background:#fff;color:#0b3442"';
+ d.innerHTML='<div style="max-width:420px;margin:auto;padding:16px"><button data-back '+B.replace('width:100%','width:56px')+'>←</button><h2>💧 '+T3('தண்ணீர் நினைவூட்டல்','Water reminder','पानी रिमाइंडर')+'</h2>'
+ +'<div style="width:150px;height:200px;margin:auto;border:5px solid #0b3442;border-top:0;border-radius:0 0 34px 34px;position:relative;overflow:hidden;background:#fff"><div data-fill style="position:absolute;left:0;right:0;bottom:0;background:#1597c4;transition:height .6s"></div></div>'
+ +'<p data-amt style="font-size:1.7rem;font-weight:700;margin:10px 0"></p><p data-next></p>'
+ +'<button data-drink '+B.replace('background:#fff;color:#0b3442','background:#1597c4;color:#fff;font-weight:700')+'></button>'
+ +'<button data-onoff '+B+'></button><button data-test '+B+'>🔊 '+T3('குரலைக் கேட்டுப் பார்','Test the voice','आवाज़ सुनें')+'</button>'
+ +'<button data-cal '+B+'>📅 '+T3('Calendar-ல் சேர்','Add to calendar','कैलेंडर में जोड़ें')+'</button>'
+ +'<p style="font-size:.85rem">'+T3('காலை 7 முதல் இரவு 9 வரை, மணிக்கு ஒரு முறை. App திறந்திருக்கும்போது மட்டும் குரல் வரும். App மூடியிருக்கும்போது நினைவூட்ட Calendar-ல் சேர்க்கவும்.','7 AM to 9 PM, once an hour. Voice works only while the app is open. Add to calendar for reminders when it is closed.','सुबह 7 से रात 9 तक, घंटे में एक बार। आवाज़ सिर्फ ऐप खुला होने पर। बंद होने पर याद के लिए कैलेंडर में जोड़ें।')+'</p></div>';
+ d.style.display='block';
+ d.onclick=function(e){var b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-back'))d.style.display='none';
+  else if(b.hasAttribute('data-drink')){load();if(Date.now()<W.lock||W.ml>=GOAL)return;W.ml+=STEP;W.lock=W.next=Date.now()+HOUR;save();if(window.speechSynthesis)speechSynthesis.cancel();paint()}
+  else if(b.hasAttribute('data-onoff')){load();W.off=!W.off;if(W.off){if(window.speechSynthesis)speechSynthesis.cancel()}else W.next=Date.now()+HOUR;save();paint()}
+  else if(b.hasAttribute('data-test'))say(line());
+  else if(b.hasAttribute('data-cal'))ics()};
+ paint()};
+document.addEventListener('click',function(e){var d=document.getElementById('unWtr');if(d&&e.target.closest('#unBottomNav button'))d.style.display='none'},true);
+setInterval(function(){if(!document.hidden)tick()},20000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
+})();</script>
 <script id="un-quick2">(function(){
 function petrol(){
  var a=[];try{a=JSON.parse(localStorage.getItem('un_mlg'))||[]}catch(e){}
