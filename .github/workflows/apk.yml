@@ -80,6 +80,25 @@ jobs:
           echo '{"appId":"com.ungalnanban.app","appName":"Ungal Nanban","webDir":"www"}' > capacitor.config.json
           npx cap add android
 
+      - name: Add app icon
+        working-directory: ${{ runner.temp }}/app/android/app/src/main/res
+        run: |
+          SRC="$GITHUB_WORKSPACE/icon.png"
+          test -f "$SRC" || { echo "icon.png is missing from the repository root"; exit 1; }
+          fit() { convert "$SRC" -resize "$1x$1" -background none -gravity center -extent "$2x$2" "PNG32:$3"; }
+          for S in mdpi:48:108:72 hdpi:72:162:108 xhdpi:96:216:144 xxhdpi:144:324:216 xxxhdpi:192:432:288; do
+            IFS=: read -r D ICON CANVAS INNER <<< "$S"
+            fit "$ICON" "$ICON" "mipmap-$D/ic_launcher.png"
+            fit "$ICON" "$ICON" "mipmap-$D/ic_launcher_round.png"
+            fit "$INNER" "$CANVAS" "mipmap-$D/ic_launcher_foreground.png"
+          done
+          sed -i 's/#FFFFFF/#0A7CF0/' values/ic_launcher_background.xml
+          for F in drawable*/splash.png; do
+            read -r W H <<< "$(identify -format '%w %h' "$F")"
+            M=$(( (W < H ? W : H) / 2 ))
+            convert -size "${W}x${H}" xc:'#0A7CF0' \( "$SRC" -resize "${M}x${M}" \) -gravity center -composite "$F"
+          done
+
       - name: Add print and save support
         working-directory: ${{ runner.temp }}/app
         run: |
