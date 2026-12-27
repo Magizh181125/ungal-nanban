@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "829751300187",
+    "firebase_url": "https://ungal-nanban-46fa2-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "ungal-nanban-46fa2",
+    "storage_bucket": "ungal-nanban-46fa2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:829751300187:android:255a7aa4f14e9be2dc6f7e",
+        "android_client_info": {
+          "package_name": "com.ungalnanban.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "829751300187-edqret1kf2mekdkpfnonupdk2sa9e66o.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAB7XkxorC3ibjQ5_W8dC6TvFjFP6Dqfo0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "829751300187-edqret1kf2mekdkpfnonupdk2sa9e66o.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
