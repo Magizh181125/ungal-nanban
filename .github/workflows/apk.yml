@@ -21,10 +21,18 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: debug-keystore-v1
+
       - name: Copy web files
         run: |
           mkdir -p "$RUNNER_TEMP/app/www"
           rsync -a --exclude .git --exclude .github ./ "$RUNNER_TEMP/app/www/"
+          cd "$RUNNER_TEMP/app/www"
+          grep -q '<head>' index.html
+          sed -i '0,/<head>/s##<head><script>window.print=function(){if(window.UNPrint)window.UNPrint.print()};</script>#' index.html
 
       - name: Create Android project
         working-directory: ${{ runner.temp }}/app
@@ -34,6 +42,60 @@ jobs:
           npm install -D @capacitor/cli@7
           echo '{"appId":"com.ungalnanban.app","appName":"Ungal Nanban","webDir":"www"}' > capacitor.config.json
           npx cap add android
+
+      - name: Add print support
+        working-directory: ${{ runner.temp }}/app
+        run: |
+          cat > android/app/src/main/java/com/ungalnanban/app/MainActivity.java <<'EOF'
+          package com.ungalnanban.app;
+
+          import android.content.Context;
+          import android.os.Bundle;
+          import android.os.CancellationSignal;
+          import android.os.ParcelFileDescriptor;
+          import android.print.PageRange;
+          import android.print.PrintAttributes;
+          import android.print.PrintDocumentAdapter;
+          import android.print.PrintManager;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebView;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle state) {
+                  super.onCreate(state);
+                  final WebView web = getBridge().getWebView();
+                  web.addJavascriptInterface(new Object() {
+                      @JavascriptInterface
+                      public void print() {
+                          runOnUiThread(() -> doPrint(web));
+                      }
+                  }, "UNPrint");
+                  web.reload();
+              }
+
+              private void doPrint(final WebView web) {
+                  final PrintDocumentAdapter a = web.createPrintDocumentAdapter("UngalNanban");
+                  PrintManager pm = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                  pm.print("Ungal Nanban", new PrintDocumentAdapter() {
+                      @Override
+                      public void onStart() { a.onStart(); }
+                      @Override
+                      public void onLayout(PrintAttributes o, PrintAttributes n, CancellationSignal c,
+                                           LayoutResultCallback cb, Bundle e) { a.onLayout(o, n, c, cb, e); }
+                      @Override
+                      public void onWrite(PageRange[] p, ParcelFileDescriptor f, CancellationSignal c,
+                                          WriteResultCallback cb) { a.onWrite(p, f, c, cb); }
+                      @Override
+                      public void onFinish() {
+                          a.onFinish();
+                          web.evaluateJavascript("window.dispatchEvent(new Event('afterprint'))", null);
+                      }
+                  }, null);
+              }
+          }
+          EOF
 
       - name: Add permissions
         working-directory: ${{ runner.temp }}/app
