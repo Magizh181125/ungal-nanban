@@ -85,6 +85,7 @@ jobs:
         run: |
           SRC="$GITHUB_WORKSPACE/icon.png"
           test -f "$SRC" || { echo "icon.png is missing from the repository root"; exit 1; }
+          command -v convert identify >/dev/null || { sudo apt-get update && sudo apt-get install -y imagemagick; }
           fit() { convert "$SRC" -resize "$1x$1" -background none -gravity center -extent "$2x$2" "PNG32:$3"; }
           for S in mdpi:48:108:72 hdpi:72:162:108 xhdpi:96:216:144 xxhdpi:144:324:216 xxxhdpi:192:432:288; do
             IFS=: read -r D ICON CANVAS INNER <<< "$S"
