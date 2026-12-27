@@ -3686,11 +3686,12 @@ function r2(n){return Math.round(n*100)/100}
 function fmt(n){return n?r2(n).toLocaleString('en-IN'):''}
 function grams(t){
  t=String(t||'');if(/வெள்ளி|silver/i.test(t))return 0;
- var m=t.match(/(\d+\/\d+|\d*\.?\d+)\s*(பவுன்|pavun|pavan|sovereign|கிராம்|grams?|gms?|g)(?![a-z])/i);if(!m)return 0;
+ var m=t.match(/(\d+\/\d+|\d*\.?\d+)\s*(பவுன்|சவரன்|pawns?|pavun|pavan|poun|paun|savaran|sovereigns?|கிராம்|grams?|gms?|g)(?![a-z])/i);if(!m)return 0;
  var q=m[1].split('/'),n=q.length>1?q[0]/q[1]:+q[0];
- return (/பவுன்|pav|sov/i.test(m[2])?8:1)*(n||0);
+ return (/பவுன்|சவரன்|^(pa|po|sa|so)/i.test(m[2])?8:1)*(n||0);
 }
-function balG(d){return d>0?L('செய்யணும் ','To give ')+r2(d)+' g':d<0?L('வரணும் ','To get ')+r2(-d)+' g':''}
+function gtxt(g){return g>=8?r2(g/8)+' '+L('பவுன்','pawn')+' ('+r2(g)+' g)':r2(g)+' g'}
+function balG(d){return d>0?L('செய்யணும் ','To give ')+gtxt(d):d<0?L('வரணும் ','To get ')+gtxt(-d):''}
 function cmp(a,b){return String(a).localeCompare(String(b))}
 function model(){
  var people={},order=all().slice().sort(function(a,b){return cmp(a.d,b.d)||a.id-b.id});
@@ -3719,8 +3720,8 @@ function model(){
 function head_(){return ['S. No',L('தேதி','Date'),L('விசேஷம்','Function'),L('பெயர்','Name'),L('வந்தது ₹','Received ₹'),L('செய்தது ₹','Given ₹'),L('பழையது ₹','Repaid ₹'),L('புதுநடை ₹','New ₹'),L('கணக்கு','Balance'),L('பொருள்','Item'),L('தங்கக் கணக்கு','Gold balance'),L('போன்','Phone')]}
 function legend(){return [['moidue',L('சிவப்பு: நாம செய்யணும்','Red: we have to give')],['moisame',L('பச்சை: சமமா செஞ்சாச்சு','Green: settled')],['moimore',L('மஞ்சள்: புதுநடை, அவங்க செய்யணும்','Yellow: they have to give')]]}
 function cells(p,x,i){var r=x.r;return [i,r.d.split('-').reverse().join('-'),r.e||'',r.n,r.t==='in'?fmt(+r.a):'',r.t==='out'?fmt(+r.a):'',fmt(x.old),fmt(x.neu),x.bal,r.g||'',x.gbal,r.ph||'']}
-function totals(v){return [[L('நாம செய்தது','We gave'),v.tout],[L('அவங்க செய்தது','They gave'),v.tin],[L('நாம செய்த புதுநடை','Our new moi'),v.nout],[L('அவங்க செய்த புதுநடை','Their new moi'),v.nin],[L('நாம இன்னும் செய்ய வேண்டியது','We still have to give'),v.due]].map(function(x){return x[0]+': ₹'+r2(x[1]).toLocaleString('en-IN')}).concat(v.gdue?[L('இன்னும் செய்ய வேண்டிய தங்கம்','Gold still to give')+': '+r2(v.gdue)+' g']:[])}
-function dues(v){return v.people.filter(function(p){return p.state==='moidue'}).map(function(p){return p.n+' – '+v.name+' : '+[p.due?'₹'+p.due.toLocaleString('en-IN'):'',p.gdue?p.gdue+' g':''].filter(Boolean).join(' + ')})}
+function totals(v){return [[L('நாம செய்தது','We gave'),v.tout],[L('அவங்க செய்தது','They gave'),v.tin],[L('நாம செய்த புதுநடை','Our new moi'),v.nout],[L('அவங்க செய்த புதுநடை','Their new moi'),v.nin],[L('நாம இன்னும் செய்ய வேண்டியது','We still have to give'),v.due]].map(function(x){return x[0]+': ₹'+r2(x[1]).toLocaleString('en-IN')}).concat(v.gdue?[L('இன்னும் செய்ய வேண்டிய தங்கம்','Gold still to give')+': '+gtxt(v.gdue)]:[])}
+function dues(v){return v.people.filter(function(p){return p.state==='moidue'}).map(function(p){return p.n+' – '+v.name+' : '+[p.due?'₹'+p.due.toLocaleString('en-IN'):'',p.gdue?gtxt(p.gdue):''].filter(Boolean).join(' + ')})}
 function el(tag,text,cls){var e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
 /* one section per village; edit = screen (buttons), otherwise print */
 function section(v,edit){
@@ -4173,7 +4174,9 @@ render();
       }
       if (Object.keys(up).length) await update(ref(db, path), up);
       wr(bk, { ...base, ...next });
-      if (reload) { const later = () => view === "wfc" ? setTimeout(later, 3000) : location.reload(); later(); }
+      if (reload) { const later = () => { if (view === "wfc") return setTimeout(later, 3000);
+        /* page reload pannaama screen mattum update: welcome voice rendu thadavai varaadhu */
+        const l = localStorage.getItem("un_lang"), th = localStorage.getItem("un_theme"); if (T[l]) lang = l; if (th) document.documentElement.setAttribute("data-theme", th); render(); }; later(); }
       state = "ok";
     } catch (e) { console.warn(e); state = "fail"; }
     finally { dBusy = false; note(); }
