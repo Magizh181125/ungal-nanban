@@ -284,7 +284,7 @@ jobs:
                           a.onFinish();
                           web.evaluateJavascript("window.dispatchEvent(new Event('afterprint'))", null);
                       }
-                  }, null);
+                  }, new PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).build());
               }
           }
           EOF
