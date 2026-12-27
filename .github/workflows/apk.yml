@@ -71,14 +71,15 @@ jobs:
           })();
           (function(){
             var T=window.UNTTS;
-            if(!T||window.speechSynthesis)return;
+            if(!T)return;
             var live={},n=0,S;
             window.SpeechSynthesisUtterance=function(t){this.text=t;this.lang='';this.rate=1};
             function state(){S.speaking=Object.keys(live).length>0}
-            S=window.speechSynthesis={speaking:false,pending:false,
+            S={speaking:false,pending:false,
               getVoices:function(){return []},
               speak:function(u){var id=String(++n);live[id]=u;state();T.speak(id,String(u.text),u.lang||'ta-IN',+u.rate||1)},
               cancel:function(){live={};state();T.stop()}};
+            Object.defineProperty(window,'speechSynthesis',{configurable:true,value:S});
             window.UNTTSEvent=function(id,type){
               var u=live[id];if(!u)return;
               if(type!=='start'){delete live[id];state()}
@@ -425,7 +426,7 @@ jobs:
 
               static void setup(final Activity a, final WebView web) {
                   tts = new TextToSpeech(a.getApplicationContext(), status -> a.runOnUiThread(() -> {
-                      if (status != TextToSpeech.SUCCESS) return;
+                      if (status != TextToSpeech.SUCCESS) { note(a, "Voice engine start aagala: " + status); return; }
                       tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                           @Override
                           public void onStart(String id) { send(a, web, id, "start"); }
@@ -443,11 +444,12 @@ jobs:
                       public void speak(final String id, final String text, final String lang, final float rate) {
                           a.runOnUiThread(() -> {
                               Runnable r = () -> {
-                                  tts.setLanguage(Locale.forLanguageTag(lang));
+                                  int found = tts.setLanguage(Locale.forLanguageTag(lang));
                                   tts.setSpeechRate(rate);
-                                  tts.speak(text, TextToSpeech.QUEUE_ADD, null, id);
+                                  int sent = tts.speak(text, TextToSpeech.QUEUE_ADD, null, id);
+                          note(a, "Voice " + lang + " / language " + found + " / speak " + sent);
                               };
-                              if (ready) r.run(); else waiting.add(r);
+                              if (ready) r.run(); else { waiting.add(r); note(a, "Voice engine innum ready illa"); }
                           });
                       }
 
@@ -461,7 +463,11 @@ jobs:
                   }, "UNTTS");
               }
 
-              private static void send(Activity a, WebView web, String id, String type) {
+              private static void note(Activity a, String text) {
+              android.widget.Toast.makeText(a, text, android.widget.Toast.LENGTH_LONG).show();
+          }
+
+          private static void send(Activity a, WebView web, String id, String type) {
                   a.runOnUiThread(() -> web.evaluateJavascript(
                           "window.UNTTSEvent&&window.UNTTSEvent('" + id + "','" + type + "')", null));
               }
