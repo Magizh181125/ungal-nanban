@@ -1,15 +1,53 @@
-/* Ungal Nanban: open from the phone's saved copy, refresh it in the background */
-var C='un-app-1',CDN=/^(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|www\.gstatic\.com)$/;
-self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(C).then(function(c){return Promise.all(['./','index.html','manifest.webmanifest'].map(function(u){return fetch(u,{cache:'reload'}).then(function(r){if(r.ok)return c.put(u,r)}).catch(function(){})}))}))});
-self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
-self.addEventListener('fetch',function(e){
- var q=e.request,u=new URL(q.url),same=u.origin===location.origin;
- if(q.method!=='GET'||u.searchParams.has('uv')||!(same||CDN.test(u.hostname)))return;
- var key=same?u.origin+u.pathname:q;
- var net=fetch(q).then(function(r){if(r.ok||r.type==='opaque'){var copy=r.clone();e.waitUntil(caches.open(C).then(function(c){return c.put(key,copy)}).catch(function(){}))}return r});
- e.waitUntil(net.catch(function(){}));
- e.respondWith(caches.open(C).then(function(c){return c.match(key).then(function(hit){return hit||net.catch(function(){if(q.mode==='navigate')return c.match('index.html');throw new Error('offline')})})}));
-});
+name: Build APK
 
-self.addEventListener('push',function(e){e.waitUntil(self.registration.showNotification('Ungal Nanban',{body:'⏰ நினைவூட்டல் நேரம் · Reminder time',tag:'un-rem',renotify:true,vibrate:[300,150,300]}))});
-self.addEventListener('notificationclick',function(e){e.notification.close();e.waitUntil(clients.matchAll({type:'window'}).then(function(l){return l.length?l[0].focus():clients.openWindow('./')}))});
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Copy web files
+        run: |
+          mkdir -p "$RUNNER_TEMP/app/www"
+          rsync -a --exclude .git --exclude .github ./ "$RUNNER_TEMP/app/www/"
+
+      - name: Create Android project
+        working-directory: ${{ runner.temp }}/app
+        run: |
+          npm init -y
+          npm install @capacitor/core@7 @capacitor/android@7
+          npm install -D @capacitor/cli@7
+          echo '{"appId":"com.ungalnanban.app","appName":"Ungal Nanban","webDir":"www"}' > capacitor.config.json
+          npx cap add android
+
+      - name: Add permissions
+        working-directory: ${{ runner.temp }}/app
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          for P in CAMERA RECORD_AUDIO MODIFY_AUDIO_SETTINGS ACCESS_COARSE_LOCATION ACCESS_FINE_LOCATION; do
+            sed -i "s#</manifest>#    <uses-permission android:name=\"android.permission.$P\" />\n</manifest>#" "$M"
+          done
+
+      - name: Build
+        working-directory: ${{ runner.temp }}/app/android
+        run: ./gradlew assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ungal-nanban-apk
+          path: ${{ runner.temp }}/app/android/app/build/outputs/apk/debug/app-debug.apk
