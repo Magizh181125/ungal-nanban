@@ -245,7 +245,6 @@ jobs:
                   }, "UNPrint");
                   NanbanPush.setup(this, web);
               NanbanTts.setup(this, web);
-              web.reload();
               }
 
               static boolean visible;
