@@ -3681,27 +3681,68 @@ function bals(){var m={};all().forEach(function(r){if(r.x)return;var p=m[key_(r)
 function balTxt(p){if(!p||!(p.i||p.o))return '';var d=Math.round((p.i-p.o)*100)/100;return d>0?L('செய்யணும்','To give')+' ₹'+d.toLocaleString('en-IN'):d<0?L('வரணும்','To get')+' ₹'+(-d).toLocaleString('en-IN'):L('சமம்','Even')}
 function settled(p){return !!p&&p.i>0&&Math.round((p.i-p.o)*100)===0}
 function head_(){return ['S. No',L('தேதி','Date'),L('விசேஷம்','Function'),L('பெயர்','Name'),L('ஊர்','Village'),L('வந்தது ₹','Received ₹'),L('செய்தது ₹','Given ₹'),L('கணக்கு','Balance'),L('பொருள்','Item'),L('போன்','Phone')]}
-function data(){
- var B=bals();var rows=shown().filter(function(r){return !r.x}).map(function(r,i){return [i+1,r.d.split('-').reverse().join('-'),r.e||'',r.n,r.v||'',r.t==='in'?r.a:'',r.t==='out'?r.a:'',balTxt(B[key_(r)]),r.g||'',r.ph||'']});
- var sum=function(c){return rows.reduce(function(s,r){return s+(+r[c]||0)},0)};
- return [head_()].concat(rows,[['','','',L('மொத்தம்','Total'),'',sum(5),sum(6),'','','']]);
+/* ===== ooru vaariyaa kanakku ===== */
+function r2(n){return Math.round(n*100)/100}
+function fmt(n){return n?r2(n).toLocaleString('en-IN'):''}
+function grams(t){
+ t=String(t||'');if(/வெள்ளி|silver/i.test(t))return 0;
+ var m=t.match(/(\d+\/\d+|\d*\.?\d+)\s*(பவுன்|pavun|pavan|sovereign|கிராம்|grams?|gms?|g)(?![a-z])/i);if(!m)return 0;
+ var q=m[1].split('/'),n=q.length>1?q[0]/q[1]:+q[0];
+ return (/பவுன்|pav|sov/i.test(m[2])?8:1)*(n||0);
+}
+function balG(d){return d>0?L('செய்யணும் ','To give ')+r2(d)+' g':d<0?L('வரணும் ','To get ')+r2(-d)+' g':''}
+function cmp(a,b){return String(a).localeCompare(String(b))}
+function model(){
+ var people={},order=all().slice().sort(function(a,b){return cmp(a.d,b.d)||a.id-b.id});
+ order.forEach(function(r){
+  var k=key_(r),p=people[k]||(people[k]={n:r.n,v:r.v||'',i:0,o:0,gi:0,go:0,rows:[],hit:false});
+  var q=((G2('mq')||{}).value||'').trim().toLowerCase();
+  if(!q||[r.n,r.v,r.e].join(' ').toLowerCase().indexOf(q)>=0)p.hit=true;
+  var row={r:r,old:0,neu:0,bal:'',gbal:''};p.rows.push(row);if(r.x)return;
+  var a=+r.a||0,g=grams(r.g),inn=r.t==='in';
+  /* edhir pakkam baaki irundha adhu pazhaiyadhu, meedhi pudhunadai */
+  row.old=r2(Math.min(a,Math.max(0,inn?p.o-p.i:p.i-p.o)));row.neu=r2(a-row.old);
+  if(inn){p.i+=a;p.gi+=g}else{p.o+=a;p.go+=g}
+  row.bal=balTxt(p);row.gbal=balG(r2(p.gi-p.go));
+ });
+ var vill={};
+ Object.keys(people).forEach(function(k){
+  var p=people[k];if(!p.hit)return;
+  p.due=Math.max(0,r2(p.i-p.o));p.gdue=Math.max(0,r2(p.gi-p.go));
+  p.state=p.due||p.gdue?'moidue':(p.i+p.gi>0&&p.o+p.go>0&&!r2(p.i-p.o)&&!r2(p.gi-p.go))?'moisame':p.o>p.i||p.go>p.gi?'moimore':'';
+  var vk=k.split('|')[1],v=vill[vk]||(vill[vk]={name:p.v?String(p.v).trim().toUpperCase():L('ஊர் இல்லை','No village'),people:[],tin:0,tout:0,nin:0,nout:0,due:0,gdue:0});
+  v.people.push(p);v.due+=p.due;v.gdue+=p.gdue;
+  p.rows.forEach(function(x){if(x.r.x)return;if(x.r.t==='in'){v.tin+=+x.r.a||0;v.nin+=x.neu}else{v.tout+=+x.r.a||0;v.nout+=x.neu}});
+ });
+ return Object.keys(vill).map(function(k){return vill[k]}).sort(function(a,b){return cmp(a.name,b.name)}).map(function(v){v.people.sort(function(a,b){return cmp(a.n,b.n)});return v});
+}
+function head_(){return ['S. No',L('தேதி','Date'),L('விசேஷம்','Function'),L('பெயர்','Name'),L('வந்தது ₹','Received ₹'),L('செய்தது ₹','Given ₹'),L('பழையது ₹','Repaid ₹'),L('புதுநடை ₹','New ₹'),L('கணக்கு','Balance'),L('பொருள்','Item'),L('தங்கக் கணக்கு','Gold balance'),L('போன்','Phone')]}
+function legend(){return [['moidue',L('சிவப்பு: நாம செய்யணும்','Red: we have to give')],['moisame',L('பச்சை: சமமா செஞ்சாச்சு','Green: settled')],['moimore',L('மஞ்சள்: புதுநடை, அவங்க செய்யணும்','Yellow: they have to give')]]}
+function cells(p,x,i){var r=x.r;return [i,r.d.split('-').reverse().join('-'),r.e||'',r.n,r.t==='in'?fmt(+r.a):'',r.t==='out'?fmt(+r.a):'',fmt(x.old),fmt(x.neu),x.bal,r.g||'',x.gbal,r.ph||'']}
+function totals(v){return [[L('நாம செய்தது','We gave'),v.tout],[L('அவங்க செய்தது','They gave'),v.tin],[L('நாம செய்த புதுநடை','Our new moi'),v.nout],[L('அவங்க செய்த புதுநடை','Their new moi'),v.nin],[L('நாம இன்னும் செய்ய வேண்டியது','We still have to give'),v.due]].map(function(x){return x[0]+': ₹'+r2(x[1]).toLocaleString('en-IN')}).concat(v.gdue?[L('இன்னும் செய்ய வேண்டிய தங்கம்','Gold still to give')+': '+r2(v.gdue)+' g']:[])}
+function dues(v){return v.people.filter(function(p){return p.state==='moidue'}).map(function(p){return p.n+' – '+v.name+' : '+[p.due?'₹'+p.due.toLocaleString('en-IN'):'',p.gdue?p.gdue+' g':''].filter(Boolean).join(' + ')})}
+function el(tag,text,cls){var e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+/* one section per village; edit = screen (buttons), otherwise print */
+function section(v,edit){
+ var s=el('div',null,'vpage'),t=el('table'),head=head_(),h=t.createTHead(),tt=el('th','📍 '+v.name,'vt');
+ tt.colSpan=head.length+(edit?1:0);h.insertRow().appendChild(tt);
+ var lg=el('th',null,'lg');lg.colSpan=tt.colSpan;legend().forEach(function(x){lg.appendChild(el('span',x[1],x[0]))});h.insertRow().appendChild(lg);
+ var hr=h.insertRow();(edit?['']:[]).concat(head).forEach(function(x){hr.appendChild(el('th',x))});
+ var b=t.createTBody(),i=0;
+ v.people.forEach(function(p){p.rows.forEach(function(x){
+  if(x.r.x&&!edit)return;
+  var tr=b.insertRow();if(x.r.x)tr.className='off';
+  cells(p,x,++i).forEach(function(val,k){var c=tr.insertCell();c.textContent=val;if(k===4||k===5||k===6||k===7)c.className='n';if(k===3&&p.state&&!x.r.x)c.className=p.state});
+  if(edit){var ed=el('button','✏️'),del=el('button','🗑');ed.type=del.type='button';ed.setAttribute('aria-label','Edit');del.setAttribute('aria-label',L('நீக்கு','Delete'));
+   ed.onclick=function(){moiEdit(x.r.id)};del.onclick=function(){moiDel(x.r.id)};tr.insertCell(0).append(ed,del)}
+ })});
+ var foot=el('div',null,'vsum');totals(v).forEach(function(x){foot.appendChild(el('p',x))});
+ dues(v).forEach(function(x){foot.appendChild(el('p','⏳ '+x,'moidue'))});
+ var wrap=el('div',null,'vwrap');wrap.appendChild(t);s.append(wrap,foot);return s;
 }
 function sheet(){
  var box=G2('moiSheet');if(!box)return;
- var list=shown(),ti=0,to=0,B=bals();
- var t=document.createElement('table'),h=t.createTHead().insertRow();
- [''].concat(head_()).forEach(function(x){var c=document.createElement('th');c.textContent=x;h.appendChild(c)});
- var b=t.createTBody();
- list.forEach(function(r,i){
-  if(!r.x){if(r.t==='in')ti+=r.a;else to+=r.a}
-  var tr=b.insertRow();if(r.x)tr.className='off';
-  [i+1,r.d.split('-').reverse().join('-'),r.e||'',r.n,r.v||'',r.t==='in'?r.a.toLocaleString('en-IN'):'',r.t==='out'?r.a.toLocaleString('en-IN'):'',balTxt(B[key_(r)]),r.g||'',r.ph||''].forEach(function(v,k){var c=tr.insertCell();c.textContent=v;if(k===5||k===6)c.className='n';if(k===3&&!r.x){var bt=document.createElement('small');bt.style.display='block';bt.textContent=balTxt(B[key_(r)]);c.appendChild(bt)}if(!r.x&&settled(B[key_(r)])&&(k===3||k===7))c.className='done'});
-  var ed=document.createElement('button');ed.type='button';ed.textContent='✏️';ed.setAttribute('aria-label','Edit');ed.onclick=function(){moiEdit(r.id)};
-  var x=document.createElement('button');x.type='button';x.textContent='🗑';x.setAttribute('aria-label',L('நீக்கு','Delete'));x.onclick=function(){moiDel(r.id)};var c0=tr.insertCell(0);c0.append(ed,x);
- });
- var f=t.createTFoot().insertRow();
- ['','','','',L('மொத்தம்','Total'),'',ti.toLocaleString('en-IN'),to.toLocaleString('en-IN'),'','',''].forEach(function(v,k){var c=f.insertCell();c.textContent=v;if(k===6||k===7)c.className='n'});
- box.replaceChildren(t);
+ box.replaceChildren.apply(box,model().map(function(v){return section(v,true)}));
 }
 /* real .xlsx: a small uncompressed zip */
 function crc(u){var c=-1;for(var i=0;i<u.length;i++){c^=u[i];for(var k=0;k<8;k++)c=c>>>1^(0xEDB88320&-(c&1))}return (c^-1)>>>0}
@@ -3719,38 +3760,45 @@ function zip(files){
  return new Blob(parts.concat(dir,[end]),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
 function xlsx(){
- var x=function(s){return String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')};
- var rows=data().map(function(r,i){return '<row r="'+(i+1)+'">'+r.map(function(v,k){var ref=String.fromCharCode(65+k)+(i+1);return typeof v==='number'?'<c r="'+ref+'"><v>'+v+'</v></c>':'<c r="'+ref+'" t="inlineStr"><is><t>'+x(v)+'</t></is></c>'}).join('')+'</row>'}).join('');
+ var x=function(s){return String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')};
  var H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',M='http://schemas.openxmlformats.org/',R=M+'officeDocument/2006/relationships',CT='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+ var used={},sheets=model().map(function(v){
+  var base=v.name.replace(/[\[\]:*?\/\\']/g,' ').slice(0,28)||'Sheet',name=base,n=1;while(used[name.toLowerCase()])name=base+' '+(++n);used[name.toLowerCase()]=1;
+  var rows=[{c:[v.name],s:0}].concat(legend().map(function(l){return {c:['',l[1]],at:1,s:l[0]==='moidue'?1:l[0]==='moisame'?2:3}}),[{c:head_(),s:0}]),i=0;
+  v.people.forEach(function(p){p.rows.forEach(function(row){if(row.r.x)return;var c=cells(p,row,++i);[4,5,6,7].forEach(function(k){if(c[k]!=='')c[k]=+String(c[k]).replace(/,/g,'')});rows.push({c:c,s:p.state==='moidue'?1:p.state==='moisame'?2:p.state==='moimore'?3:0,at:3})})});
+  rows.push({c:[],s:0});totals(v).forEach(function(t){rows.push({c:['','',t],s:0})});dues(v).forEach(function(t){rows.push({c:['','',t],s:1,at:2})});
+  var xml=rows.map(function(r,i){return '<row r="'+(i+1)+'">'+r.c.map(function(val,k){var ref=String.fromCharCode(65+k)+(i+1),st=r.at===k&&r.s?' s="'+r.s+'"':'';return typeof val==='number'?'<c r="'+ref+'"'+st+'><v>'+val+'</v></c>':'<c r="'+ref+'"'+st+' t="inlineStr"><is><t>'+x(val)+'</t></is></c>'}).join('')+'</row>'}).join('');
+  return {name:name,xml:H+'<worksheet xmlns="'+M+'spreadsheetml/2006/main"><cols><col min="1" max="1" width="6" customWidth="1"/><col min="2" max="12" width="16" customWidth="1"/></cols><sheetData>'+xml+'</sheetData></worksheet>'};
+ });
+ var font=function(c){return '<font>'+(c?'<b/><color rgb="'+c+'"/>':'')+'<sz val="11"/><name val="Calibri"/></font>'},xf=function(f,b){return '<xf numFmtId="0" fontId="'+f+'" fillId="'+(b||0)+'" borderId="0" xfId="0" applyFont="1" applyFill="1"/>'},fill=function(c){return '<fill><patternFill patternType="solid"><fgColor rgb="'+c+'"/></patternFill></fill>'};
+ var styles=H+'<styleSheet xmlns="'+M+'spreadsheetml/2006/main"><fonts count="3">'+font()+font('FFC00000')+font('FF15803D')+'</fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'+fill('FFBBF7D0')+fill('FFFDE047')+'</fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4">'+xf(0)+xf(1)+xf(2,2)+xf(0,3)+'</cellXfs></styleSheet>';
  return zip([
-  ['[Content_Types].xml',H+'<Types xmlns="'+M+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="'+CT+'sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="'+CT+'worksheet+xml"/></Types>'],
+  ['[Content_Types].xml',H+'<Types xmlns="'+M+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="'+CT+'sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="'+CT+'styles+xml"/>'+sheets.map(function(s,i){return '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="'+CT+'worksheet+xml"/>'}).join('')+'</Types>'],
   ['_rels/.rels',H+'<Relationships xmlns="'+M+'package/2006/relationships"><Relationship Id="rId1" Type="'+R+'/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
-  ['xl/workbook.xml',H+'<workbook xmlns="'+M+'spreadsheetml/2006/main" xmlns:r="'+R+'"><sheets><sheet name="Moi" sheetId="1" r:id="rId1"/></sheets></workbook>'],
-  ['xl/_rels/workbook.xml.rels',H+'<Relationships xmlns="'+M+'package/2006/relationships"><Relationship Id="rId1" Type="'+R+'/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
-  ['xl/worksheets/sheet1.xml',H+'<worksheet xmlns="'+M+'spreadsheetml/2006/main"><cols><col min="1" max="1" width="6" customWidth="1"/><col min="2" max="10" width="16" customWidth="1"/></cols><sheetData>'+rows+'</sheetData></worksheet>']
- ]);
+  ['xl/workbook.xml',H+'<workbook xmlns="'+M+'spreadsheetml/2006/main" xmlns:r="'+R+'"><sheets>'+sheets.map(function(s,i){return '<sheet name="'+x(s.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>'}).join('')+'</sheets></workbook>'],
+  ['xl/_rels/workbook.xml.rels',H+'<Relationships xmlns="'+M+'package/2006/relationships">'+sheets.map(function(s,i){return '<Relationship Id="rId'+(i+1)+'" Type="'+R+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>'}).join('')+'<Relationship Id="rId'+(sheets.length+1)+'" Type="'+R+'/styles" Target="styles.xml"/></Relationships>'],
+  ['xl/styles.xml',styles]
+ ].concat(sheets.map(function(s,i){return ['xl/worksheets/sheet'+(i+1)+'.xml',s.xml]})));
 }
-/* PDF drawn on canvas so Tamil letters come out right */
+/* PDF drawn on canvas so Tamil letters come out right: each village starts a new A4 page */
 function pdf(){
- var d=data(),W=1754,H=1240,PER=24,w=[60,140,210,250,180,140,140,250,150,170],pages=[];
- var body=d.slice(1);
- for(var p=0;p<body.length;p+=PER){
-  var c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
-  g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#111';g.font='bold 40px sans-serif';g.fillText(L('மொய் நோட்டு','Moi note'),32,62);
-  [d[0]].concat(body.slice(p,p+PER)).forEach(function(r,i){
-   var x=32,y=90+i*44;
-   r.forEach(function(v,k){
-    if(i===0){g.fillStyle='#1d6f42';g.fillRect(x,y,w[k],44)}
-    g.strokeStyle='#888';g.strokeRect(x,y,w[k],44);g.fillStyle=i===0?'#fff':'#111';
-    g.font=(i===0||r[3]===d[d.length-1][3]&&r[0]===''?'bold ':'')+'24px sans-serif';
-    var red=i>0&&(k===3||k===7)&&r[7]===L('சமம்','Even');if(red)g.fillStyle='#c00000';
-    g.fillText(typeof v==='number'&&k>4?v.toLocaleString('en-IN'):String(v),x+8,y+30,w[k]-16);
-    if(red){g.fillRect(x+6,y+22,Math.min(g.measureText(String(v)).width+4,w[k]-12),3)}x+=w[k];
-   });
-  });
-  var m=window.unWm?unWm():'';if(m){g.save();g.globalAlpha=.22;g.fillStyle='#64748b';g.textAlign='center';g.font='800 90px sans-serif';g.translate(W/2,H/2);g.rotate(-.4);m.split('\n').forEach(function(l,i){g.fillText(l,0,i*110)});g.restore()}
-  pages.push(atob(c.toDataURL('image/jpeg',.9).split(',')[1]));
- }
+ var W=1754,H=1240,w=[60,135,170,200,120,120,120,120,190,160,170,140],pages=[],g,c,y;
+ var RED='#c00000',GREEN='#15803d';
+ function end(){if(!c)return;var m=window.unWm?unWm():'';if(m){g.save();g.globalAlpha=.22;g.fillStyle='#64748b';g.textAlign='center';g.font='800 90px sans-serif';g.translate(W/2,H/2);g.rotate(-.4);m.split('\n').forEach(function(l,i){g.fillText(l,0,i*110)});g.restore()}
+  pages.push(atob(c.toDataURL('image/jpeg',.9).split(',')[1]));c=null}
+ function page(v,table){end();c=document.createElement('canvas');c.width=W;c.height=H;g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#111';g.font='bold 40px sans-serif';g.fillText(L('மொய் நோட்டு','Moi note')+' – '+v.name,24,56,W-48);
+  g.font='bold 20px sans-serif';var lx=24;legend().forEach(function(x){var tw=g.measureText(x[1]).width+20;g.fillStyle=x[0]==='moidue'?'#fecaca':x[0]==='moisame'?'#bbf7d0':'#fde047';g.fillRect(lx,70,tw,30);g.fillStyle='#111';g.fillText(x[1],lx+10,92);lx+=tw+12});y=112;if(table)line(head_(),true)}
+ function line(r,isHead,state){var x=20;r.forEach(function(val,k){
+   if(isHead){g.fillStyle='#1d6f42';g.fillRect(x,y,w[k],44)}
+   g.strokeStyle='#888';g.strokeRect(x,y,w[k],44);var col=k===3&&state==='moidue'?RED:k===3&&state==='moisame'?GREEN:'';
+   if(k===3&&(state==='moisame'||state==='moimore')){g.fillStyle=state==='moisame'?'#bbf7d0':'#fde047';g.fillRect(x+1,y+1,w[k]-2,42)}
+   g.fillStyle=isHead?'#fff':col||'#111';g.font=(isHead||col?'bold ':'')+'22px sans-serif';g.fillText(String(val),x+6,y+30,w[k]-12);x+=w[k]});y+=44}
+ model().forEach(function(v){
+  page(v,true);var i=0;
+  v.people.forEach(function(p){p.rows.forEach(function(row){if(row.r.x)return;if(y+44>H-30)page(v,true);line(cells(p,row,++i),false,p.state)})});
+  y+=20;totals(v).map(function(t){return [t,'#111']}).concat(dues(v).map(function(t){return ['⏳ '+t,RED]})).forEach(function(t){if(y+40>H-30)page(v,false);g.fillStyle=t[1];g.font='bold 28px sans-serif';g.fillText(t[0],24,y+28,W-48);y+=40});
+ });
+ end();
  var out='%PDF-1.4\n',off=[],n=0;
  function obj(id,s){off[id]=out.length;out+=id+' 0 obj\n'+s+'\nendobj\n';n=Math.max(n,id)}
  obj(1,'<</Type/Catalog/Pages 2 0 R>>');
@@ -3780,11 +3828,8 @@ function share(){
  else{down(f,f.name);toast(L('PDF download ஆனது, அதை பகிருங்கள்','PDF downloaded, share it from your phone'))}
 }
 function printMoi(){
- var d=data(),r=G2('moiRpt')||document.body.appendChild(document.createElement('div'));r.id='moiRpt';
- var t=document.createElement('table'),h=t.createTHead(),tt=h.insertRow().appendChild(document.createElement('th'));tt.colSpan=d[0].length;tt.textContent=L('மொய் நோட்டு','Moi note');
- var hr=h.insertRow();d[0].forEach(function(v){hr.appendChild(document.createElement('th')).textContent=v});
- var b=t.createTBody();d.slice(1).forEach(function(row){var tr=b.insertRow();row.forEach(function(v,k){var c=tr.insertCell();c.textContent=typeof v==='number'&&k>4?v.toLocaleString('en-IN'):v;if((k===3||k===7)&&row[7]===L('சமம்','Even'))c.className='done'})});
- r.replaceChildren(t);document.body.classList.add('moi-print');window.print()}
+ var r=G2('moiRpt')||document.body.appendChild(document.createElement('div'));r.id='moiRpt';
+ r.replaceChildren.apply(r,model().map(function(v){return section(v,false)}));document.body.classList.add('moi-print');window.print()}
 /* typing a saved name or village brings the details */
 function suggest(){
  var f=G2('mn').form,mn=G2('mn'),mv=G2('mv');
@@ -3802,7 +3847,9 @@ window.moiHint=function(){
    e.type='button';e.textContent='✏️';e.setAttribute('aria-label','Edit');e.onclick=function(){moiEdit(r.id);h.textContent=''};line.append(s,e);box.appendChild(line)});
   h.appendChild(box)});
 };
-var add=window.moiAdd;window.moiAdd=function(e){var r=add(e);suggest();return r};
+var add=window.moiAdd;window.moiAdd=function(e){
+ var d=G2('md').value;if(d&&d>new Date().toLocaleDateString('en-CA')&&!confirm(L('தேதி இன்னும் வரவில்லை. அப்படியே சேர்க்கவா?','This date is in the future. Add anyway?'))){e.preventDefault();return false}
+ var r=add(e);suggest();return r};
 function build(){
  var moi=document.querySelector('#app .moi'),list=G2('moiList');if(!moi||G2('moiSheet'))return;
  [].forEach.call(moi.querySelectorAll('button[onclick="moiPdf()"],button[onclick="moiExcel()"]'),function(b){b.remove()});
@@ -6366,7 +6413,26 @@ function go_(){var h=location.hash;if((h!=='#petrol'&&h!=='#water')||!window.USR
 addEventListener('hashchange',go_);setInterval(go_,600);
 })();</script>
 <style>html body #bv .bill .bt .g,html body #bv .bill .bt .g *{background:#14213D!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}html body #bv .bill .bt .g *{background:transparent!important}
-.moi-x td.done,.moi b.done,#moiRpt td.done{color:#c00000!important;text-decoration:line-through;font-weight:700}
+.moi b.done{color:#15803d!important;font-weight:700}
+.moi-x{border:0!important;background:none!important;overflow:visible!important}
+.moi-x .vpage{background:#fff;border:1px solid #9bb0a0;margin:0 0 12px}.moi-x .vwrap{overflow-x:auto}
+.moi-x th.vt{background:#14213D;font-size:1rem}
+html body .moi-x .vsum p{margin:0;padding:4px 8px;font-weight:700;color:#111}
+html body .moi-x td.moidue,html body .moi-x .vsum p.moidue{color:#c00000!important;font-weight:800;animation:moiblink 1s steps(1) infinite}
+@keyframes moiblink{50%{opacity:.15}}
+html body .moi-x td.moisame{background:#bbf7d0!important;color:#14532d!important;font-weight:800}
+#moiRpt .vpage+.vpage{break-before:page;page-break-before:always}
+#moiRpt th.vt{font-size:15px;text-align:center}
+#moiRpt td.moidue,#moiRpt p.moidue{color:#c00000!important;font-weight:800}
+#moiRpt td.moisame{background:#bbf7d0!important;font-weight:800;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#moiRpt .vsum p{margin:3px 0;font-weight:700;font-size:12px}
+html body .moi-x td.moisame{animation:moiblink 1s steps(1) infinite}
+html body .moi-x td.moimore{background:#fde047!important;color:#111!important;font-weight:800}
+#moiRpt td.moimore{background:#fde047!important;font-weight:800;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.moi-x th.lg,#moiRpt th.lg{background:#fff!important;text-align:left;white-space:normal;padding:4px}
+th.lg span{display:inline-block;margin:2px 4px 2px 0;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700;color:#111!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+th.lg span.moidue{background:#fecaca}th.lg span.moisame{background:#bbf7d0}th.lg span.moimore{background:#fde047}
+
 .moi-bar{grid-template-columns:repeat(4,minmax(0,1fr))!important}</style>
 <style id="un-readable">@media screen{html body #app :is(.square-panel,.land-entry,.land-report) :is(p,label,summary,small,b,span,div,td,th,li){color:#14213D!important}html body #app :is(.square-panel,.land-entry,.land-report) svg text{fill:#14213D!important}html body #app .square-panel .sqh,html body #app .square-panel .sqh *,html body #app :is(.square-panel,.land-entry,.land-report) .land-banner,html body #app :is(.square-panel,.land-entry,.land-report) .land-banner *{color:#fff!important}}</style>
 <script id="un-print-all">
