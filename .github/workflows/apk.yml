@@ -71,6 +71,55 @@ jobs:
           })();
           EOF
 
+      - name: Add call and message push to the APK copy
+        working-directory: ${{ runner.temp }}/app/www
+        run: |
+          cat > un-push.js <<'EOF'
+          import { getApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+          import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+          const CALL_URL = "https://ungal-nanban-call.vangaenglishpesalam80.workers.dev";
+          const auth = getAuth(getApp());
+          let sent = "";
+          async function post(path, data, user) {
+            const u = user || auth.currentUser;
+            if (!u || !window.UNPush) return false;
+            const idToken = await u.getIdToken();
+            const r = await fetch(CALL_URL + path, { method: "POST", body: JSON.stringify({ idToken, ...data }), signal: AbortSignal.timeout(8000) });
+            return r.ok;
+          }
+          async function register() {
+            try {
+              const u = auth.currentUser, token = window.UNPush && window.UNPush.token();
+              if (!u || !token || sent === u.uid + token) return;
+              if (await post("/register", { token })) sent = u.uid + token;
+            } catch (e) { console.warn(e); }
+          }
+          onAuthStateChanged(auth, u => { if (!u) sent = ""; else register(); });
+          setInterval(register, 10000);
+          window.UNCall = (to, name) => post("/call", { to, name }).catch(e => console.warn(e));
+          window.UNMsg = (rid, to, name) => post("/msg", { rid, to, name }).catch(e => console.warn(e));
+          window.UNLogout = u => post("/logout", {}, u);
+          EOF
+          cat > ../patch.py <<'EOF'
+          s = open("index.html", encoding="utf-8").read()
+          def put(old, new):
+              global s
+              if s.count(old) != 1:
+                  raise SystemExit("index.html changed, not found once: " + old)
+              s = s.replace(old, new)
+          call = 'offer: offer.sdp, t: serverTimestamp() });'
+          put(call, call + ' window.UNCall && window.UNCall(o, me.displayName || nameOf(me.uid));')
+          msg = 'if (o && o !== me.uid || !o) me.getIdToken()'
+          put(msg, 'window.UNMsg && window.UNMsg(rid, members, me.displayName || ""); ' + msg)
+          put('logout() { return signOut(auth); }', 'async logout() { try { window.UNLogout && await window.UNLogout(auth.currentUser); } catch (e) {} return signOut(auth); }')
+          i = s.rfind("</body>")
+          if i < 0:
+              raise SystemExit("no </body> in index.html")
+          s = s[:i] + '<script type="module" src="un-push.js"></script>\n' + s[i:]
+          open("index.html", "w", encoding="utf-8").write(s)
+          EOF
+          python3 ../patch.py
+
       - name: Create Android project
         working-directory: ${{ runner.temp }}/app
         run: |
@@ -177,7 +226,23 @@ jobs:
                           }
                       }
                   }, "UNPrint");
-                  web.reload();
+                  NanbanPush.setup(this, web);
+              web.reload();
+              }
+
+              static boolean visible;
+
+              @Override
+              public void onResume() {
+                  super.onResume();
+                  visible = true;
+                  NanbanPush.clear(this);
+              }
+
+              @Override
+              public void onPause() {
+                  visible = false;
+                  super.onPause();
               }
 
               private void toast(final String text) {
@@ -213,6 +278,111 @@ jobs:
           for P in CAMERA RECORD_AUDIO MODIFY_AUDIO_SETTINGS ACCESS_COARSE_LOCATION ACCESS_FINE_LOCATION; do
             sed -i "s#</manifest>#    <uses-permission android:name=\"android.permission.$P\" />\n</manifest>#" "$M"
           done
+
+      - name: Add Firebase push
+        working-directory: ${{ runner.temp }}/app
+        run: |
+          cp "$GITHUB_WORKSPACE/google-services.json" android/app/
+          printf '\ndependencies {\n    implementation "com.google.firebase:firebase-messaging:24.1.0"\n}\n' >> android/app/build.gradle
+          M=android/app/src/main/AndroidManifest.xml
+          for P in POST_NOTIFICATIONS VIBRATE; do
+            sed -i "s#</manifest>#    <uses-permission android:name=\"android.permission.$P\" />\n</manifest>#" "$M"
+          done
+          sed -i 's#</application>#    <service android:name=".NanbanMessaging" android:exported="false"><intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter></service>\n    </application>#' "$M"
+          J=android/app/src/main/java/com/ungalnanban/app
+          cat > "$J/NanbanPush.java" <<'EOF'
+          package com.ungalnanban.app;
+
+          import android.Manifest;
+          import android.app.Activity;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.content.Context;
+          import android.content.pm.PackageManager;
+          import android.media.AudioAttributes;
+          import android.media.RingtoneManager;
+          import android.os.Build;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebView;
+          import com.google.firebase.messaging.FirebaseMessaging;
+
+          public class NanbanPush {
+              static void save(Context c, String token) {
+                  c.getSharedPreferences("push", Context.MODE_PRIVATE).edit().putString("token", token).apply();
+              }
+
+              static void clear(Context c) {
+                  c.getSystemService(NotificationManager.class).cancelAll();
+              }
+
+              static void channels(Context c) {
+                  if (Build.VERSION.SDK_INT < 26) return;
+                  NotificationManager m = c.getSystemService(NotificationManager.class);
+                  NotificationChannel call = new NotificationChannel("calls", "Calls", NotificationManager.IMPORTANCE_HIGH);
+                  call.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE),
+                          new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE).build());
+                  call.enableVibration(true);
+                  m.createNotificationChannel(call);
+                  m.createNotificationChannel(new NotificationChannel("msgs", "Messages", NotificationManager.IMPORTANCE_HIGH));
+              }
+
+              static void setup(final Activity a, WebView web) {
+                  channels(a);
+                  if (Build.VERSION.SDK_INT >= 33
+                          && a.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                      a.requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 71);
+                  }
+                  web.addJavascriptInterface(new Object() {
+                      @JavascriptInterface
+                      public String token() {
+                          return a.getSharedPreferences("push", Context.MODE_PRIVATE).getString("token", "");
+                      }
+                  }, "UNPush");
+                  FirebaseMessaging.getInstance().getToken().addOnSuccessListener(t -> save(a, t));
+              }
+          }
+          EOF
+          cat > "$J/NanbanMessaging.java" <<'EOF'
+          package com.ungalnanban.app;
+
+          import android.app.Notification;
+          import android.app.NotificationManager;
+          import android.app.PendingIntent;
+          import android.content.Intent;
+          import androidx.core.app.NotificationCompat;
+          import com.google.firebase.messaging.FirebaseMessagingService;
+          import com.google.firebase.messaging.RemoteMessage;
+          import java.util.Map;
+
+          public class NanbanMessaging extends FirebaseMessagingService {
+              @Override
+              public void onNewToken(String token) {
+                  NanbanPush.save(this, token);
+              }
+
+              @Override
+              public void onMessageReceived(RemoteMessage message) {
+                  if (MainActivity.visible) return;
+                  Map<String, String> d = message.getData();
+                  boolean call = "call".equals(d.get("type"));
+                  NanbanPush.channels(this);
+                  PendingIntent open = PendingIntent.getActivity(this, 0,
+                          new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                          PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                  NotificationCompat.Builder b = new NotificationCompat.Builder(this, call ? "calls" : "msgs")
+                          .setSmallIcon(call ? android.R.drawable.sym_call_incoming : android.R.drawable.sym_action_chat)
+                          .setContentTitle(d.get("name"))
+                          .setContentText(call ? ("1".equals(d.get("video")) ? "Video call" : "Voice call") : "New message")
+                          .setContentIntent(open)
+                          .setAutoCancel(true)
+                          .setPriority(NotificationCompat.PRIORITY_HIGH);
+                  if (call) b.setCategory(NotificationCompat.CATEGORY_CALL).setTimeoutAfter(45000);
+                  Notification n = b.build();
+                  if (call) n.flags |= Notification.FLAG_INSISTENT;
+                  getSystemService(NotificationManager.class).notify(call ? 1 : 2, n);
+              }
+          }
+          EOF
 
       - name: Build
         working-directory: ${{ runner.temp }}/app/android
