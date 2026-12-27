@@ -69,6 +69,22 @@ jobs:
               if(a&&save(a))e.preventDefault();
             },true);
           })();
+          (function(){
+            var T=window.UNTTS;
+            if(!T||window.speechSynthesis)return;
+            var live={},n=0,S;
+            window.SpeechSynthesisUtterance=function(t){this.text=t;this.lang='';this.rate=1};
+            function state(){S.speaking=Object.keys(live).length>0}
+            S=window.speechSynthesis={speaking:false,pending:false,
+              getVoices:function(){return []},
+              speak:function(u){var id=String(++n);live[id]=u;state();T.speak(id,String(u.text),u.lang||'ta-IN',+u.rate||1)},
+              cancel:function(){live={};state();T.stop()}};
+            window.UNTTSEvent=function(id,type){
+              var u=live[id];if(!u)return;
+              if(type!=='start'){delete live[id];state()}
+              var f=u['on'+type];if(f)f.call(u,{type:type,utterance:u});
+            };
+          })();
           EOF
 
       - name: Add call and message push to the APK copy
@@ -227,6 +243,7 @@ jobs:
                       }
                   }, "UNPrint");
                   NanbanPush.setup(this, web);
+              NanbanTts.setup(this, web);
               web.reload();
               }
 
@@ -380,6 +397,73 @@ jobs:
                   Notification n = b.build();
                   if (call) n.flags |= Notification.FLAG_INSISTENT;
                   getSystemService(NotificationManager.class).notify(call ? 1 : 2, n);
+              }
+          }
+          EOF
+
+      - name: Add voice (text to speech)
+        working-directory: ${{ runner.temp }}/app
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#    <queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>\n</manifest>#' "$M"
+          cat > android/app/src/main/java/com/ungalnanban/app/NanbanTts.java <<'EOF'
+          package com.ungalnanban.app;
+
+          import android.app.Activity;
+          import android.speech.tts.TextToSpeech;
+          import android.speech.tts.UtteranceProgressListener;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebView;
+          import java.util.ArrayList;
+          import java.util.List;
+          import java.util.Locale;
+
+          public class NanbanTts {
+              private static TextToSpeech tts;
+              private static boolean ready;
+              private static final List<Runnable> waiting = new ArrayList<>();
+
+              static void setup(final Activity a, final WebView web) {
+                  tts = new TextToSpeech(a.getApplicationContext(), status -> a.runOnUiThread(() -> {
+                      if (status != TextToSpeech.SUCCESS) return;
+                      tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                          @Override
+                          public void onStart(String id) { send(a, web, id, "start"); }
+                          @Override
+                          public void onDone(String id) { send(a, web, id, "end"); }
+                          @Override
+                          public void onError(String id) { send(a, web, id, "error"); }
+                      });
+                      ready = true;
+                      for (Runnable r : waiting) r.run();
+                      waiting.clear();
+                  }));
+                  web.addJavascriptInterface(new Object() {
+                      @JavascriptInterface
+                      public void speak(final String id, final String text, final String lang, final float rate) {
+                          a.runOnUiThread(() -> {
+                              Runnable r = () -> {
+                                  tts.setLanguage(Locale.forLanguageTag(lang));
+                                  tts.setSpeechRate(rate);
+                                  tts.speak(text, TextToSpeech.QUEUE_ADD, null, id);
+                              };
+                              if (ready) r.run(); else waiting.add(r);
+                          });
+                      }
+
+                      @JavascriptInterface
+                      public void stop() {
+                          a.runOnUiThread(() -> {
+                              waiting.clear();
+                              if (ready) tts.stop();
+                          });
+                      }
+                  }, "UNTTS");
+              }
+
+              private static void send(Activity a, WebView web, String id, String type) {
+                  a.runOnUiThread(() -> web.evaluateJavascript(
+                          "window.UNTTSEvent&&window.UNTTSEvent('" + id + "','" + type + "')", null));
               }
           }
           EOF
