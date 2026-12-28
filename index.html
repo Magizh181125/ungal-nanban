@@ -5521,6 +5521,24 @@ html body .moi #moiIn.sw.on{background:#17a34a!important;color:#fff!important;bo
 html body .moi #moiOut.sw.on{background:#ea580c!important;color:#fff!important;box-shadow:0 0 0 3px #fdba74!important}
 html body .dg button[aria-pressed="true"]{border:4px solid #ffd54a!important;box-shadow:0 0 0 3px #f29100!important}
 </style>
+<script id="un-bill-draft">
+(function(){
+var who=null;
+function key(){return 'un_bill_draft_'+((window.USR&&USR.p)||'')}
+function load(){if(!window.USR||who===key())return;who=key();try{var d=JSON.parse(localStorage.getItem(who)||'null');if(d&&Array.isArray(d.items))Object.assign(BL,d)}catch(e){}}
+var v0=window.billV;window.billV=billV=function(u){load();return v0(u)};
+var u0=window.billUpd;window.billUpd=billUpd=function(){u0();if(who===key())try{localStorage.setItem(who,JSON.stringify(BL))}catch(e){}};
+var a0=window.billAdd;window.billAdd=billAdd=function(){var q=parseFloat((document.getElementById('bq')||{}).value),p=parseFloat((document.getElementById('bpr')||{}).value);
+if(q>100000||p>10000000){toast(T3('அளவு அல்லது விலை மிக அதிகம். சரிபார்க்கவும்.','Quantity or price is too large. Please check.','मात्रा या भाव बहुत बड़ा है।'));return}a0()};
+})();
+</script>
+<script id="un-calc-warn">
+(function(){
+function warn(msg){var e=document.getElementById('unWarn'),f=document.querySelector('#app form');if(!msg){if(e)e.remove();return}if(!f)return;if(!e){e=document.createElement('p');e.id='unWarn';e.setAttribute('role','alert');e.style.cssText='color:#ff8b7d;font-weight:700;margin:8px 0';f.after(e)}e.textContent='⚠️ '+msg}
+var t0=window.dvTrip;window.dvTrip=dvTrip=function(){t0();warn(xv('km')>0&&!(xv('mil')>0)?T3('மைலேஜ் போடவில்லை. எரிபொருள் செலவு சேர்க்கப்படவில்லை.','Mileage is missing. Fuel cost is not included.','माइलेज नहीं भरा। ईंधन खर्च शामिल नहीं है।'):'')};
+var j0=window.jwBuy;window.jwBuy=jwBuy=function(){j0();warn(xv('js')>0&&xv('js')>xv('jw')?T3('கல் எடை மொத்த எடையை விட அதிகம். சரிபார்க்கவும்.','Stone weight is more than gross weight. Please check.','पत्थर का वज़न कुल वज़न से अधिक है।'):'')};
+})();
+</script>
 </body>
 </html>
 
