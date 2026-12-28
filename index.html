@@ -5493,23 +5493,14 @@ NV.wfc=function(){
 };
 })();
 </script>
-<script id="un-keep-view">
-(function(){
-var K='nav_view',old=null;
-try{old=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
-function put(){try{localStorage.setItem(K,JSON.stringify({v:view,t:Date.now()}))}catch(e){}}
-var r=render,ready=false;
-render=window.render=function(){r.apply(this,arguments);if(ready)put()};
-document.addEventListener('visibilitychange',put);addEventListener('pagehide',put);
-var touched=false;addEventListener('pointerdown',function(){touched=true},{once:true,capture:true});
-var n=0;
-function back(){
- if(!touched&&view==='home'&&USR&&old&&old.v!=='home'&&old.v!=='sub'&&Date.now()-old.t<18e5){
-  if(allowed(old.v))go(old.v);else if(++n<20){setTimeout(back,300);return}}
- ready=true;put()}
-if(document.readyState==='complete')back();else addEventListener('load',back);
-})();
-</script>
+<style id="un-selected">
+html body button[aria-pressed="true"]:not(#_):not(.dg button),html body .moi .sw.on,html body .scf button.on{background:#ffd54a!important;color:#111!important;border:3px solid #fff!important;box-shadow:0 0 0 3px #f29100!important;opacity:1!important;font-weight:800!important}
+html body button[aria-pressed="true"]:not(#_):not(.dg button) *,html body .moi .sw.on *{color:#111!important}
+html body button[aria-pressed="true"]:not(#_):not(.dg button):not(.chp)::after,html body .moi .sw.on::after,html body .scf button.on::after{content:" ✔";font-weight:900}
+html body .moi #moiIn.sw.on{background:#17a34a!important;color:#fff!important;box-shadow:0 0 0 3px #86efac!important}
+html body .moi #moiOut.sw.on{background:#ea580c!important;color:#fff!important;box-shadow:0 0 0 3px #fdba74!important}
+html body .dg button[aria-pressed="true"]{border:4px solid #ffd54a!important;box-shadow:0 0 0 3px #f29100!important}
+</style>
 </body>
 </html>
 
