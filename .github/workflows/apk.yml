@@ -119,11 +119,16 @@ jobs:
           let alarms = "";
           setInterval(() => {
             try {
-              if (!window.UNAlarm || !window.USR || !window.pushTimes) return;
-              const t = JSON.stringify(window.pushTimes());
+              if (!window.UNAlarm || !window.USR || !window.pushTimes || !window.unWaterTimes) return;
+              const t = JSON.stringify({ r: window.pushTimes(), w: window.unWaterTimes() });
               if (t !== alarms) { window.UNAlarm.sync(t); alarms = t; }
             } catch (e) { console.warn(e); }
           }, 5000);
+          setInterval(() => {
+            try {
+              if (!document.hidden && window.USR && window.UNAlarm && window.UNAlarm.takeWater()) window.unWater();
+            } catch (e) { console.warn(e); }
+          }, 1000);
           EOF
           cat > ../patch.py <<'EOF'
           s = open("index.html", encoding="utf-8").read()
@@ -449,7 +454,15 @@ jobs:
                           a.getSharedPreferences("alarm", Context.MODE_PRIVATE).edit().putString("times", times).apply();
                           schedule(a);
                       }
-                  }, "UNAlarm");
+                  
+                  @JavascriptInterface
+                  public boolean takeWater() {
+                      android.content.SharedPreferences p = a.getSharedPreferences("alarm", Context.MODE_PRIVATE);
+                      if (!p.getBoolean("water_due", false)) return false;
+                      p.edit().putBoolean("water_due", false).apply();
+                      return true;
+                  }
+              }, "UNAlarm");
               }
 
               static void schedule(Context c) {
@@ -459,13 +472,22 @@ jobs:
                           PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
                   am.cancel(ring);
                   long next = 0, now = System.currentTimeMillis();
+                  boolean rem = false, water = false;
+                  android.content.SharedPreferences p = c.getSharedPreferences("alarm", Context.MODE_PRIVATE);
                   try {
-                      JSONArray t = new JSONArray(c.getSharedPreferences("alarm", Context.MODE_PRIVATE).getString("times", "[]"));
-                      for (int i = 0; i < t.length(); i++) {
-                          long v = t.getLong(i);
-                          if (v > now + 1000 && (next == 0 || v < next)) next = v;
+                      org.json.JSONObject o = new org.json.JSONObject(p.getString("times", "{}"));
+                      for (String key : new String[]{"r", "w"}) {
+                          JSONArray t = o.optJSONArray(key);
+                          if (t == null) continue;
+                          for (int i = 0; i < t.length(); i++) {
+                              long v = t.getLong(i);
+                              if (v <= now + 1000 || (next != 0 && v > next)) continue;
+                              if (v != next) { next = v; rem = false; water = false; }
+                              if (key.equals("w")) water = true; else rem = true;
+                          }
                       }
                   } catch (Exception e) { return; }
+                  p.edit().putBoolean("next_rem", rem).putBoolean("next_water", water).apply();
                   if (next == 0) return;
                   PendingIntent open = PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
                   try {
@@ -477,11 +499,18 @@ jobs:
 
               @Override
               public void onReceive(Context c, Intent intent) {
-                  if (RING.equals(intent.getAction())) show(c);
+                  if (RING.equals(intent.getAction())) {
+                      android.content.SharedPreferences p = c.getSharedPreferences("alarm", Context.MODE_PRIVATE);
+                      if (p.getBoolean("next_rem", false)) show(c, false);
+                      if (p.getBoolean("next_water", false)) {
+                          p.edit().putBoolean("water_due", true).apply();
+                          show(c, true);
+                      }
+                  }
                   schedule(c);
               }
 
-              private void show(Context c) {
+              private void show(Context c, boolean water) {
                   NotificationManager m = c.getSystemService(NotificationManager.class);
                   if (Build.VERSION.SDK_INT >= 26) {
                       NotificationChannel ch = new NotificationChannel("reminders", "Reminders", NotificationManager.IMPORTANCE_HIGH);
@@ -493,10 +522,10 @@ jobs:
                   PendingIntent open = PendingIntent.getActivity(c, 0,
                           new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
                           PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-                  m.notify(3, new NotificationCompat.Builder(c, "reminders")
+                  m.notify(water ? 4 : 3, new NotificationCompat.Builder(c, "reminders")
                           .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
                           .setContentTitle("Ungal Nanban")
-                          .setContentText("⏰ நினைவூட்டல் நேரம் · Reminder time")
+                          .setContentText(water ? "💧 தண்ணி குடிக்கற நேரம். இங்க அழுத்துங்க · Drink water" : "⏰ நினைவூட்டல் நேரம் · Reminder time")
                           .setContentIntent(open)
                           .setAutoCancel(true)
                           .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
