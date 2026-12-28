@@ -1420,7 +1420,7 @@ function remDone(id){var a=jg('un_rem');a=a.filter(function(x){if(x.i!==id)retur
 function remDel(id){if(!confirm(T3('நீக்கவா?','Delete?','हटाएँ?')))return;js('un_rem',jg('un_rem').filter(function(x){return x.i!==id}));render()}
 function remSet(n){G2('rn').value=n}
 NV.rem=function(){var a=jg('un_rem').sort(function(x,y){return x.d<y.d?-1:1});
-return '<div>'+[T3('EB பில்','EB bill','बिजली बिल'),T3('கேஸ் புக்கிங்','Gas booking','गैस बुकिंग'),'EMI',T3('ரேஷன்','Ration','राशन'),T3('வாகன இன்சூரன்ஸ்','Vehicle Insurance','वाहन बीमा'),T3('PUC Renewal','PUC Renewal','PUC नवीनीकरण'),T3('Driving Licence Renewal','Driving Licence Renewal','ड्राइविंग लाइसेंस नवीनीकरण'),T3('வாகன சர்வீஸ்','Vehicle Service','वाहन सर्विस')].map(function(n){return '<button type="button" class="chp" onclick="remSet(\''+n+'\')">'+n+'</button>'}).join('')+'</div><form onsubmit="return remAdd()"><div onchange="remType()">'+s2('ry',[['o',T3('📝 மற்றவை','📝 Other','📝 अन्य')],['r',T3('📱 ரீசார்ஜ்','📱 Recharge','📱 रिचार्ज')],['b',T3('🎂 பிறந்தநாள்','🎂 Birthday','🎂 जन्मदिन')],['w',T3('💍 திருமண நாள்','💍 Wedding day','💍 सालगिरह')]],'')+'<div id="rbox" style="display:none">'+s2('rp',[['m',T3('மாதம் (அதே தேதி)','Monthly (same date)','हर महीने')],['28','28'],['56','56'],['84','84'],['365','365'],['c',T3('✏️ நானே போடுகிறேன்','✏️ Custom days','✏️ अपने दिन')]],'')+'<input id="rcd" type="number" min="1" max="3650" style="display:none" placeholder="'+T3('எத்தனை நாள் பிளான்?','Plan days','कितने दिन?')+'"><label for="rbf">'+T3('எத்தனை நாள் முன்னாடி நினைவூட்டணும்?','Remind how many days before?','कितने दिन पहले?')+'</label><input id="rbf" type="number" min="0" max="30" value="2" aria-label="days before" placeholder="'+T3('எத்தனை நாள் முன்னாடி?','Remind days before','कितने दिन पहले?')+'"><input id="ram" type="number" min="0" placeholder="'+T3('தொகை ₹ (விருப்பம்)','Amount ₹ (optional)','रकम ₹')+'"></div></div><p id="rhint" class="mu2"></p><input id="rph" type="tel" style="display:none" placeholder="'+T3('WhatsApp எண் (விருப்பம்)','WhatsApp number (optional)','WhatsApp नंबर')+'">'+inpX('rn','text',T3('எதை நினைவூட்ட வேண்டும்?','Remind me about','क्या याद दिलाएँ?'),'maxlength="60"')+inpX('rd','date',T3('தேதி','Date','तारीख'),'value="'+today()+'"')+inpX('rt','time',T3('நேரம்','Time','समय'),'value="09:00"')+
+return '<div><button class="add" type="button" style="width:100%;margin-bottom:10px" onclick="unWater()">💧 '+T3('தண்ணீர் நினைவூட்டல்','Water reminder','पानी रिमाइंडर')+'</button>'+[T3('EB பில்','EB bill','बिजली बिल'),T3('கேஸ் புக்கிங்','Gas booking','गैस बुकिंग'),'EMI',T3('ரேஷன்','Ration','राशन'),T3('வாகன இன்சூரன்ஸ்','Vehicle Insurance','वाहन बीमा'),T3('PUC Renewal','PUC Renewal','PUC नवीनीकरण'),T3('Driving Licence Renewal','Driving Licence Renewal','ड्राइविंग लाइसेंस नवीनीकरण'),T3('வாகன சர்வீஸ்','Vehicle Service','वाहन सर्विस')].map(function(n){return '<button type="button" class="chp" onclick="remSet(\''+n+'\')">'+n+'</button>'}).join('')+'</div><form onsubmit="return remAdd()"><div onchange="remType()">'+s2('ry',[['o',T3('📝 மற்றவை','📝 Other','📝 अन्य')],['r',T3('📱 ரீசார்ஜ்','📱 Recharge','📱 रिचार्ज')],['b',T3('🎂 பிறந்தநாள்','🎂 Birthday','🎂 जन्मदिन')],['w',T3('💍 திருமண நாள்','💍 Wedding day','💍 सालगिरह')]],'')+'<div id="rbox" style="display:none">'+s2('rp',[['m',T3('மாதம் (அதே தேதி)','Monthly (same date)','हर महीने')],['28','28'],['56','56'],['84','84'],['365','365'],['c',T3('✏️ நானே போடுகிறேன்','✏️ Custom days','✏️ अपने दिन')]],'')+'<input id="rcd" type="number" min="1" max="3650" style="display:none" placeholder="'+T3('எத்தனை நாள் பிளான்?','Plan days','कितने दिन?')+'"><label for="rbf">'+T3('எத்தனை நாள் முன்னாடி நினைவூட்டணும்?','Remind how many days before?','कितने दिन पहले?')+'</label><input id="rbf" type="number" min="0" max="30" value="2" aria-label="days before" placeholder="'+T3('எத்தனை நாள் முன்னாடி?','Remind days before','कितने दिन पहले?')+'"><input id="ram" type="number" min="0" placeholder="'+T3('தொகை ₹ (விருப்பம்)','Amount ₹ (optional)','रकम ₹')+'"></div></div><p id="rhint" class="mu2"></p><input id="rph" type="tel" style="display:none" placeholder="'+T3('WhatsApp எண் (விருப்பம்)','WhatsApp number (optional)','WhatsApp नंबर')+'">'+inpX('rn','text',T3('எதை நினைவூட்ட வேண்டும்?','Remind me about','क्या याद दिलाएँ?'),'maxlength="60"')+inpX('rd','date',T3('தேதி','Date','तारीख'),'value="'+today()+'"')+inpX('rt','time',T3('நேரம்','Time','समय'),'value="09:00"')+
 '<div id="rrbox">'+s2('rr',[['',T3('ஒரு முறை','Once','एक बार')],['m',T3('மாதம்தோறும்','Monthly','हर महीने')],['y',T3('ஆண்டுதோறும்','Yearly','हर साल')]],'')+'</div>'+'<button class="add" type="submit">'+T3('சேர்','Add','जोड़ें')+'</button></form>'+
 a.map(function(x){return '<div class="row"><div class="m"><b>'+esc(x.n)+'</b><span>'+x.d+' ⏰ '+(x.t||'09:00')+(x.am?' · ₹'+esc(x.am):'')+(+x.r?' · '+x.r+' '+T3('நாள்','days','दिन'):'')+'</span><div>'+gcal(x.n,x.d,x.t||'09:00',+x.r?'FREQ=DAILY;INTERVAL='+x.r:x.r==='m'?'FREQ=MONTHLY':x.r==='y'?'FREQ=YEARLY':'')+'</div></div>'+btn('selfWa('+x.i+')',/^(🎂|💍)/.test(x.n)?'💬 '+T3('வாழ்த்து','Wish','बधाई'):'💬')+btn('remDone('+x.i+')','✅')+btn('remDel('+x.i+')','✕')+'</div>'}).join('')+
 '<p class="mu2">'+T3('ஆப் மூடியிருக்கும்போது அலாரம் வர, Calendar-ல் சேர்க்கவும்.','To be alerted while the app is closed, add it to your calendar.','ऐप बंद होने पर अलर्ट के लिए कैलेंडर में जोड़ें।')+'</p>'};
@@ -4537,12 +4537,6 @@ var R=render;render=function(){R.apply(this,arguments);patch()};patch();
 </script>
 <script>
 (function(){
-function tile(){var g=document.querySelector('#app .grid');if(view!=='home'||!g||g.querySelector('[data-es]'))return;var b=document.createElement('button');b.className='tile';b.setAttribute('data-es',1);b.innerHTML='<span class="ic" style="--g:#1597c4">💧</span>'+T3('தண்ணீர்','Water','पानी');b.onclick=function(){unWater()};g.appendChild(b)}
-(window.unT=window.unT||[]).push(tile);var O=render;render=function(){O.apply(this,arguments);tile()};tile();
-})();
-</script>
-<script>
-(function(){
 var $=function(i){return document.getElementById(i)},X=function(a,b){return T3(a,b,b)},tab='si',sip='sip',B;
 var S='width:100%;box-sizing:border-box;padding:12px';
 function f(i,l,t,v,on){return '<label style="display:block;margin:8px 0">'+l+'<input id="'+i+'" type="'+(t||'number')+'" inputmode="decimal" value="'+(v||'')+'" '+(on?'oninput="'+on+'"':'')+' style="'+S+'"></label>'}
@@ -6314,7 +6308,7 @@ new MutationObserver(hint).observe(document.getElementById('app'),{childList:tru
 var HOUR=3600000,GOAL=3000,STEP=250,W={};
 function load(){try{W=JSON.parse(localStorage.getItem('water')||'{}')||{}}catch(e){}
  var n=new Date(),day=n.toDateString();
- if(W.day!==day){var seven=new Date(n);seven.setHours(7,0,0,0);W.day=day;W.ml=0;W.lock=0;W.next=n<seven?+seven:+n+HOUR;save()}
+ if(W.day!==day){var six=new Date(n);six.setHours(6,0,0,0);W.day=day;W.ml=0;W.lock=0;W.off=false;W.next=n<six?+six:+n;save()}
  W.ml=Math.min(GOAL,+W.ml||0)}
 function save(){try{localStorage.setItem('water',JSON.stringify(W))}catch(e){}}
 /* the name saved in Profile; ALL CAPS is changed to Abc so the voice reads it as a word, not letter by letter */
@@ -6332,8 +6326,8 @@ function clock(t){return new Date(t).toLocaleTimeString([],{hour:'numeric',minut
 function tick(){
  if(!window.USR)return;load();
  var now=Date.now(),h=new Date().getHours(),S=window.speechSynthesis;
- if(!W.off&&h>=7&&h<21&&W.ml<GOAL&&now>=W.next&&!(S&&S.speaking)&&!document.getElementById('alm')){
-  W.next=now+HOUR;save();say(line());if(window.toast)toast('💧 '+(who()?who()+', ':'')+line())}
+ if(!W.off&&h>=6&&h<21&&W.ml<GOAL&&now>=W.next&&!(S&&S.speaking)&&!document.getElementById('alm')){
+  W.next=now+HOUR;save();if(!document.getElementById('unQP'))unWater();say(line());if(window.toast)toast('💧 '+(who()?who()+', ':'')+line())}
  paint()}
 function paint(){
  var d=document.getElementById('unWtr');if(!d||d.style.display==='none')return;
@@ -6344,7 +6338,7 @@ function paint(){
  bot.setAttribute('class',happy?'happy':'cry');f.setAttribute('y',230-h);f.setAttribute('height',h);
  var m=(happy?'😄 '+T3('நன்றி! நான் சந்தோஷமா இருக்கேன்','Thank you! I am happy','धन्यवाद! मैं खुश हूँ'):'😢 '+T3('தண்ணீர் குடிங்க, ப்ளீஸ்!','Please drink water!','कृपया पानी पिएँ!'))+' · ⭐ '+(W.ml/STEP*10)+' '+T3('புள்ளிகள்','points','अंक'),md=d.querySelector('[data-mood]');if(md.textContent!==m)md.textContent=m;
  d.querySelector('[data-amt]').textContent=(W.ml/1000).toFixed(2)+' / 3 '+T3('லிட்டர்','litres','लीटर');
- d.querySelector('[data-next]').textContent=done?T3('இன்றைய இலக்கு முடிந்தது!','Today\'s target is complete!','आज का लक्ष्य पूरा!'):W.off?T3('குரல் நினைவூட்டல் OFF','Voice reminder is OFF','आवाज़ बंद है'):T3('அடுத்த குரல்: ','Next voice: ','अगली आवाज़: ')+(new Date().getHours()>=21||new Date(W.next).getHours()>=21?T3('காலை 7 மணி','7 AM','सुबह 7'):clock(Math.max(W.next,now)));
+ d.querySelector('[data-next]').textContent=done?T3('இன்றைய இலக்கு முடிந்தது!','Today\'s target is complete!','आज का लक्ष्य पूरा!'):W.off?T3('குரல் நினைவூட்டல் OFF','Voice reminder is OFF','आवाज़ बंद है'):T3('அடுத்த குரல்: ','Next voice: ','अगली आवाज़: ')+(new Date().getHours()>=21||new Date(W.next).getHours()>=21?T3('காலை 6 மணி','6 AM','सुबह 6'):clock(Math.max(W.next,now)));
  d.querySelector('[data-onoff]').textContent=W.off?'🔔 '+T3('நினைவூட்டலை ON செய்','Turn reminder ON','रिमाइंडर चालू करें'):'🔕 '+T3('நினைவூட்டலை OFF செய்','Turn reminder OFF','रिमाइंडर बंद करें');
 }
 function ics(){
@@ -6355,6 +6349,11 @@ function ics(){
  o.push('END:VCALENDAR');
  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([o.join('\r\n')],{type:'text/calendar'}));a.download='water-reminder.ics';document.body.appendChild(a);a.click();a.remove();
 }
+/* alarm times for the APK: rest of today, then 6 AM to 8 PM for a week */
+window.unWaterTimes=function(){load();var o=[],n=new Date(),now=Date.now(),today=n.toDateString(),t,i,h;
+ if(!W.off&&W.ml<GOAL)for(t=W.next;new Date(t).toDateString()===today&&new Date(t).getHours()<21;t+=HOUR)if(t>now&&new Date(t).getHours()>=6)o.push(t);
+ for(i=1;i<7;i++)for(h=6;h<21;h++)o.push(new Date(n.getFullYear(),n.getMonth(),n.getDate()+i,h).getTime());
+ return o};
 window.unWater=function(){load();
  var d=document.getElementById('unWtr');
  if(!d){d=document.createElement('div');d.id='unWtr';d.style.cssText='position:fixed;inset:0;z-index:99999;background:#eef7fa;color:#0b3442;overflow:auto;text-align:center';document.body.appendChild(d)}
@@ -6365,11 +6364,11 @@ window.unWater=function(){load();
  +'<button data-drink '+B.replace('background:#fff;color:#0b3442','background:#1597c4;color:#fff;font-weight:700')+'></button>'
  +'<button data-onoff '+B+'></button><button data-test '+B+'>🔊 '+T3('குரலைக் கேட்டுப் பார்','Test the voice','आवाज़ सुनें')+'</button>'
  +'<button data-cal '+B+'>📅 '+T3('Calendar-ல் சேர்','Add to calendar','कैलेंडर में जोड़ें')+'</button>'
- +'<p style="font-size:.85rem">'+T3('காலை 7 முதல் இரவு 9 வரை, மணிக்கு ஒரு முறை. App திறந்திருக்கும்போது மட்டும் குரல் வரும். App மூடியிருக்கும்போது நினைவூட்ட Calendar-ல் சேர்க்கவும்.','7 AM to 9 PM, once an hour. Voice works only while the app is open. Add to calendar for reminders when it is closed.','सुबह 7 से रात 9 तक, घंटे में एक बार। आवाज़ सिर्फ ऐप खुला होने पर। बंद होने पर याद के लिए कैलेंडर में जोड़ें।')+'</p></div>';
+ +'<p style="font-size:.85rem">'+T3('காலை 6 முதல் இரவு 9 வரை, மணிக்கு ஒரு முறை. App திறந்திருக்கும்போது குரல் வரும். APK-ல phone lock-ல இருந்தா notification வரும்.','6 AM to 9 PM, once an hour. Voice plays while the app is open. The APK sends a notification when the phone is locked.','सुबह 6 से रात 9 तक, घंटे में एक बार। आवाज़ सिर्फ ऐप खुला होने पर। बंद होने पर याद के लिए कैलेंडर में जोड़ें।')+'</p></div>';
  d.style.display='block';
  d.onclick=function(e){var b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-back'))d.style.display='none';
-  else if(b.hasAttribute('data-drink')){load();if(Date.now()<W.lock||W.ml>=GOAL)return;W.ml+=STEP;W.lock=W.next=Date.now()+HOUR;save();if(window.speechSynthesis)speechSynthesis.cancel();paint()}
+  else if(b.hasAttribute('data-drink')){load();if(Date.now()<W.lock||W.ml>=GOAL)return;W.ml+=STEP;W.lock=W.next=Date.now()+HOUR;save();if(window.speechSynthesis)speechSynthesis.cancel();paint();setTimeout(function(){d.style.display='none'},2000)}
   else if(b.hasAttribute('data-onoff')){load();W.off=!W.off;if(W.off){if(window.speechSynthesis)speechSynthesis.cancel()}else W.next=Date.now()+HOUR;save();paint()}
   else if(b.hasAttribute('data-test'))say(line());
   else if(b.hasAttribute('data-cal'))ics()};
