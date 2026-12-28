@@ -578,12 +578,11 @@ jobs:
                       public void speak(final String id, final String text, final String lang, final float rate) {
                           a.runOnUiThread(() -> {
                               Runnable r = () -> {
-                                  int found = tts.setLanguage(Locale.forLanguageTag(lang));
+                                  tts.setLanguage(Locale.forLanguageTag(lang));
                                   tts.setSpeechRate(rate);
-                                  int sent = tts.speak(text, TextToSpeech.QUEUE_ADD, null, id);
-                          note(a, "Voice " + lang + " / language " + found + " / speak " + sent);
+                                  tts.speak(text, TextToSpeech.QUEUE_ADD, null, id);
                               };
-                              if (ready) r.run(); else { waiting.add(r); note(a, "Voice engine innum ready illa"); }
+                              if (ready) r.run(); else waiting.add(r);
                           });
                       }
 
@@ -607,6 +606,11 @@ jobs:
               }
           }
           EOF
+
+      - name: Set version
+        working-directory: ${{ runner.temp }}/app/android
+        run: |
+          sed -i "s/versionCode 1$/versionCode $((100 + GITHUB_RUN_NUMBER))/; s/versionName \"1.0\"/versionName \"1.$GITHUB_RUN_NUMBER\"/" app/build.gradle
 
       - name: Build
         working-directory: ${{ runner.temp }}/app/android
