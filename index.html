@@ -3740,7 +3740,6 @@ function head_(){return ['S. No',L('தேதி','Date'),L('விசேஷம�
 function legend(){return [['moidue',L('சிவப்பு: நாம செய்யணும்','Red: we have to give')],['moisame',L('பச்சை: சமமா செஞ்சாச்சு','Green: settled')],['moimore',L('மஞ்சள்: புதுநடை, அவங்க செய்யணும்','Yellow: they have to give')]]}
 function cells(p,x,i){var r=x.r;return [i,r.d.split('-').reverse().join('-'),r.e||'',r.n,r.t==='in'?fmt(+r.a):'',r.t==='out'?fmt(+r.a):'',fmt(x.old),fmt(x.neu),x.bal,r.g||'',x.gbal,r.ph||'']}
 function totals(v){return [[L('நாம செய்தது','We gave'),v.tout],[L('அவங்க செய்தது','They gave'),v.tin],[L('நாம செய்த புதுநடை','Our new moi'),v.nout],[L('அவங்க செய்த புதுநடை','Their new moi'),v.nin],[L('நாம இன்னும் செய்ய வேண்டியது','We still have to give'),v.due]].map(function(x){return x[0]+': ₹'+r2(x[1]).toLocaleString('en-IN')}).concat(v.gdue?[L('இன்னும் செய்ய வேண்டிய தங்கம்','Gold still to give')+': '+gtxt(v.gdue)]:[])}
-function dues(v){return v.people.filter(function(p){return p.state==='moidue'}).map(function(p){return p.n+' – '+v.name+' : '+[p.due?'₹'+p.due.toLocaleString('en-IN'):'',p.gdue?gtxt(p.gdue):''].filter(Boolean).join(' + ')})}
 function el(tag,text,cls){var e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
 /* one section per village; edit = screen (buttons), otherwise print */
 function section(v,edit){
@@ -3757,7 +3756,6 @@ function section(v,edit){
    ed.onclick=function(){moiEdit(x.r.id)};del.onclick=function(){moiDel(x.r.id)};tr.insertCell(0).append(ed,del)}
  })});
  var foot=el('div',null,'vsum');totals(v).forEach(function(x){foot.appendChild(el('p',x))});
- dues(v).forEach(function(x){foot.appendChild(el('p','⏳ '+x,'moidue'))});
  var wrap=el('div',null,'vwrap');wrap.appendChild(t);s.append(wrap,foot);return s;
 }
 function sheet(){
@@ -3786,7 +3784,7 @@ function xlsx(){
   var base=v.name.replace(/[\[\]:*?\/\\']/g,' ').slice(0,28)||'Sheet',name=base,n=1;while(used[name.toLowerCase()])name=base+' '+(++n);used[name.toLowerCase()]=1;
   var rows=[{c:[v.name],s:0}].concat(legend().map(function(l){return {c:['',l[1]],at:1,s:l[0]==='moidue'?1:l[0]==='moisame'?2:3}}),[{c:head_(),s:0}]),i=0;
   v.people.forEach(function(p){p.rows.forEach(function(row){if(row.r.x)return;var c=cells(p,row,++i);[4,5,6,7].forEach(function(k){if(c[k]!=='')c[k]=+String(c[k]).replace(/,/g,'')});rows.push({c:c,s:p.state==='moidue'?1:p.state==='moisame'?2:p.state==='moimore'?3:0,at:3})})});
-  rows.push({c:[],s:0});totals(v).forEach(function(t){rows.push({c:['','',t],s:0})});dues(v).forEach(function(t){rows.push({c:['','',t],s:1,at:2})});
+  rows.push({c:[],s:0});totals(v).forEach(function(t){rows.push({c:['','',t],s:0})});
   var xml=rows.map(function(r,i){return '<row r="'+(i+1)+'">'+r.c.map(function(val,k){var ref=String.fromCharCode(65+k)+(i+1),st=r.at===k&&r.s?' s="'+r.s+'"':'';return typeof val==='number'?'<c r="'+ref+'"'+st+'><v>'+val+'</v></c>':'<c r="'+ref+'"'+st+' t="inlineStr"><is><t>'+x(val)+'</t></is></c>'}).join('')+'</row>'}).join('');
   return {name:name,xml:H+'<worksheet xmlns="'+M+'spreadsheetml/2006/main"><cols><col min="1" max="1" width="6" customWidth="1"/><col min="2" max="12" width="16" customWidth="1"/></cols><sheetData>'+xml+'</sheetData></worksheet>'};
  });
@@ -3816,7 +3814,7 @@ function pdf(){
  model().forEach(function(v){
   page(v,true);var i=0;
   v.people.forEach(function(p){p.rows.forEach(function(row){if(row.r.x)return;if(y+44>H-30)page(v,true);line(cells(p,row,++i),false,p.state)})});
-  y+=20;totals(v).map(function(t){return [t,'#111']}).concat(dues(v).map(function(t){return ['⏳ '+t,RED]})).forEach(function(t){if(y+40>H-30)page(v,false);g.fillStyle=t[1];g.font='bold 28px sans-serif';g.fillText(t[0],24,y+28,W-48);y+=40});
+  y+=20;totals(v).map(function(t){return [t,'#111']}).forEach(function(t){if(y+40>H-30)page(v,false);g.fillStyle=t[1];g.font='bold 28px sans-serif';g.fillText(t[0],24,y+28,W-48);y+=40});
  });
  end();
  var out='%PDF-1.4\n',off=[],n=0;
