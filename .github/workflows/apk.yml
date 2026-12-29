@@ -607,6 +607,103 @@ jobs:
           }
           EOF
 
+      - name: Add fingerprint and lock screen call
+        working-directory: ${{ runner.temp }}/app
+        run: |
+          J=android/app/src/main/java/com/ungalnanban/app
+          printf '\ndependencies {\n    implementation "androidx.biometric:biometric:1.1.0"\n}\n' >> android/app/build.gradle
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+          cat > "$J/NanbanBio.java" <<'EOF'
+          package com.ungalnanban.app;
+
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebView;
+          import androidx.biometric.BiometricManager;
+          import androidx.biometric.BiometricPrompt;
+          import androidx.core.content.ContextCompat;
+          import androidx.fragment.app.FragmentActivity;
+
+          public class NanbanBio {
+              private static final int KIND = BiometricManager.Authenticators.BIOMETRIC_WEAK;
+
+              static void setup(final FragmentActivity a, final WebView web) {
+                  web.addJavascriptInterface(new Object() {
+                      @JavascriptInterface
+                      public boolean ok() {
+                          return BiometricManager.from(a).canAuthenticate(KIND) == BiometricManager.BIOMETRIC_SUCCESS;
+                      }
+
+                      @JavascriptInterface
+                      public void auth() {
+                          a.runOnUiThread(() -> {
+                              BiometricPrompt p = new BiometricPrompt(a, ContextCompat.getMainExecutor(a),
+                                      new BiometricPrompt.AuthenticationCallback() {
+                                          @Override
+                                          public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult r) { done(web, true); }
+                                          @Override
+                                          public void onAuthenticationError(int code, CharSequence text) { done(web, false); }
+                                      });
+                              p.authenticate(new BiometricPrompt.PromptInfo.Builder()
+                                      .setTitle("Ungal Nanban")
+                                      .setNegativeButtonText("PIN / Password")
+                                      .setAllowedAuthenticators(KIND)
+                                      .build());
+                          });
+                      }
+                  }, "UNBio");
+              }
+
+              private static void done(WebView web, boolean ok) {
+                  web.evaluateJavascript("window.UNBioDone&&window.UNBioDone(" + ok + ")", null);
+              }
+          }
+          EOF
+          cat > ../patch-call.py <<'EOF'
+          J = "android/app/src/main/java/com/ungalnanban/app/"
+          def patch(name, old, new):
+              s = open(J + name, encoding="utf-8").read()
+              if s.count(old) != 1:
+                  raise SystemExit(name + " changed, not found once: " + old)
+              open(J + name, "w", encoding="utf-8").write(s.replace(old, new))
+          M = "MainActivity.java"
+          patch(M, "import android.content.Context;", "import android.content.Context;\nimport android.content.Intent;")
+          patch(M, "NanbanPush.setup(this, web);", "NanbanPush.setup(this, web);\n        NanbanBio.setup(this, web);\n        lockScreenCall(getIntent());")
+          patch(M, "    static boolean visible;", """    private void lockScreenCall(Intent i) {
+                  if (Build.VERSION.SDK_INT >= 27 && i != null && i.getBooleanExtra("call", false)) {
+                      setShowWhenLocked(true);
+                      setTurnScreenOn(true);
+                  }
+              }
+
+              @Override
+              protected void onNewIntent(Intent i) {
+                  super.onNewIntent(i);
+                  lockScreenCall(i);
+              }
+
+              @Override
+              public void onStop() {
+                  if (Build.VERSION.SDK_INT >= 27) {
+                      setShowWhenLocked(false);
+                      setTurnScreenOn(false);
+                  }
+                  super.onStop();
+              }
+
+              static boolean visible;""")
+          patch("NanbanMessaging.java", "if (call) b.setCategory(NotificationCompat.CATEGORY_CALL).setTimeoutAfter(45000);",
+                """if (call) {
+                      PendingIntent ringing = PendingIntent.getActivity(this, 1,
+                              new Intent(this, MainActivity.class).putExtra("call", true).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                              PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                      b.setCategory(NotificationCompat.CATEGORY_CALL).setTimeoutAfter(45000)
+                              .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                              .setContentIntent(ringing)
+                              .setFullScreenIntent(ringing, true);
+                  }""")
+          EOF
+          python3 ../patch-call.py
+
       - name: Set version
         working-directory: ${{ runner.temp }}/app/android
         run: |
