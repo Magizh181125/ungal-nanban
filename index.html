@@ -6522,3 +6522,22 @@ var s='style="width:100%;margin:6px 0;padding:14px;border:0;border-radius:12px;c
 return h.replace('</h2>','</h2><button type="button" '+s+'#c2410c" onclick="unSamayal(\'f\')">🍛 விசேஷ சமையல் கணக்கு</button><button type="button" '+s+'#2b8a3e" onclick="unSamayal(\'h\')">🛒 வாரச் சமையல் கணக்கு</button>')};
 })();
 </script>
+<script>
+/* உங்கள் நண்பன் AI chat */
+(function(){
+var AI_URL='https://nanban-ai.vangaenglishpesalam80.workers.dev'; /* <-- உங்கள் AI Worker முகவரியை இங்கே ஒட்டவும் */
+var H=[],busy=false;
+function draw(){var box=document.getElementById('aibox');if(!box)return;box.textContent='';
+H.forEach(function(m){var d=document.createElement('div');d.textContent=m.content;
+d.style.cssText='white-space:pre-wrap;padding:10px 12px;margin:6px 0;border-radius:12px;color:#14213D;background:'+(m.role==='user'?'#d0ebff;margin-left:40px':'#fff;margin-right:24px');box.appendChild(d)});
+if(busy){var w=document.createElement('p');w.className='empty';w.textContent='⏳ யோசிக்கிறேன்...';box.appendChild(w)}}
+window.aiAsk=function(){var i=document.getElementById('aiq'),q=i.value.trim();if(!q||busy)return false;
+if(!AI_URL){alert('AI Worker முகவரி இன்னும் சேர்க்கப்படவில்லை');return false}
+H.push({role:'user',content:q});i.value='';busy=true;draw();
+fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:H.slice(-7)})})
+.then(function(r){return r.json()}).then(function(d){if(!d.answer)throw 0;H.push({role:'assistant',content:d.answer})})
+.catch(function(){H.pop();i.value=q;alert('பதில் கிடைக்கவில்லை. இணையத்தைப் பார்த்து மீண்டும் முயற்சிக்கவும்.')})
+.then(function(){busy=false;draw()});return false};
+NV.aix=function(){setTimeout(draw,0);return '<h3>🤖 Nanban AI</h3><p class="empty">எதைப் பற்றியும் கேளுங்கள். AI பதில் தவறாக இருக்கலாம். Aadhaar, OTP, வங்கி எண்களைப் பகிர வேண்டாம்.</p><div id="aibox"></div><form onsubmit="return aiAsk()"><input id="aiq" type="text" maxlength="1000" placeholder="உங்கள் கேள்வி..." style="width:100%;box-sizing:border-box"><button type="submit" class="add" style="width:100%;margin-top:8px">கேள்</button></form>'};
+})();
+</script>
