@@ -130,20 +130,7 @@ html,body{width:100%;min-width:0;overflow-x:hidden}*{box-sizing:border-box}#app{
 
 
 <style>#bv td,#bv td *{white-space:normal!important;overflow-wrap:anywhere}</style>
-<style>#unBoot~#app,#unBoot~#unBottomNav{display:none!important}</style>
-<style id="un-visual-refresh">
-/* Colors and surface appearance only; original layout, spacing, content and navigation remain unchanged. */
-:root{--bg:#071b18!important;--card:rgba(20,45,38,.92)!important;--ink:#f3fff7!important;--mute:#b8cec1!important;--line:rgba(185,235,202,.20)!important;--accent:#72e0a0!important;--accent-ink:#082318!important;--good:#72e0a0!important;--bad:#ff8d86!important;--head:#103329!important;--head-ink:#f6fff8!important;color-scheme:dark}
-html,body{background:linear-gradient(145deg,#061915 0%,#0b3026 52%,#071b18 100%)!important;color:#f3fff7!important}body{background-attachment:fixed!important}#app{color:#f3fff7!important}
-#app :is(header,.tile,.card,.panel,.box,.section,.cd,.row,form,.mnu,.accs,.pcd,.square-panel,.land-entry,.land-report,.land-result-card,.un-cook-panel,.un-local-wrap,.un-known,.un-city-card,.un-food-card,.un-food-item,.recipe-card,.dish-card,details,summary,.modal-content,.popup,.sheet,.stat-card,.feature-card){background-color:rgba(20,45,38,.90)!important;color:#f3fff7!important;border-color:rgba(185,235,202,.20)!important;box-shadow:0 8px 24px rgba(0,0,0,.20),inset 0 1px rgba(255,255,255,.045)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-#app :is(h1,h2,h3,h4,h5,p,label,small,span,strong,b,li,a){color:inherit}
-#app :is(.tile.main,.add,a.add,.go,.primary,.btn-primary){background:linear-gradient(135deg,#65d994,#238b60)!important;color:#062116!important;border-color:rgba(170,255,199,.32)!important}
-#app button{border-color:rgba(185,235,202,.22)}#app :is(input,select,textarea){background:rgba(5,22,18,.78)!important;color:#f3fff7!important;border-color:rgba(185,235,202,.24)!important}
-#app :is(input,textarea)::placeholder{color:#a9c2b3!important}#app a{color:#9aefb7}#app :is(.un-city-art,.un-food-art){background:linear-gradient(135deg,#164b38,#287b56)!important}
-#app .toast{background:#d9ffe6!important;color:#082318!important}#unBottomNav{background:rgba(5,22,18,.94)!important;border-color:rgba(185,235,202,.20)!important;box-shadow:0 -8px 28px rgba(0,0,0,.25)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-@media print{html,body{background:#fff!important;color:#14213d!important}}
-</style>
-</head>
+<style>#unBoot~#app,#unBoot~#unBottomNav{display:none!important}</style></head>
 <body>
 <div id="unBoot" style="position:fixed;inset:0;z-index:2147483647;background:#030a1f"></div>
 <script>window.unBootOff=function(){var b=document.getElementById('unBoot');if(!b)return;b.id='unBootX';b.style.transition='opacity .25s';b.style.pointerEvents='none';b.style.opacity='0';setTimeout(function(){b.remove()},260)};setTimeout(unBootOff,12000)</script>
@@ -1829,7 +1816,88 @@ window.ocrRun=async function(){
 };
 window.ocrCopy=function(){var e=G2('ocrResult');if(e&&navigator.clipboard)navigator.clipboard.writeText(e.value).then(function(){toast('Copied')}).catch(function(){e.select();document.execCommand('copy')});else if(e){e.select();document.execCommand('copy')}};
 window.ocrDownloadText=function(){var e=G2('ocrResult');if(!e||!e.value.trim()){toast('Recognize text first');return}downloadBlob(new Blob([e.value],{type:'text/plain;charset=utf-8'}),'UngalNanban-Image-Text.txt')};
-window.ocrToPdf=function(){var e=G2('ocrResult'),txt=e&&e.value.trim();if(!txt){toast('Recognize text first');return}var w=window.open('','_blank');if(!w){toast('Allow pop-ups to create PDF');return}var safe=String(txt).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]});w.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Image to Text</title><style>body{font-family:Arial,sans-serif;padding:28px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}@page{size:A4;margin:18mm}</style></head><body><h2>Ungal Nanban - Image to Text</h2>'+safe+'</body></html>');w.document.close();w.focus();setTimeout(function(){unDocPrint2(w)},500)};
+window.ocrToPdf=function(){var e=G2('ocrResult'),txt=e&&e.value.trim();if(!txt){toast('Recognize text first');return}var w=window.open('','_blank');if(!w){toast('Allow pop-ups to create PDF');return}var safe=String(txt).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]});w.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Image to Text</title><style>body{font-family:Arial,sans-serif;padding:28px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}@page{size:A4;margin:18mm}</style>
+<style id="un-green-premium-final">
+/* Theme-only override: preserve all existing markup, layout, dimensions and behavior. */
+@media screen {
+ html:root,html:root[data-theme]{
+  --bg:#061b15 !important;--card:rgba(7,57,35,.76) !important;
+  --ink:#f3fff5 !important;--mute:#c0ddc8 !important;
+  --line:rgba(175,255,196,.30) !important;--head:transparent !important;
+  --head-ink:#f5fff5 !important;--accent:#d8ef00 !important;
+  --accent-ink:#102514 !important;--good:#70ed83 !important;
+  --bad:#ff9a86 !important;--un-nav-bg:rgba(3,28,19,.96) !important;
+  --un-nav-active: #e5ff83 !important;color-scheme:dark !important;
+ }
+ html,html body,html body.drw,html body.un-home,html:root[data-theme] body.drw{
+  background:radial-gradient(115% 70% at 80% 8%,#0a9b4c 0%,#075d31 34%,#073b27 62%,#03170f 100%) fixed !important;
+  color:#f3fff5 !important;min-height:100vh;
+ }
+ html body #app{color:#f3fff5 !important}
+ html body #app header,html body.un-home #app header{
+  background:linear-gradient(135deg,rgba(17,126,63,.42),rgba(4,55,33,.20)) !important;
+  border:1px solid rgba(176,255,197,.25) !important;
+  border-radius:22px !important;box-shadow:0 12px 32px rgba(0,0,0,.20),inset 0 1px rgba(255,255,255,.12) !important;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#f7fff7 !important;
+ }
+ html body #app header h1{color:#e8ff65 !important;text-shadow:0 2px 12px rgba(0,0,0,.22)}
+ html body #app header p{color:#e4f8e8 !important}
+ html body .dots{background:rgba(255,255,255,.15) !important;border:1px solid rgba(255,255,255,.24) !important;color:#fff !important;box-shadow:0 5px 18px rgba(0,0,0,.16)}
+ html body .lang button{background:rgba(255,255,255,.09) !important;color:#f3fff5 !important;border:1px solid rgba(198,255,210,.32) !important;backdrop-filter:blur(10px)}
+ html body .lang button[aria-pressed="true"]{background:linear-gradient(135deg,#eaff43,#b8df00) !important;color:#102514 !important;border-color:#f4ff9a !important;box-shadow:0 0 18px rgba(219,255,55,.38) !important}
+ /* Login / registration glass panel */
+ html body #app form.lgf{
+  background:linear-gradient(145deg,rgba(15,130,64,.52),rgba(3,49,30,.72)) !important;
+  color:#f4fff5 !important;border:1px solid rgba(183,255,199,.52) !important;
+  border-radius:24px !important;box-shadow:0 16px 42px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.20),0 0 22px rgba(66,255,126,.10) !important;
+  padding:18px !important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+ }
+ html body #app form.lgf h2,html body #app form.lgf p,html body #app form.lgf label{color:#f4fff5 !important}
+ html body #app form.lgf .mu{color:#d2ead9 !important}
+ html body #app input:not([type=range]):not([type=checkbox]):not([type=radio]),
+ html body #app select,html body #app textarea{
+  background:rgba(1,39,23,.66) !important;color:#f6fff7 !important;
+  border:1px solid rgba(135,255,169,.48) !important;border-radius:15px !important;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.15) !important;
+ }
+ html body #app input::placeholder,html body #app textarea::placeholder{color:#c0d8c7 !important;opacity:1}
+ html body #app .add,html body #app #unBar button{
+  background:linear-gradient(105deg,#8df52d,#19bd48 52%,#08a65a) !important;
+  color:#062411 !important;border:1px solid rgba(226,255,178,.62) !important;
+  border-radius:999px !important;box-shadow:0 6px 20px rgba(23,222,83,.24),inset 0 1px rgba(255,255,255,.32) !important;
+ }
+ html body #app .lgf .lnk{color:#efffe9 !important}
+ html body #app .tile,html body .un-profile-card,html body .un-saved-list button,
+ html body #app .row,html body #app form:not(.lgf),html body #app .cd,
+ html body #app .panel,html body #app .card,html body #app details,
+ html body #app .un-cook-panel,html body #app .un-food-card,html body #app .un-city-card{
+  background:linear-gradient(145deg,rgba(19,113,61,.42),rgba(3,47,31,.66)) !important;
+  color:#f3fff5 !important;border:1px solid rgba(176,255,196,.26) !important;
+  box-shadow:0 8px 24px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.08) !important;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+ }
+ html body #app :is(h1,h2,h3,h4,p,label,small,span,strong,b,li){color:inherit}
+ html body #app .chp{color:#eaffd8 !important}
+ html body #unBottomNav{background:rgba(2,28,18,.94) !important;border-color:rgba(181,255,201,.24) !important;box-shadow:0 -8px 28px rgba(0,0,0,.25) !important;backdrop-filter:blur(18px)}
+ html body #unBottomNav button,html body #unBottomNav button span,html body #unBottomNav button small,html body #unBottomNav button b{color:#d5f0dc !important}
+ html body #unBottomNav button.active{background:rgba(139,255,166,.18) !important;color:#f1ff91 !important}
+ html body .total{background:rgba(255,255,255,.12) !important;color:#f4fff5 !important;border:1px solid rgba(255,255,255,.16) !important}
+}
+</style>
+
+<style id="un-visual-refresh">
+/* Colors and surface appearance only; original layout, spacing, content and navigation remain unchanged. */
+:root{--bg:#071b18!important;--card:rgba(20,45,38,.92)!important;--ink:#f3fff7!important;--mute:#b8cec1!important;--line:rgba(185,235,202,.20)!important;--accent:#72e0a0!important;--accent-ink:#082318!important;--good:#72e0a0!important;--bad:#ff8d86!important;--head:#103329!important;--head-ink:#f6fff8!important;color-scheme:dark}
+html,body{background:linear-gradient(145deg,#061915 0%,#0b3026 52%,#071b18 100%)!important;color:#f3fff7!important}body{background-attachment:fixed!important}#app{color:#f3fff7!important}
+#app :is(header,.tile,.card,.panel,.box,.section,.cd,.row,form,.mnu,.accs,.pcd,.square-panel,.land-entry,.land-report,.land-result-card,.un-cook-panel,.un-local-wrap,.un-known,.un-city-card,.un-food-card,.un-food-item,.recipe-card,.dish-card,details,summary,.modal-content,.popup,.sheet,.stat-card,.feature-card){background-color:rgba(20,45,38,.90)!important;color:#f3fff7!important;border-color:rgba(185,235,202,.20)!important;box-shadow:0 8px 24px rgba(0,0,0,.20),inset 0 1px rgba(255,255,255,.045)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#app :is(h1,h2,h3,h4,h5,p,label,small,span,strong,b,li,a){color:inherit}
+#app :is(.tile.main,.add,a.add,.go,.primary,.btn-primary){background:linear-gradient(135deg,#65d994,#238b60)!important;color:#062116!important;border-color:rgba(170,255,199,.32)!important}
+#app button{border-color:rgba(185,235,202,.22)}#app :is(input,select,textarea){background:rgba(5,22,18,.78)!important;color:#f3fff7!important;border-color:rgba(185,235,202,.24)!important}
+#app :is(input,textarea)::placeholder{color:#a9c2b3!important}#app a{color:#9aefb7}#app :is(.un-city-art,.un-food-art){background:linear-gradient(135deg,#164b38,#287b56)!important}
+#app .toast{background:#d9ffe6!important;color:#082318!important}#unBottomNav{background:rgba(5,22,18,.94)!important;border-color:rgba(185,235,202,.20)!important;box-shadow:0 -8px 28px rgba(0,0,0,.25)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+@media print{html,body{background:#fff!important;color:#14213d!important}}
+</style>
+</head><body><h2>Ungal Nanban - Image to Text</h2>'+safe+'</body></html>');w.document.close();w.focus();setTimeout(function(){unDocPrint2(w)},500)};
 
 NV.qrx=function(){
  return '<p class="empty">'+say('QR Code உருவாக்கவும் அல்லது Camera மூலம் Scan செய்யவும்.','Generate a QR code or scan with camera.','QR कोड बनाएं या कैमरे से स्कैन करें।')+'</p>'+
@@ -5605,6 +5673,41 @@ var extraTips=[
  ['பருப்பை வேகவைக்கும் முன் நன்றாகக் கழுவி ஊறவைத்தால் சீராக வேகும்.','Rinse and soak lentils before cooking for more even cooking.','दाल को पकाने से पहले धोकर भिगोने से वह समान रूप से पकती है।'],
  ['பச்சை மிளகாயை நீளவாக்கில் கீறி வைத்தால் தாளிப்பில் சுவை நன்றாக வெளிவரும்.','Slit green chillies lengthwise to release more flavour in tempering.','हरी मिर्च को लंबाई में चीरा लगाने से तड़के में स्वाद बेहतर निकलता है।']
 ];
+
+extraTips.push(
+ ['அரிசியை சமைப்பதற்கு முன் இரண்டு அல்லது மூன்று முறை மெதுவாகக் கழுவினால் அதிகப்படியான மாவுச்சத்து நீங்கும்.','Rinse rice gently two or three times before cooking to remove excess surface starch.','चावल पकाने से पहले दो-तीन बार हल्के हाथ से धोने से ऊपर का अतिरिक्त स्टार्च निकलता है।'],
+ ['கீரையை அதிக நேரம் வேகவைக்காமல் குறைந்த நேரம் மூடி வேகவைத்தால் நிறமும் சுவையும் காக்கப்படும்.','Cook leafy greens briefly with the lid on to help retain their colour and flavour.','हरी पत्तेदार सब्ज़ियों को ढककर कम समय पकाएं, इससे रंग और स्वाद बेहतर रहता है।'],
+ ['தக்காளியின் புளிப்பைக் குறைக்க சிறிதளவு வெல்லம் சேர்த்து சுவையைச் சமநிலைப்படுத்தலாம்.','Balance the sharpness of tomatoes with a small amount of jaggery.','टमाटर का खट्टापन संतुलित करने के लिए थोड़ा गुड़ डाल सकते हैं।'],
+ ['சப்பாத்தி மாவை பிசைந்த பிறகு ஈரத்துணியால் மூடி சிறிது நேரம் ஓய்வெடுக்க விடுங்கள்.','Cover chapati dough with a damp cloth and let it rest before rolling.','चपाती का आटा गूंथने के बाद गीले कपड़े से ढककर कुछ देर रख दें।'],
+ ['இட்லி மாவை புளிக்க வைக்கும் பாத்திரத்தில் போதிய காலியிடம் விடுங்கள்; மாவு பொங்கி வெளியேறாது.','Leave enough headroom in the vessel while fermenting idli batter so it does not overflow.','इडली के घोल को खमीर उठाने के लिए बर्तन में पर्याप्त खाली जगह रखें।'],
+ ['தோசைக்கல்லை மிக அதிகமாகச் சூடாக்காமல் மிதமான சூட்டில் வைத்தால் தோசை சமமாக வெந்து வரும்.','Keep the dosa pan at medium heat so the dosa cooks evenly without browning too quickly.','डोसा तवे को मध्यम आंच पर रखें ताकि डोसा समान रूप से पके।'],
+ ['பருப்பு வெந்த பிறகே புளி அல்லது எலுமிச்சைச் சாறு சேர்த்தால் பருப்பு மென்மையாக வேகும்.','Add tamarind or lemon after lentils soften; acidic ingredients can slow softening.','दाल नरम पकने के बाद ही इमली या नींबू डालें।'],
+ ['பூண்டு மற்றும் வெங்காயத்தை ஒரே அளவில் நறுக்கினால் வதங்கும் நேரம் சமமாக இருக்கும்.','Cut garlic and onion into similar-sized pieces so they sauté evenly.','लहसुन और प्याज़ को लगभग एक समान आकार में काटें ताकि वे बराबर भुनें।'],
+ ['தேங்காயை அரைக்கும் போது சிறிது வெதுவெதுப்பான நீர் சேர்த்தால் மிருதுவாக அரையும்.','Add a little lukewarm water when grinding coconut for a smoother paste.','नारियल पीसते समय थोड़ा गुनगुना पानी डालने से पेस्ट मुलायम बनता है।'],
+ ['சாம்பார் பொடியில் மணம் குறையாமல் இருக்க காற்றுப்புகாத உலர்ந்த டப்பாவில் சேமிக்கவும்.','Store sambar powder in a dry airtight container to preserve its aroma.','सांभर पाउडर की खुशबू बनाए रखने के लिए उसे सूखे, बंद डिब्बे में रखें।'],
+ ['காய்கறி பொரியலுக்கு உப்பு சேர்ப்பதற்கு முன் காய்கறி பாதி வெந்துள்ளதா என்று பாருங்கள்.','Check that vegetables are halfway cooked before adjusting the salt in a stir-fry.','सब्ज़ी की भुजिया में नमक ठीक करने से पहले देखें कि सब्ज़ियां आधी पक चुकी हैं।'],
+ ['வெந்தயத்தை அளவுக்கு அதிகமாக வறுக்க வேண்டாம்; அதிகம் வறுத்தால் கசப்பு அதிகரிக்கும்.','Avoid over-roasting fenugreek; excessive roasting can make it taste bitter.','मेथी को बहुत ज्यादा न भूनें, वरना स्वाद कड़वा हो सकता है।'],
+ ['மிளகாய்த்தூள் சேர்த்த பிறகு எண்ணெயில் நீண்ட நேரம் வதக்காமல் உடனே திரவம் சேர்க்கவும்.','After adding chilli powder, add the liquid promptly instead of frying it for too long.','लाल मिर्च पाउडर डालने के बाद उसे ज्यादा देर न भूनें; तुरंत तरल डालें।'],
+ ['குழம்பு அடியில் பிடிக்காமல் இருக்க மிதமான தீயில் வைத்து இடையிடையே கிளறவும்.','Simmer curry over medium-low heat and stir occasionally to prevent sticking.','करी को धीमी-मध्यम आंच पर पकाएं और बीच-बीच में चलाते रहें ताकि तली में न लगे।'],
+ ['உருளைக்கிழங்கை வேகவைக்கும் முன் ஒரே அளவிலான துண்டுகளாக வெட்டினால் சமமாக வேகும்.','Cut potatoes into even-sized pieces so they cook at the same rate.','आलू को बराबर आकार के टुकड़ों में काटने से वे समान रूप से पकते हैं।'],
+ ['பச்சைப் பட்டாணியை சமைப்பதற்கு முன் கழுவி வடிகட்டினால் கூடுதல் நீர் உணவின் பதத்தை மாற்றாது.','Rinse and drain green peas before cooking so excess water does not affect the dish texture.','हरे मटर को पकाने से पहले धोकर छान लें ताकि अतिरिक्त पानी पकवान की बनावट न बदले।'],
+ ['சீரகம் மற்றும் மிளகு போன்ற மசாலாக்களை குறைந்த தீயில் வறுத்தால் மணம் நன்றாக வெளிப்படும்.','Toast cumin and pepper on low heat to release their aroma without burning.','जीरा और काली मिर्च को धीमी आंच पर भूनें ताकि खुशबू निकले और वे जलें नहीं।'],
+ ['சட்னி அரைக்கும் போது உப்பை சிறிது சிறிதாகச் சேர்த்து சுவை பார்த்து சரிசெய்யவும்.','Add salt gradually while grinding chutney and adjust after tasting.','चटनी पीसते समय नमक थोड़ा-थोड़ा डालें और चखकर मात्रा ठीक करें।'],
+ ['பாயசத்தில் பால் சேர்த்த பிறகு அடிக்கடி கிளறினால் அடிபிடிப்பது குறையும்.','Stir payasam often after adding milk to reduce the chance of it sticking to the pan.','पायसम में दूध डालने के बाद बार-बार चलाएं ताकि वह बर्तन में न लगे।'],
+ ['சமைத்த சாதத்தை நீண்ட நேரம் அறை வெப்பத்தில் வைக்காமல் விரைவாக குளிர வைத்து குளிர்சாதனப் பெட்டியில் வையுங்கள்.','Cool cooked rice promptly and refrigerate it rather than leaving it at room temperature for long.','पके चावल को लंबे समय कमरे के तापमान पर न रखें; जल्दी ठंडा करके फ्रिज में रखें।'],
+ ['மாவு அல்லது மசாலா அளவுகளை மாற்றும்போது உப்பையும் காரத்தையும் ஒரே விகிதத்தில் அதிகரிக்காமல் சுவை பார்த்து சேர்க்கவும்.','When scaling a recipe, adjust salt and chilli gradually by tasting rather than increasing blindly.','रेसिपी की मात्रा बदलते समय नमक और मिर्च को सीधे उसी अनुपात में न बढ़ाएं; चखकर मिलाएं।'],
+ ['எண்ணெயில் கடுகு வெடித்த பிறகே உளுந்து மற்றும் கறிவேப்பிலை சேர்த்தால் தாளிப்பு நன்றாக வரும்.','Add urad dal and curry leaves after the mustard seeds begin to pop for a better tempering.','राई चटकने के बाद उड़द दाल और करी पत्ता डालें, इससे तड़का अच्छा बनेगा।'],
+ ['வறுத்த கடலை அல்லது பருப்பை அரைக்கும் முன் முழுமையாக ஆறவிட்டால் தூள் நன்றாக வரும்.','Let roasted gram or lentils cool fully before grinding for a finer powder.','भुने चने या दाल को पीसने से पहले पूरी तरह ठंडा करें, इससे बारीक पाउडर बनेगा।'],
+ ['காய்கறிகளை ஒரே தடிமனில் நறுக்கினால் அனைத்தும் ஒரே நேரத்தில் வெந்து முடியும்.','Cut vegetables to a similar thickness so they finish cooking at about the same time.','सब्ज़ियों को लगभग एक जैसी मोटाई में काटें ताकि वे एक साथ पकें।']
+);
+var seenCookingTips={};
+extraTips=extraTips.filter(function(x){
+ var key=String(x[0]||'').replace(/\s+/g,' ').trim();
+ if(seenCookingTips[key])return false;
+ seenCookingTips[key]=true;
+ return true;
+});
+
 function tr(a){var l=(window.lang||'ta').toLowerCase();return l==='en'?a[1]:l==='hi'?a[2]:a[0]}
 function safe(x){return String(x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function makeRecipes(){
@@ -6624,7 +6727,7 @@ var PAGE="\u003c!doctype html>\n\u003chtml lang=\"ta\">\u003chead>\u003cmeta cha
 window.unSamayal=function(m){window.UNSK=m;var box=document.createElement('div');box.id='unSk';
 box.style.cssText='position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;background:#fbf7ef';
 var b=document.createElement('button');b.type='button';b.textContent='← பின் செல்';b.style.cssText='padding:12px;border:0;background:#c2410c;color:#fff;font:700 15px sans-serif';b.onclick=function(){box.remove()};
-var f=document.createElement('iframe');f.title='சமையல் கணக்கு';f.style.cssText='flex:1;border:0;width:100%';f.srcdoc=PAGE;box.append(b,f);document.body.append(box)};
+var f=document.createElement('iframe');f.title='சமையல் கணக்கு';f.style.cssText='flex:1;border:0;width:100%';box.dataset.mode=(m==="h"?"h":"f");f.srcdoc=PAGE.replace('parent.UNSK||"f"','parent.document.getElementById("unSk").dataset.mode||"f"');box.append(b,f);document.body.append(box)};
 var t0=tool;tool=function(v,t,u){return t0(v,t,u)};
 })();
 </script>
