@@ -6523,21 +6523,77 @@ return h.replace('</h2>','</h2><button type="button" '+s+'#c2410c" onclick="unSa
 })();
 </script>
 <script>
-/* உங்கள் நண்பன் AI chat */
+/* Ungal Nanban AI Assistant - upgraded */
 (function(){
-var AI_URL='https://nanban-ai.vangaenglishpesalam80.workers.dev'; /* <-- உங்கள் AI Worker முகவரியை இங்கே ஒட்டவும் */
-var H=[],busy=false;
-function draw(){var box=document.getElementById('aibox');if(!box)return;box.textContent='';
-H.forEach(function(m){var d=document.createElement('div');d.textContent=m.content;
-d.style.cssText='white-space:pre-wrap;padding:10px 12px;margin:6px 0;border-radius:12px;color:#14213D;background:'+(m.role==='user'?'#d0ebff;margin-left:40px':'#fff;margin-right:24px');box.appendChild(d)});
-if(busy){var w=document.createElement('p');w.className='empty';w.textContent='⏳ யோசிக்கிறேன்...';box.appendChild(w)}}
-window.aiAsk=function(){var i=document.getElementById('aiq'),q=i.value.trim();if(!q||busy)return false;
-if(!AI_URL){alert('AI Worker முகவரி இன்னும் சேர்க்கப்படவில்லை');return false}
-H.push({role:'user',content:q});i.value='';busy=true;draw();
-fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:H.slice(-7)})})
-.then(function(r){return r.json()}).then(function(d){if(!d.answer)throw 0;H.push({role:'assistant',content:d.answer})})
-.catch(function(){H.pop();i.value=q;alert('பதில் கிடைக்கவில்லை. இணையத்தைப் பார்த்து மீண்டும் முயற்சிக்கவும்.')})
-.then(function(){busy=false;draw()});return false};
-NV.aix=function(){setTimeout(draw,0);return '<h3>🤖 Nanban AI</h3><p class="empty">எதைப் பற்றியும் கேளுங்கள். AI பதில் தவறாக இருக்கலாம். Aadhaar, OTP, வங்கி எண்களைப் பகிர வேண்டாம்.</p><div id="aibox"></div><form onsubmit="return aiAsk()"><input id="aiq" type="text" maxlength="1000" placeholder="உங்கள் கேள்வி..." style="width:100%;box-sizing:border-box"><button type="submit" class="add" style="width:100%;margin-top:8px">கேள்</button></form>'};
+'use strict';
+var AI_URL='https://nanban-ai.vangaenglishpesalam80.workers.dev';
+var KEY='nanbanAI_threads_v2', OLD='nanbanChat';
+var GUIDE=`Ungal Nanban App பயன்பாட்டு வழிகாட்டி (பயனருக்கு தமிழில் எளிமையாக படிப்படியாக விளக்கவும்):
+${`செலவு கணக்கு: செலவுகளைப் பதிவு செய்து மாதச் செலவைப் பார்க்கலாம்.
+நாள்காட்டி: தேதி மற்றும் விசேஷ நாட்களைப் பார்க்கலாம்.
+பில்: பொருள், அளவு, விலை சேர்த்து பில் உருவாக்கி Print/Share செய்யலாம்.
+சதுர அடி: நீளம், அகலம் கொடுத்து பரப்பளவு கணக்கிடலாம்.
+நில அளவு: நிலத்தின் பக்க அளவுகளை வைத்து பரப்பளவு கணக்கிடலாம்.
+மின் கட்டணம்: பயன்படுத்திய யூனிட் கொடுத்து மின் கட்டணத்தை கணக்கிடலாம்.
+வட்டி: அசல் தொகை, வட்டி விகிதம், காலம் கொடுத்து வட்டி கணக்கிடலாம்.
+சமையல் குறிப்புகள்: சமையல் குறிப்புகள் மற்றும் அளவு/செலவு கணக்குகள்.
+அவசர மருத்துவம்: அவசர உதவி எண்கள்/தகவல்கள்.
+அருகிலுள்ளவை: Location அனுமதியுடன் அருகிலுள்ள இடங்களைத் தேடலாம்.
+பஸ்/ரயில்/விமானம்: பயணத் தகவல் மற்றும் முன்பதிவு தளங்களுக்குச் செல்லலாம்.
+கேஸ் புக்கிங்: கேஸ் நிறுவன தொடர்பு எண்கள்/புக்கிங் தகவல்.
+வங்கி இருப்பு எண்: வங்கி இருப்பு அறியும் அதிகாரப்பூர்வ எண்கள் பற்றிய தகவல்.
+ரேஷன் கார்டு: ரேஷன் சேவைத் தகவல்.
+டாகுமெண்ட் ஸ்கேன்: ஆவணத்தைப் படம் எடுத்து சேமிக்கலாம்.
+பாஸ்போர்ட் போட்டோ: படம் தேர்ந்தெடுத்து passport photo உருவாக்கலாம்.
+கையெழுத்து உருவாக்கி: பெயர் கொடுத்து கையெழுத்து வடிவம் உருவாக்கலாம்.
+தொழில் கணக்கு: தொழில் வரவு செலவு கணக்குகள்.
+விவசாயம்: விவசாயத் தகவல்கள் மற்றும் இணையதளங்கள்.
+கால்நடைகள்: கால்நடை தொடர்பான தகவல்கள்.
+தையல்: தையல் அளவுகள் மற்றும் கணக்குகள்.
+கணிதம்: கணிதக் கணக்குகள் மற்றும் பயிற்சி.
+டிரைவர் கணக்கு: பயணம்/டீசல் கணக்குகள்.
+நகை கணக்கு: எடை மற்றும் விலை வைத்து நகை மதிப்பு கணக்கிடலாம்.
+அகராதி: சொல் பொருள் மற்றும் மொழிபெயர்ப்பு.
+குழந்தைகள்: குழந்தைகளுக்கான கற்றல் வசதிகள்.
+வீடு பிளான்: வீட்டு திட்டம்/அளவுகள்.
+கரன்சி மாற்றி: தொகை மற்றும் நாணயம் தேர்வு செய்து மாற்றலாம்.
+நினைவூட்டல்: தேதி, நேரம் கொடுத்து நினைவூட்டல் அமைக்கலாம்.
+மருந்து நேரம்: மருந்து நினைவூட்டல் மற்றும் மருந்துக் கடை தகவல்.
+கடன் புத்தகம்: கொடுத்த/வாங்கிய கடன் பதிவுகள்.
+பில் கட்டணம்: கட்டணம் செலுத்தும் வழிகள்.
+PDF கருவிகள்: PDF தொடர்பான கருவிகள்.
+படத்திலிருந்து எழுத்து: படத்திலிருந்து எழுத்துகளை எடுக்கலாம்.
+QR: QR குறியீடு ஸ்கேன்/உருவாக்கம்.
+ஆவணப் பாதுகாப்பகம்: ஆவணங்களைச் சேமித்து பாதுகாக்கலாம்.
+வானிலை & செய்திகள்: வானிலை மற்றும் செய்தி இணைப்புகள்.
+பேசலாம்: மொழி/பேச்சுப் பயிற்சி.
+அரசு சேவை: அரசு இணையதள இணைப்புகள்.`}
+பதில் விதிகள்: App-ல் இல்லாத பொத்தான்/வசதி இருப்பதாகக் கூறாதே. பயனர் எந்த வசதி பற்றி கேட்டாலும் முதலில் App-ல் உள்ள சரியான பெயரைச் சொல்லி, திறப்பது முதல் பயன்படுத்துவது வரை படிப்படியாக விளக்கு. குறிப்பிட்ட திரை/பொத்தான் பெயர் தெரியாவிட்டால் ஊகிக்காமல் கேள். Live தகவல்/விலை மாறக்கூடும் என்றால் உறுதி செய்யச் சொல். OTP, PIN, password, முழு வங்கி விவரம் கேட்காதே. App உருவாக்கியவர் Engineer Gobinath Samikkannu (பொறியாளர் கோபிநாத் சாமிக்கண்ணு).`;
+var threads=[],active='',busy=false,imageData=null,docText='',autoSpeak=false,generateMode=false;
+function $(id){return document.getElementById(id)}
+function uid(){return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function load(){try{var x=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(x))threads=x;}catch(e){} if(!threads.length){var old=[];try{old=JSON.parse(localStorage.getItem(OLD))||[]}catch(e){} threads=[{id:uid(),title:'புதிய உரையாடல்',messages:old,updated:Date.now()}];} active=threads[0].id;}
+function current(){return threads.find(function(t){return t.id===active})||threads[0]}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(threads.slice(0,40)))}catch(e){alert('Chat சேமிப்பு நிரம்பியுள்ளது. பழைய Chat-களை நீக்கவும்.')}}
+function save(){var t=current();if(t){t.updated=Date.now();persist()}}
+function newChat(){var t={id:uid(),title:'புதிய உரையாடல்',messages:[],updated:Date.now()};threads.unshift(t);active=t.id;imageData=null;docText='';persist();draw()}
+function btn(label,fn){var b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='margin:4px 4px 0 0;padding:8px 11px;border:1px solid #adb5bd;border-radius:18px;background:#fff;color:#14213D;font-size:13px';b.onclick=fn;return b}
+function copy(t){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();var ok=document.execCommand('copy');a.remove();alert(ok?'Copy ஆனது':'Copy ஆகவில்லை')}
+function lang(){return $('ailang')?$('ailang').value:'ta-IN'}
+function speak(t){if(!window.speechSynthesis){alert('இந்த போனில் Voice Reading கிடைக்கவில்லை');return}speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=/[\u0b80-\u0bff]/.test(t)?'ta-IN':(/[\u0900-\u097f]/.test(t)?'hi-IN':'en-IN');speechSynthesis.speak(u)}
+function titleFor(t){if(t.title==='புதிய உரையாடல்'&&t.messages.length){var q=t.messages.find(function(m){return m.role==='user'});if(q)t.title=q.content.slice(0,32)} }
+function draw(){var box=$('aibox');if(!box)return;box.textContent='';var t=current();(t?t.messages:[]).forEach(function(m){var d=document.createElement('div');d.textContent=m.content;d.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 12px;margin:6px 0;border-radius:12px;color:#14213D;background:'+(m.role==='user'?'#d0ebff;margin-left:35px':'#fff;margin-right:20px');box.appendChild(d);if(m.role!=='user'){var r=document.createElement('div');r.appendChild(btn('📋 Copy',function(){copy(m.content)}));r.appendChild(btn('📤 WhatsApp',function(){location.href='https://wa.me/?text='+encodeURIComponent(m.content)}));r.appendChild(btn('🔊 கேள்',function(){speak(m.content)}));box.appendChild(r)}});if(busy){var w=document.createElement('p');w.textContent='⏳ பதில் தயாராகிறது...';box.appendChild(w)}var h=$('aichistory');if(h){h.textContent='';threads.forEach(function(x){var row=document.createElement('div');row.style.cssText='display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:4px 0';row.appendChild(btn((x.id===active?'● ':'')+x.title,function(){active=x.id;imageData=null;docText='';draw()}));row.appendChild(btn('✏️',function(){var n=prompt('Chat பெயர்',x.title);if(n){x.title=n.slice(0,50);persist();draw()}}));row.appendChild(btn('🗑️',function(){if(confirm('இந்த Chat-ஐ நீக்கவா?')){threads=threads.filter(function(z){return z.id!==x.id});if(!threads.length)newChat();else{active=threads[0].id;persist();draw()}}}));h.appendChild(row)})}}
+function setup(){var c=$('aichips');if(!c)return;c.textContent='';[['📝 Leave Letter','எனக்கு ஒரு Leave Letter எழுதித் தா. காரணம்: '],['🏛️ மனு','இந்த விஷயத்திற்கு ஒரு மனு எழுதித் தா: '],['🔁 Translate','இதை மொழிபெயர்த்து கொடு: '],['✍️ Writing','இந்த உரையைச் சரிசெய்து எழுது: '],['📱 App உதவி','Ungal Nanban App-ல் உள்ள வசதிகள் என்ன? ஒவ்வொன்றையும் எப்படிப் பயன்படுத்துவது என்று படிப்படியாகச் சொல்.']].forEach(function(x){c.appendChild(btn(x[0],function(){if(x[0]==='📱 App உதவி'){$('aiq').value=x[1]}else $('aiq').value=x[1];$('aiq').focus()}))});c.appendChild(btn('＋ New Chat',newChat));c.appendChild(btn('🗂️ Past Chats',function(){var h=$('aichistory');if(h)h.hidden=!h.hidden}));c.appendChild(btn('🗑️ Clear Current',function(){var t=current();if(t&&confirm('இந்த உரையாடலை காலி செய்யவா?')){t.messages=[];t.title='புதிய உரையாடல்';persist();draw()}}));draw()}
+window.aiMic=function(){var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){alert('உங்கள் browser-ல் Speech Recognition இல்லை. Keyboard 🎤 பயன்படுத்தவும்.');return}var r=new R();r.lang=lang();r.interimResults=false;r.onresult=function(e){$('aiq').value=e.results[0][0].transcript;if(autoSpeak)window.aiAsk()};r.onerror=function(){alert('Mic அனுமதி/இணைப்பு சரிபார்க்கவும்')};r.start()};
+window.aiPhoto=function(el){var f=el.files&&el.files[0];if(!f)return;if(!/^image\//.test(f.type)){alert('படக் கோப்பைத் தேர்ந்தெடுக்கவும்');return}var p=new Image(),u=URL.createObjectURL(f);p.onload=function(){var k=Math.min(1,768/Math.max(p.width,p.height)),c=document.createElement('canvas');c.width=Math.round(p.width*k);c.height=Math.round(p.height*k);c.getContext('2d').drawImage(p,0,0,c.width,c.height);imageData=c.toDataURL('image/jpeg',.72);URL.revokeObjectURL(u);$('aiph').textContent='📷 படம் தயார். இப்போது கேள்வி கேளுங்கள்.'};p.onerror=function(){URL.revokeObjectURL(u);alert('படத்தைப் படிக்க முடியவில்லை')};p.src=u};
+function loadScript(src,globalName){return new Promise(function(resolve,reject){if(window[globalName])return resolve();var s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=reject;document.head.appendChild(s)})}
+window.aiDocument=async function(el){var f=el.files&&el.files[0];if(!f)return;var name=f.name.toLowerCase();try{if(name.endsWith('.txt')||f.type==='text/plain'){docText=await f.text()}else if(name.endsWith('.pdf')||f.type==='application/pdf'){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','pdfjsLib');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';var pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;var parts=[];for(var n=1;n<=Math.min(pdf.numPages,25);n++){var page=await pdf.getPage(n),tc=await page.getTextContent();parts.push(tc.items.map(function(x){return x.str}).join(' '))}docText=parts.join('\n').slice(0,18000)}else if(name.endsWith('.docx')){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js','mammoth');var out=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});docText=out.value.slice(0,18000)}else{alert('PDF, DOCX அல்லது TXT கோப்புகளைத் தேர்ந்தெடுக்கவும்');return}$('aiph').textContent='📄 '+f.name+' இணைக்கப்பட்டது. இதைப் பற்றி கேள்வி கேளுங்கள்.'}catch(e){console.error(e);alert('Document படிக்க முடியவில்லை. PDF/TXT/DOCX கோப்பை முயற்சிக்கவும்.')}};
+window.aiGenerate=function(){generateMode=!generateMode;var b=$('aigen');if(b)b.textContent=generateMode?'🎨 Image Mode ON':'🎨 படம் உருவாக்கு';$('aiq').placeholder=generateMode?'எந்தப் படம் உருவாக்க வேண்டும்? விவரிக்கவும்...':'உங்கள் கேள்வியை எழுதுங்கள்...'};
+window.aiVoiceMode=function(){autoSpeak=!autoSpeak;var b=$('aivoice');if(b)b.textContent=autoSpeak?'🗣️ Voice Chat ON':'🗣️ Voice Chat OFF'};
+window.aiAsk=async function(){var i=$('aiq'),q=i.value.trim()||(imageData?'இந்தப் படத்தில் என்ன இருக்கிறது?':'');if(!q||busy)return false;var t=current();if(!t)return false;t.messages.push({role:'user',content:q});titleFor(t);i.value='';busy=true;draw();var payload;if(generateMode){payload={action:'generate',prompt:q}}else{var finalQ=q;if(docText){finalQ+='\n\nகீழே உள்ள ஆவண உள்ளடக்கத்தை அடிப்படையாகக் கொண்டு பதிலளி.\n'+docText;docText=''}payload={messages:t.messages.slice(-8).map(function(m){return {role:m.role,content:m.content}}),image:imageData,documentText:finalQ!==q?finalQ:null,guide:GUIDE}}
+try{var res=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});var data=await res.json();if(!res.ok||data.error)throw new Error(data.error||'Request failed');if(generateMode){var uri=data.dataURI||('data:image/jpeg;base64,'+data.image);if(!uri)throw new Error('படம் கிடைக்கவில்லை');var im=document.createElement('img');im.src=uri;im.alt='AI உருவாக்கிய படம்';im.style.cssText='max-width:100%;border-radius:12px;display:block;margin:10px 0';$('aibox').appendChild(im);var a=document.createElement('a');a.href=uri;a.download='ungal-nanban-ai-image.jpg';a.textContent='⬇️ படத்தைச் சேமிக்க';$('aibox').appendChild(a);t.messages.push({role:'assistant',content:'🎨 உங்கள் படம் உருவாக்கப்பட்டது. மேலே உள்ள படத்தைச் சேமிக்கலாம்.'});generateMode=false;if($('aigen'))$('aigen').textContent='🎨 படம் உருவாக்கு'}else{var answer=data.answer||data.response;if(!answer)throw new Error('Empty answer');t.messages.push({role:'assistant',content:answer});if(autoSpeak)speak(answer)}imageData=null;if($('aiph'))$('aiph').textContent='';save()}catch(e){console.error(e);t.messages.pop();i.value=q;alert('AI பதில் கிடைக்கவில்லை. Worker Deploy, AI binding மற்றும் model அனுமதியைச் சரிபார்க்கவும்.')}finally{busy=false;draw()}return false};
+load();
+NV.aix=function(){imageData=null;docText='';setTimeout(setup,0);var s='width:100%;box-sizing:border-box;margin-top:8px';return '<h3>🤖 Nanban AI Assistant</h3><p class="empty">தமிழ், English, हिन्दी-ல் கேளுங்கள். படம்/PDF/DOCX/TXT சேர்க்கலாம். OTP, PIN, password பகிர வேண்டாம்.</p><div id="aichips"></div><div id="aichistory" hidden style="padding:8px;border:1px solid #ccd;border-radius:12px;margin:8px 0"></div><div id="aibox"></div><form onsubmit="return aiAsk()"><input id="aiq" type="text" maxlength="4000" placeholder="உங்கள் கேள்வி..." style="'+s+'"><div style="display:flex;gap:6px;flex-wrap:wrap"><button id="aivoice" type="button" class="add" onclick="aiVoiceMode()">🗣️ Voice Chat OFF</button><button type="button" class="add" onclick="aiMic()">🎤 பேசுங்கள்</button><select id="ailang" style="padding:8px"><option value="ta-IN">தமிழ்</option><option value="en-IN">English</option><option value="hi-IN">हिन्दी</option></select><button id="aigen" type="button" class="add" onclick="aiGenerate()">🎨 படம் உருவாக்கு</button></div><label style="display:block;margin-top:8px">📷 படம் Upload: <input type="file" accept="image/*" onchange="aiPhoto(this)"></label><label style="display:block;margin-top:8px">📄 PDF / DOCX / TXT: <input type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" onchange="aiDocument(this)"></label><p id="aiph" class="mu2"></p><button type="submit" class="add" style="'+s+'">கேள் / உருவாக்கு</button></form>'};
 })();
+
 </script>
