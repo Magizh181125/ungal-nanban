@@ -205,7 +205,7 @@ el.innerHTML='<div class="bill"><div class="bh"><b>'+(esc(BL.shop)||u.bshop)+'</
 var w=document.getElementById('bw');if(w){var L=[(BL.shop||(USR?USR.n:''))+' '+BL.no].concat(BL.items.map(function(it){return it.n+' '+it.q+' '+bun(it.u)+' x '+f(it.p)+'/'+bun(brate(it.u))+' = '+f(bamt(it))}),[u.btot+': Rs '+f(tot)]);w.href='https://wa.me/?text='+L.map(encodeURIComponent).join('%0A')}}
 function rec(u){return '<h2>'+u.rch+'</h2>'+u.rc.map(function(r,i){return '<details class="row recipe-details" style="display:block" ontoggle="if(this.open)unExistingRecipePhoto(this,'+i+')"><summary style="font-weight:700;cursor:pointer">'+r[0]+'</summary><div class="un-existing-recipe-photo" style="margin-top:10px"></div><p style="margin:8px 0 4px"><b>'+u.ing+':</b> '+r[1]+'</p><p style="margin:4px 0">'+r[2]+'</p></details>'}).join('')}
 var unRecipeEnglish={'இட்லி':'idli','தோசை':'dosa','சாம்பார்':'sambar','தேங்காய் சட்னி':'coconut chutney','தக்காளி சட்னி':'tomato chutney','பொங்கல்':'ven pongal','பூரி':'poori','சப்பாத்தி':'chapati','உப்புமா':'upma','வடை':'medu vada','பிரியாணி':'chicken biryani','சிக்கன் குழம்பு':'chicken curry','மீன் குழம்பு':'fish curry','முட்டை குழம்பு':'egg curry','ரசம்':'rasam','கீரை':'spinach curry','உருளைக்கிழங்கு':'potato fry','காய்கறி கூட்டு':'vegetable kootu','எலுமிச்சை சாதம்':'lemon rice','தயிர் சாதம்':'curd rice','தக்காளி சாதம்':'tomato rice','புளியோதரை':'tamarind rice','பாயசம்':'payasam','அல்வா':'halwa','பக்கோடா':'pakora','சுண்டல்':'sundal'};
-window.unExistingRecipePhoto=async function(details,index){var box=details.querySelector('.un-existing-recipe-photo');if(!box||box.dataset.loaded)return;box.dataset.loaded='1';box.innerHTML='<p class="empty">📷 உணவுப் படம் ஏற்றப்படுகிறது...</p>';var title=(details.querySelector('summary')||{}).textContent||'';var key=Object.keys(unRecipeEnglish).find(function(k){return title.indexOf(k)>=0});var query=unRecipeEnglish[key]||title.replace(/[🍲🍛🥘🥗🍚]/g,'').trim()+' Indian food';try{var response=await fetch('https://www.themealdb.com/api/json/v1/1/search.php?s='+encodeURIComponent(query));if(!response.ok)throw new Error('lookup');var data=await response.json();var meal=data.meals&&data.meals[0];if(meal&&meal.strMealThumb){var img=document.createElement('img');img.src=meal.strMealThumb;img.alt=title+' உணவுப் படம்';img.loading='lazy';img.style.cssText='width:100%;max-height:230px;object-fit:cover;border-radius:12px;display:block';box.replaceChildren(img);return}}catch(e){}var fallback='https://loremflickr.com/640/360/indian-food,recipe?lock='+(index+1);box.innerHTML='<img src="'+fallback+'" alt="'+title+' உணவுப் படம்" loading="lazy" style="width:100%;max-height:230px;object-fit:cover;border-radius:12px;display:block" onerror="this.parentNode.innerHTML=\'<p class=&quot;empty&quot;>படம் ஏற்ற முடியவில்லை. இணைய இணைப்பைச் சரிபார்க்கவும்.</p>\'">'};
+window.unExistingRecipePhoto=async function(details,index){var box=details.querySelector('.un-existing-recipe-photo');if(!box||box.dataset.loaded)return;box.dataset.loaded='1';box.innerHTML='<p class="empty">📷 உணவுப் படம் ஏற்றப்படுகிறது...</p>';var title=(details.querySelector('summary')||{}).textContent||'';var key=Object.keys(unRecipeEnglish).find(function(k){return title.indexOf(k)>=0});var query=unRecipeEnglish[key]||title.replace(/[🍲🍛🥘🥗🍚]/g,'').trim()+' Indian food';try{var response=await fetch('https://www.themealdb.com/api/json/v1/1/search.php?s='+encodeURIComponent(query));if(!response.ok)throw new Error('lookup');var data=await response.json();var meal=data.meals&&data.meals[0];if(meal&&meal.strMealThumb){var img=document.createElement('img');img.src=meal.strMealThumb;img.alt=title+' உணவுப் படம்';img.loading='lazy';img.style.cssText='width:100%;max-height:230px;object-fit:cover;border-radius:12px;display:block';box.replaceChildren(img);return}}catch(e){}var fallback='https://loremflickr.com/640/360/indian-food,recipe?lock='+(index+1);var fb=document.createElement('img');fb.src=fallback;fb.alt=title+' உணவுப் படம்';fb.loading='lazy';fb.style.cssText='width:100%;max-height:230px;object-fit:cover;border-radius:12px;display:block';fb.onerror=function(){box.remove()};box.replaceChildren(fb)};
 
 var lang="ta",view="home",items=[];
 try{var l=localStorage.getItem("un_lang");if(T[l])lang=l}catch(e){}
@@ -1816,7 +1816,53 @@ window.ocrRun=async function(){
 };
 window.ocrCopy=function(){var e=G2('ocrResult');if(e&&navigator.clipboard)navigator.clipboard.writeText(e.value).then(function(){toast('Copied')}).catch(function(){e.select();document.execCommand('copy')});else if(e){e.select();document.execCommand('copy')}};
 window.ocrDownloadText=function(){var e=G2('ocrResult');if(!e||!e.value.trim()){toast('Recognize text first');return}downloadBlob(new Blob([e.value],{type:'text/plain;charset=utf-8'}),'UngalNanban-Image-Text.txt')};
-window.ocrToPdf=function(){var e=G2('ocrResult'),txt=e&&e.value.trim();if(!txt){toast('Recognize text first');return}var w=window.open('','_blank');if(!w){toast('Allow pop-ups to create PDF');return}var safe=String(txt).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]});w.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Image to Text</title><style>body{font-family:Arial,sans-serif;padding:28px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}@page{size:A4;margin:18mm}</style></head><body><h2>Ungal Nanban - Image to Text</h2>'+safe+'</body></html>');w.document.close();w.focus();setTimeout(function(){unDocPrint2(w)},500)};
+window.ocrToPdf=function(){var e=G2('ocrResult'),txt=e&&e.value.trim();if(!txt){toast('Recognize text first');return}var w=window.open('','_blank');if(!w){toast('Allow pop-ups to create PDF');return}var safe=String(txt).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]});w.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Image to Text</title><style>body{font-family:Arial,sans-serif;padding:28px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}@page{size:A4;margin:18mm}</style>
+<style id="un-visual-refresh">
+/* Ungal Nanban visual refresh: colors and surface styling only; no layout/DOM changes. */
+:root{
+  --bg:#071b18;--card:rgba(18,42,36,.88);--ink:#f4fff8;--mute:#b4c9bd;
+  --line:rgba(190,235,207,.18);--accent:#65d995;--accent-ink:#062015;
+  --good:#65d995;--bad:#ff8a83;--head:#102c24;--head-ink:#f7fff9;
+  color-scheme:dark;
+}
+html,body{background:linear-gradient(145deg,#061a17 0%,#0b3025 48%,#071b18 100%)!important;color:var(--ink)!important}
+body{background-attachment:fixed!important}
+#app{color:var(--ink)}
+#app header,.total{
+ background:linear-gradient(135deg,rgba(30,75,57,.96),rgba(12,37,32,.96))!important;
+ color:#f7fff9!important;border:1px solid rgba(173,239,195,.2)!important;
+ box-shadow:0 12px 30px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.06)!important;
+}
+#app .tile,#app .row,#app form,#app .cd,#app .land-result-card,#app .un-cook-panel,
+#app .un-local-wrap,#app .un-known,#app .un-city-card,#app .un-food-card,
+#app .mnu,#app .accs,#app .pcd,#app .square-panel,#app .land-entry,#app .land-report{
+ background:linear-gradient(145deg,rgba(31,61,51,.94),rgba(13,35,31,.94))!important;
+ color:#f4fff8!important;border-color:rgba(190,235,207,.18)!important;
+ box-shadow:0 8px 22px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.045)!important;
+}
+#app .tile.main,#app .add,#app a.add,#app .go{
+ background:linear-gradient(135deg,#58d88e,#279b69)!important;
+ color:#062015!important;border-color:rgba(153,255,191,.35)!important;
+ box-shadow:0 7px 18px rgba(20,155,95,.2)!important;
+}
+#app button:not(.dots):not(.del),#app input,#app select,#app textarea{
+ border-color:rgba(190,235,207,.2);
+}
+#app input,#app select,#app textarea{
+ background:rgba(4,19,17,.72)!important;color:#f4fff8!important;
+}
+#app input::placeholder,#app textarea::placeholder{color:#9db6a8!important}
+#app h1,#app h2,#app h3,#app h4,#app label,#app .row .m span,#app .empty{color:var(--ink)}
+#app .un-city-art{background:linear-gradient(135deg,#164c3a,#287d59)!important}
+#app .un-food-card b,#app .un-known li{color:#f4fff8!important}
+#app .un-local-head h3,#app .un-local-head a{color:#9af0b7!important}
+#app .toast{background:#d9ffe6!important;color:#082318!important}
+#unBottomNav{background:rgba(5,22,19,.94)!important;border-color:rgba(190,235,207,.2)!important;box-shadow:0 -8px 28px rgba(0,0,0,.25)!important;backdrop-filter:blur(18px)}
+#unBottomNav button[aria-current],#unBottomNav button[aria-pressed="true"]{background:linear-gradient(135deg,rgba(78,206,132,.25),rgba(31,116,77,.25))!important;color:#a5f5bd!important}
+/* Keep printable bills and report sheets legible and unchanged. */
+@media print{html,body{background:#fff!important;color:#14213D!important}}
+</style>
+</head><body><h2>Ungal Nanban - Image to Text</h2>'+safe+'</body></html>');w.document.close();w.focus();setTimeout(function(){unDocPrint2(w)},500)};
 
 NV.qrx=function(){
  return '<p class="empty">'+say('QR Code உருவாக்கவும் அல்லது Camera மூலம் Scan செய்யவும்.','Generate a QR code or scan with camera.','QR कोड बनाएं या कैमरे से स्कैन करें।')+'</p>'+
@@ -5610,8 +5656,12 @@ function addCookingSearch(html){
  '<button type="button" data-jump="special"><img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=640&auto=format&fit=crop&q=80" alt="விசேஷ சமையல் கணக்கு"><b>🎉 '+tr(['விசேஷ சமையல் கணக்கு','Function cooking calculator','समारोह खाना कैलकुलेटर'])+'</b></button>'+
  '<button type="button" data-jump="weekly"><img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=640&auto=format&fit=crop&q=80" alt="வாரச் சமையல் கணக்கு"><b>🛒 '+tr(['வாரச் சமையல் கணக்கு','Weekly cooking calculator','साप्ताहिक खाना कैलकुलेटर'])+'</b></button></div>';
  var body=html.replace(/<h2[^>]*>[\s\S]*?<\/h2>/i,'');
+ /* The dish panel must contain recipes only, never the cooking-tip list. */
+ var dishWrap=document.createElement('div');dishWrap.innerHTML=body;
+ dishWrap.querySelectorAll('.recipe-tip').forEach(function(el){el.remove()});
+ body=dishWrap.innerHTML;
  var search='<input class="unCookSearch" type="search" placeholder="'+tr(['🔍 சமையல் குறிப்பு / உணவு தேடுங்கள்','🔍 Search tips / dishes','🔍 टिप्स / व्यंजन खोजें'])+'">';
- var dishPanel='<section class="un-cook-panel" id="unCookDishPanel" hidden><button type="button" class="un-cook-back" data-jump="back">← '+tr(['பின் செல்','Back','वापस'])+'</button>'+search+body+'<div id="unCookMoreDishes"><h3>'+tr(['மேலும் உணவு வகைகள்','More dishes','और व्यंजन'])+'</h3>'+makeRecipes()+'</div></section>';
+ var dishPanel='<section class="un-cook-panel" id="unCookDishPanel" hidden><button type="button" class="un-cook-back" data-jump="back">← '+tr(['பின் செல்','Back','वापस'])+'</button>'+search+body+'<div id="unCookMoreDishes">'+makeRecipes()+'</div></section>';
  var tipsPanel='<section class="un-cook-panel" id="unCookTipsPanel" hidden><button type="button" class="un-cook-back" data-jump="back">← '+tr(['பின் செல்','Back','वापस'])+'</button>'+search+'<h3>'+tr(['சமையல் குறிப்புகள்','Cooking tips','कुकिंग टिप्स'])+'</h3>'+extraTips.map(function(x){return '<div class="row recipe-tip"><div class="m">'+safe(tr(x))+'</div></div>'}).join('')+'</section>';
  var styles='<style id="un-cook-home-style">.un-cook-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.un-cook-tiles[hidden]{display:none!important}.un-cook-tiles button{padding:0;overflow:hidden;border:1px solid #ffffff35;border-radius:16px;background:#102b50;color:#fff;text-align:left;box-shadow:0 5px 14px #0003;min-width:0}.un-cook-tiles img{display:block;width:100%;height:112px;object-fit:cover}.un-cook-tiles b{display:block;padding:11px 9px;min-height:42px;font-size:14px;line-height:1.35}.un-cook-panel{margin-top:10px}.un-cook-panel[hidden]{display:none!important}.un-cook-back{width:auto!important;padding:9px 14px!important;margin:4px 0 10px!important;background:#263f70!important;color:#fff!important;border:0!important;border-radius:10px!important;font-weight:700!important}.unCookSearch{width:100%;box-sizing:border-box;padding:11px;border:1px solid #9aaac4;border-radius:12px;margin:4px 0 12px;background:#fff;color:#14213d}@media(min-width:560px){.un-cook-tiles img{height:145px}}@media(max-width:360px){.un-cook-tiles{gap:8px}.un-cook-tiles img{height:88px}.un-cook-tiles b{font-size:12px}}</style>';
  return '<h2 style="font-size:20px;margin:10px 0">'+title+'</h2>'+styles+tiles+tipsPanel+dishPanel;
@@ -6608,9 +6658,7 @@ window.unSamayal=function(m){window.UNSK=m;var box=document.createElement('div')
 box.style.cssText='position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;background:#fbf7ef';
 var b=document.createElement('button');b.type='button';b.textContent='← பின் செல்';b.style.cssText='padding:12px;border:0;background:#c2410c;color:#fff;font:700 15px sans-serif';b.onclick=function(){box.remove()};
 var f=document.createElement('iframe');f.title='சமையல் கணக்கு';f.style.cssText='flex:1;border:0;width:100%';f.srcdoc=PAGE;box.append(b,f);document.body.append(box)};
-var t0=tool;tool=function(v,t,u){var h=t0(v,t,u);if(v!=='tips')return h;
-var s='style="width:100%;margin:6px 0;padding:14px;border:0;border-radius:12px;color:#fff;font:700 16px sans-serif;background:';
-return h.replace('</h2>','</h2><button type="button" '+s+'#c2410c" onclick="unSamayal(\'f\')">🍛 விசேஷ சமையல் கணக்கு</button><button type="button" '+s+'#2b8a3e" onclick="unSamayal(\'h\')">🛒 வாரச் சமையல் கணக்கு</button>')};
+var t0=tool;tool=function(v,t,u){return t0(v,t,u)};
 })();
 </script>
 <script>
