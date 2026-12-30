@@ -5778,6 +5778,27 @@ render=function(){oldRender();if(view!=='tips')return;var root=document.querySel
 })();
 </script>
 
+<style id="un-lime-theme">/* colours only: layout unchanged */
+@media screen{
+html:not(#z):not(#y),html:not(#z):not(#y)[data-theme]{--bg:#0d0f0a!important;--card:#1c1f17!important;--ink:#ffffff!important;--mute:#b8bcad!important;--line:#34382b!important;--accent:#c8ff00!important;--accent-ink:#14170d!important;--head:#1c1f17!important;--head-ink:#ffffff!important;--good:#c8ff00!important;--un-nav-bg:#1c1f17!important;--un-nav-active:#c8ff00!important;--at:#c8ff00;--field:#14160f;color-scheme:dark!important}
+html:not(#z):not(#y)[data-theme="light"]{--bg:#f4f6ec!important;--card:#ffffff!important;--ink:#14170d!important;--mute:#525746!important;--line:#dde2cf!important;--accent:#c8ff00!important;--accent-ink:#14170d!important;--head:#ffffff!important;--head-ink:#14170d!important;--good:#436000!important;--un-nav-bg:#ffffff!important;--un-nav-active:#436000!important;--at:#436000;--field:#ffffff;color-scheme:light!important}
+@media (prefers-color-scheme:light){html:not(#z):not(#y):not([data-theme="dark"]){--bg:#f4f6ec!important;--card:#ffffff!important;--ink:#14170d!important;--mute:#525746!important;--line:#dde2cf!important;--accent:#c8ff00!important;--accent-ink:#14170d!important;--head:#ffffff!important;--head-ink:#14170d!important;--good:#436000!important;--un-nav-bg:#ffffff!important;--un-nav-active:#436000!important;--at:#436000;--field:#ffffff;color-scheme:light!important}}
+
+html:not(#z):not(#y) body,html:not(#z):not(#y) body.drw,html:not(#z):not(#y) body.un-home{background:var(--bg)!important;color:var(--ink)!important}
+html:not(#z):not(#y) body #app,html:not(#z):not(#y) body #app :is(h1,h2,h3,h4,h5,p,label){color:var(--ink)!important;text-shadow:none!important}
+html:not(#z):not(#y) body #app :is(header,.tile,.card,.panel,.box,.cd,.row,form,.pcd,.un-profile-card,.un-cook-panel,.un-food-card,.un-city-card,details,.stat-card,.un-saved-list button){background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important;box-shadow:none!important}
+html:not(#z):not(#y) body #app :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background:var(--field)!important;color:var(--ink)!important;border-color:var(--line)!important;box-shadow:none!important}
+html:not(#z):not(#y) body #app :is(input,textarea)::placeholder{color:var(--mute)!important}
+html:not(#z):not(#y) body #app :is(.add,a.add,.go,.primary,.tile.main,#unBar button),html:not(#z):not(#y) body #app .lang button[aria-pressed="true"]{background:#c8ff00!important;color:#14170d!important;border-color:#c8ff00!important;box-shadow:none!important}
+html:not(#z):not(#y) body #app :is(.add,a.add,.go,.primary,.tile.main,#unBar button) *{color:#14170d!important}
+html:not(#z):not(#y) body #app .lang button[aria-pressed="false"],html:not(#z):not(#y) body #app .dots{background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html:not(#z):not(#y) body #app a:not(.add):not(.tile){color:var(--at)!important}
+html:not(#z):not(#y) body #app header h1,html:not(#z):not(#y) body #app header h1 *{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;text-shadow:none!important}
+html:not(#z):not(#y) body #app form.lgf .lnk{color:var(--at)!important}
+html:not(#z):not(#y) body #unBottomNav{background:var(--card)!important;border-color:var(--line)!important}
+html:not(#z):not(#y) body #unBottomNav button{color:var(--ink)!important}
+html:not(#z):not(#y) body #unBottomNav button:is(.on,.active,[aria-current],[aria-selected="true"],[aria-pressed="true"]){color:var(--at)!important}
+}</style>
 </body>
 </html>
 
