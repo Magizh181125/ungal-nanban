@@ -1596,7 +1596,7 @@ a.slice().reverse().map(function(x){return '<div class="row"><div class="m"><b>'
 /* அலாரம்: ஆப் திறந்திருக்கும்போது ஒலிக்கும் */
 var AC=null,ALT=null,ALQ=[];
 document.addEventListener('pointerdown',function(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}});
-function beep(){try{if(navigator.vibrate)navigator.vibrate([400,200,400]);if(!AC)return;[0,.25,.5].forEach(function(w){var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+w;o.type='square';o.frequency.value=880;g.gain.value=.3;o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.18)})}catch(e){}}
+function beep(){try{if(window.UNAlarm&&UNAlarm.ring){UNAlarm.ring();if(navigator.vibrate)navigator.vibrate([400,200,400]);return}if(navigator.vibrate)navigator.vibrate([400,200,400]);if(!AC)return;[0,.6].forEach(function(w){[400,450].forEach(function(f){var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+w;o.frequency.value=f;g.gain.value=.4;o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.4)})})}catch(e){}}
 function hm(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
 function mins(t){return +t.slice(0,2)*60+ +t.slice(3)}
 function kdVoice(x){var n=x.n,a=x.a,g=x.k==='g',o=x.o,now=x.due===today();
@@ -1608,7 +1608,7 @@ jg('un_rem').forEach(function(x){var t=x.t||'09:00';if(x.d<d||(x.d===d&&t<=n))o.
 jg('un_med').forEach(function(x){if(!medLive(x))return;x.t.forEach(function(t){var late=mins(n)-mins(t);if(late>=0&&late<=60&&(x.got[d]||[]).indexOf(t)<0)o.push({k:'m'+x.i+'|'+t+'|'+d,s:'💊 '+x.n+' — '+t})})});
 jg('un_kdn').forEach(function(x){var t=x.t||'09:00';if(x.due&&(x.due<d||(x.due===d&&t<=n)))o.push({k:'k'+x.i+'|'+d,s:(x.k==='g'?'💰 ':'💸 ')+x.n+' — '+money(x.a),v:kdVoice(x),id:x.k==='g'?x.i:0})});
 return o}
-function remSpeak(){var S=window.speechSynthesis;if(!S||!G2('alm'))return;try{if(localStorage.getItem('un_voice')==='off')return}catch(e){}
+function remSpeak(){var S=window.speechSynthesis;if(!S||!G2('alm'))return;window.UNAlarm&&UNAlarm.hush&&UNAlarm.hush();try{if(localStorage.getItem('un_voice')==='off')return}catch(e){}
 var say=function(t,l){t=t.replace(/\b([01]?\d|2[0-3]):([0-5]\d)\b/g,function(z,h,mm){h=+h;var x=h%12||12;
 if(l==='ta-IN')return (h<12?'காலை ':h<16?'மதியம் ':h<19?'மாலை ':'இரவு ')+x+(mm==='00'?' மணி':' மணி '+(+mm)+' நிமிடம்');
 if(l==='hi-IN')return (h<12?'सुबह ':h<16?'दोपहर ':h<19?'शाम ':'रात ')+x+(mm==='00'?' बजे':' बजकर '+(+mm)+' मिनट');
@@ -1619,9 +1619,10 @@ ALQ=q;js('un_rung',rung.concat(q.map(function(x){return x.k})).slice(-300));
 var v=document.createElement('div');v.id='alm';v.setAttribute('role','alertdialog');v.style.cssText='position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:16px';
 v.innerHTML='<div style="background:var(--card);color:var(--ink);border-radius:16px;padding:20px;width:100%;max-width:400px;max-height:90vh;overflow:auto;text-align:center"><div style="font-size:3rem">⏰</div>'+q.map(function(x){return '<p><b>'+esc(x.s)+'</b></p>'+(x.id?btn('kdWa('+x.id+')','💬 '+esc(T3('அவருக்கு WhatsApp','WhatsApp them','उन्हें WhatsApp')),'add'):'')}).join('')+
 '<p>'+btn('alWa()','💬 '+T3('எனக்கு WhatsApp','WhatsApp me','मुझे WhatsApp'),'add')+' '+btn('alStop()',T3('நிறுத்து','Stop','बंद करें'),'add')+'</p></div>';
-document.body.appendChild(v);var c=0;beep();setTimeout(remSpeak,900);ALT=setInterval(function(){if(++c>40){clearInterval(ALT);return}if(c%10===0)remSpeak();else if(!(window.speechSynthesis&&speechSynthesis.speaking))beep()},1500);
+document.body.appendChild(v);var c=0;beep();ALT=setInterval(function(){if(++c>40){clearInterval(ALT);return}beep()},1500);
+if(window.unPick){var card=v.firstChild,foot=card.lastElementChild;foot.style.display='none';var row=unPick(function(){clearInterval(ALT);window.UNAlarm&&UNAlarm.hush&&UNAlarm.hush();row.remove();foot.style.display='';remSpeak()},alStop);card.appendChild(row)}
 try{if(window.Notification&&Notification.permission==='granted')new Notification('Ungal Nanban',{body:q.map(function(x){return x.s}).join(', ')})}catch(e){}}
-function alStop(){clearInterval(ALT);if(window.speechSynthesis)speechSynthesis.cancel();var v=G2('alm');if(v)v.remove();if(USR)render()}
+function alStop(){clearInterval(ALT);window.UNAlarm&&UNAlarm.hush&&UNAlarm.hush();if(window.speechSynthesis)speechSynthesis.cancel();var v=G2('alm');if(v)v.remove();if(USR)render()}
 function waSelf(m){if(USR)window.open('https://wa.me/91'+USR.p+'?text='+encodeURIComponent(m),'_blank','noopener')}
 function alWa(){waSelf('Ungal Nanban ⏰\n'+ALQ.map(function(x){return x.s}).join('\n'))}
 function selfWa(id){var x=jg('un_rem').filter(function(y){return y.i===id})[0];if(x&&/^(🎂|💍)/.test(x.n)){var ph=x.p;try{if(!ph)ph=(JSON.parse(localStorage.getItem('un_bday')||'[]').filter(function(o){return o.id===x.i})[0]||{}).p}catch(e){}
@@ -5916,21 +5917,36 @@ function at(day,hm){var p=hm.split(':');return new Date(day.getFullYear(),day.ge
 function who(){var u=window.USR;if(!u)return '';var v=jget('un_prof_'+u.p,{});return String(v.name||u.n||'').replace(/[._]+/g,' ').replace(/\s+/g,' ').trim().toLowerCase()}
 function one(t,l){var u=new SpeechSynthesisUtterance(t);u.lang=l;u.rate=.85;var v=speechSynthesis.getVoices().filter(function(x){return x.lang.slice(0,2)===l.slice(0,2)})[0];if(v)u.voice=v;speechSynthesis.speak(u)}
 function speak(t){if(!window.speechSynthesis)return;speechSynthesis.cancel();var n=who();if(n)one(n,/^[\x20-\x7e]+$/.test(n)?'en-IN':'ta-IN');one(t,'ta-IN')}
-function beep(){try{ac=ac||new AudioContext();ac.resume();[0,.35].forEach(function(d){var o=ac.createOscillator();o.frequency.value=880;o.connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.25)});navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}}
+function hush(){window.UNAlarm&&UNAlarm.hush&&UNAlarm.hush()}
+function beep(){try{if(window.UNAlarm&&UNAlarm.ring){UNAlarm.ring();navigator.vibrate&&navigator.vibrate([400,200,400]);return}ac=ac||new AudioContext();ac.resume();[0,.6].forEach(function(d){[400,450].forEach(function(f){var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.4;o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.4)})});navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}}
 function el(tag,text,cls,fn){var e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;if(fn)e.onclick=fn;return e}
-function stop(){clearInterval(ring);clearTimeout(miss);ring=0;var o=document.getElementById('unNb');if(o)o.remove();window.speechSynthesis&&speechSynthesis.cancel()}
-function call(k,n){if(document.getElementById('unNb'))return;var o=el('div');o.id='unNb';o.append(el('div','📞 நண்பன் அழைக்கிறான்'),el('div',who()),el('h1',SAY[k][0]));
-function later(){stop();if(n<2){snooze.push({at:Date.now()+600000,k:k,n:n+1});jput('un_call_snooze',snooze)}}
+function pick(onYes,onNo){var r=el('div');r.style.cssText='display:flex;justify-content:center;gap:72px;margin-top:32px';
+[['📞','எடு','#1b8a3a',onYes],['✖','வேண்டாம்','#c0392b',onNo]].forEach(function(x){var w=el('div'),b=el('button',x[0],'',x[3]);b.type='button';b.setAttribute('aria-label',x[1]);
+b.style.cssText='width:84px;height:84px;min-height:84px;padding:0;border:0;border-radius:50%;font-size:34px;color:#fff;background:'+x[2];w.append(b,el('div',x[1]));r.append(w)});return r}
+window.unPick=pick;
+function stop(){clearInterval(ring);clearTimeout(miss);ring=0;hush();var o=document.getElementById('unNb');if(o)o.remove();window.speechSynthesis&&speechSynthesis.cancel()}
+function call(k,n,key){if(document.getElementById('unNb'))return;var o=el('div');o.id='unNb';o.append(el('div','📞 நண்பன் அழைக்கிறான்'),el('div',who()),el('h1',SAY[k][0]));
+function later(){stop();if(n<2){snooze.push({at:Date.now()+600000,k:k,n:n+1,key:key});jput('un_call_snooze',snooze)}}
 miss=setTimeout(later,60000);
-var yes=el('button','📞 எடு','go',function(){clearTimeout(miss);clearInterval(ring);yes.remove();no.remove();speak(SAY[k][1]);o.append(el('div',SAY[k][1]),el('button','✅ சரி, ஆச்சு','go',stop),el('button','⏰ 10 நிமிஷம் கழிச்சு','',later),el('button','🔊 மறுபடி சொல்','',function(){speak(SAY[k][1])}))});
-var no=el('button','❌ அப்புறம்','no',function(){clearTimeout(miss);later()});
-o.append(yes,no);document.body.append(o);beep();ring=setInterval(beep,2000)}
-function tick(){var c=get();if(!c.on||document.getElementById('unNb'))return;var now=Date.now(),d=new Date(),due=null;
-c.l.forEach(function(r,i){var t=at(d,r[0]),key=d.toDateString()+r[0]+r[1];if(r[2]&&!fired[key]&&now>=t&&now-t<900000){fired[key]=now;due=r[1]}});
-if(due){for(var k in fired)if(now-fired[k]>172800000)delete fired[k];jput('un_call_done',fired);call(due,0);return}
+var row=pick(function(){clearTimeout(miss);clearInterval(ring);hush();row.remove();speak(SAY[k][1]);o.append(el('div',SAY[k][1]),el('button','✅ சரி, ஆச்சு','go',function(){answered(k,key);stop()}),el('button','⏰ 10 நிமிஷம் கழிச்சு','',later),el('button','🔊 மறுபடி சொல்','',function(){speak(SAY[k][1])}))},function(){clearTimeout(miss);later()});
+o.append(row);document.body.append(o);beep();ring=setInterval(beep,3000)}
+var DID={w:'தண்ணீர் குடிச்சாச்சு',b:'காலை சாப்பிட்டாச்சு',l:'மதியம் சாப்பிட்டாச்சு',d:'இரவு சாப்பிட்டாச்சு',t:'மாத்திரை போட்டாச்சு'},sending={};
+var done=jget('un_call_ok',{});
+function line(k,text){return (who()||'அப்பா அம்மா')+': '+text}
+function tell(text){var c=get();return window.unFamily&&c.to?window.unFamily.tell(c.to,text):Promise.resolve(false)}
+function mark(key){done[key]=Date.now();for(var k in done)if(Date.now()-done[k]>172800000)delete done[k];jput('un_call_ok',done)}
+function answered(k,key){if(!key)return;mark(key);window.UNAlarm&&UNAlarm.ok&&UNAlarm.ok();tell(line(k,DID[k]))}
+function missed(){var c=get(),now=Date.now(),d=new Date();if(!c.on||!c.to)return;
+c.l.forEach(function(r){var t=at(d,r[0]),key=d.toDateString()+r[0]+r[1];if(!r[2]||done[key]||sending[key]||t<(c.since||now)||now-t<1500000||now-t>14400000)return;
+sending[key]=1;tell(line(r[1],SAY[r[1]][0].replace(/^\S+ /,'')+' '+r[0]+' call க்கு பதில் இல்லை')).then(function(ok){delete sending[key];if(ok)mark(key)})})}
+function watch(){var c=get();window.UNAlarm&&UNAlarm.watch&&UNAlarm.watch(c.on&&c.to?c.to:'')}
+setTimeout(watch,3000);
+function tick(){missed();var c=get();if(!c.on||document.getElementById('unNb'))return;var now=Date.now(),d=new Date(),due=null;
+c.l.forEach(function(r,i){var t=at(d,r[0]),key=d.toDateString()+r[0]+r[1];if(r[2]&&!fired[key]&&now>=t&&now-t<900000){fired[key]=now;due=[r[1],key]}});
+if(due){for(var k in fired)if(now-fired[k]>172800000)delete fired[k];jput('un_call_done',fired);call(due[0],0,due[1]);return}
 var n=snooze.length;snooze=snooze.filter(function(s){return now-s.at<900000});
 var x=snooze.filter(function(s){return now>=s.at})[0];if(x)snooze.splice(snooze.indexOf(x),1);
-if(x||n!==snooze.length)jput('un_call_snooze',snooze);if(x)call(x.k,x.n)}
+if(x||n!==snooze.length)jput('un_call_snooze',snooze);if(x)call(x.k,x.n,x.key)}
 window.unCallTimes=function(){var c=get(),o=[],now=Date.now(),d=new Date();if(!c.on)return o;
 for(var i=0;i<7;i++){var day=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i);c.l.forEach(function(r){var t=at(day,r[0]);if(r[2]&&t>now)o.push(t)})}
 snooze.forEach(function(s){if(s.at>now)o.push(s.at)});return o.sort(function(a,b){return a-b})};
@@ -5939,10 +5955,15 @@ function settings(){var c=get(),o=el('div');o.id='unNbSet';o.append(el('h2','�
 function row(name,on,time,change){var l=el('label'),x=el('input');x.type='checkbox';x.checked=!!on;x.onchange=function(){change(x.checked,null);put(c)};l.append(x,el('span',name));if(time){var t=el('input');t.type='time';t.value=time;t.onchange=function(){change(null,t.value);put(c)};l.append(t)}o.append(l)}
 row('அழைப்பு ON',c.on,null,function(v){c.on=v?1:0;beep()});
 c.l.forEach(function(r){row(SAY[r[1]][0],r[2],r[0],function(v,t){if(v!==null)r[2]=v?1:0;if(t)r[0]=t})});
+var lb=el('label'),sel=el('select');sel.style.cssText='width:100%;font-size:18px;padding:10px;border-radius:8px;border:0;background:#fff;color:#111';
+function fill(){var list=window.unFamily?window.unFamily.list():[];sel.textContent='';[['','— யாரும் இல்லை —']].concat(list).forEach(function(x){var op=el('option',x[1]);op.value=x[0];sel.append(op)});sel.value=c.to||''}
+fill();sel.onfocus=fill;sel.onchange=function(){c.to=sel.value;c.since=Date.now();put(c);watch()};
+lb.style.flexDirection='column';lb.append(el('span','🔔 யாருக்கு தெரிவிக்கணும்? (மகன் / மகள்)'),sel);o.append(lb);
+o.append(el('button','🔔 சோதனை செய்தி','',function(){if(!c.to)return alert('முதலில் ஒருவரை தேர்ந்தெடுக்கவும். பட்டியல் காலியாக இருந்தால், Chat-ல் அவருக்கு ஒரு message அனுப்புங்கள்.');tell(line('t','சோதனை செய்தி')).then(function(ok){alert(ok?'அனுப்பியாச்சு':'அனுப்ப முடியவில்லை')})}));
 o.append(el('div','மாத்திரை நேரம்: டாக்டர் சொன்னபடி வைத்து ✔ செய்யுங்கள்.'),el('button','▶️ சோதனை அழைப்பு','',function(){o.remove();call('w',2)}),el('button','மூடு','',function(){o.remove()}));document.body.append(o)}
 function addBtn(){var a=document.getElementById('app');if(!a||window.unView!=='rem'||a.querySelector('#unNbBtn'))return;var b=el('button','📞 நண்பன் அழைப்பு','add',settings);b.type='button';b.id='unNbBtn';var back=a.querySelector('button.back');back?back.after(b):a.prepend(b)}
 new MutationObserver(function(){setTimeout(addBtn,200)}).observe(document.body,{childList:true,subtree:true});
-setInterval(tick,10000)})();</script>
+setInterval(tick,10000);setTimeout(tick,1000)})();</script>
 </body>
 </html>
 
@@ -6416,6 +6437,19 @@ async function send(type, text, data, name) {
   if (o && o !== me.uid || !o) me.getIdToken().then(idToken => fetch(window.PUSH_URL + "/msg", { method: "POST", body: JSON.stringify({ idToken, to: members, name: me.displayName || "" }) })).catch(err => console.warn(err));
   return true;
 }
+window.unFamily = {
+  list: () => me ? Object.keys(inbox).filter(r => otherOf(r)).map(r => [r, title(r)]) : [],
+  async tell(rid, text) {
+    if (!me || !rid || !otherOf(rid)) return false;
+    const members = [me.uid, otherOf(rid)], id = push(R("rooms/" + rid + "/msgs")).key, line = "🔔 " + text;
+    try { await set(R("rooms/" + rid + "/msgs/" + id), { from: me.uid, n: me.displayName || nameOf(me.uid), t: serverTimestamp(), type: "text", text: line }); }
+    catch (e) { console.warn(e); return false; }
+    for (const u of members) update(R("inbox/" + u + "/" + rid), { t: serverTimestamp(), x: line.slice(0, 60), f: me.uid, g: false, n: u === me.uid ? nameOf(otherOf(rid)) : me.displayName || nameOf(me.uid) }).catch(e => console.warn(e));
+    window.UNMsg && window.UNMsg(rid, members, "🔔|" + text);
+    me.getIdToken().then(idToken => fetch(window.PUSH_URL + "/msg", { method: "POST", body: JSON.stringify({ idToken, to: members, name: me.displayName || "" }) })).catch(e => console.warn(e));
+    return true;
+  }
+};
 // Tell the push server which user this phone belongs to (removed again after logout).
 async function pushWho() {
   try {
