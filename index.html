@@ -5830,6 +5830,42 @@ var w=document.createElement('div'),b=document.createElement('button');w.classNa
 b.type='button';b.textContent='👁️';b.setAttribute('aria-label','Password காட்டு');
 b.onclick=function(){var s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'🙈':'👁️'};w.appendChild(b)})}
 new MutationObserver(run).observe(document.body,{childList:true,subtree:true});run()})();</script>
+<style id="un-v4">
+@media screen{
+html:not(#z):not(#y) body #app .fpl a.chp,html:not(#z):not(#y) body #app .fpl a.chp :is(.un-cap,.un-cap *){color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;text-shadow:none!important}
+html:not(#z):not(#y) body #app :is(.un-city-card,.un-food-card,.un-city-card *,.un-food-card *){color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;text-shadow:none!important}
+html:not(#z):not(#y) body #unBottomNav :is(button,button *){color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;opacity:1!important;text-shadow:none!important}
+html:not(#z):not(#y) body #unBottomNav button.active :is(*){color:var(--at)!important;-webkit-text-fill-color:var(--at)!important}
+html:not(#z):not(#y) body:not(.un-chat) #unHomeBtn{display:none}
+html body.un-inapp:not(.un-chat){padding-bottom:16px!important;overflow-x:clip}
+html:not(#z):not(#y) body #app button.back[onclick="go('home')"]{position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:1000;background:#c8ff00!important;color:#14170d!important;-webkit-text-fill-color:#14170d!important}
+}
+</style>
+<style id="un-v5">html:not(#z):not(#y) body #unHomeBtn{display:none!important}
+html body #app#app#app .nai header{padding-right:2px!important}html body #app#app#app .nai header button.back{position:static;width:auto;flex:none}</style>
+<script>(function(){
+function light(){var t=document.documentElement.getAttribute('data-theme');return t?t==='light':matchMedia('(prefers-color-scheme:light)').matches}
+function rgb(c){var m=c&&c.match(/[\d.]+/g);return m?{l:(0.299*m[0]+0.587*m[1]+0.114*m[2])/255,a:m[3]===undefined?1:+m[3]}:null}
+function bg(e){for(;e;e=e.parentElement){var c=getComputedStyle(e),g=c.backgroundImage.match(/rgba?\([^)]*\)/);if(g){var y=rgb(g[0]);if(y.a>.5)return y.l}var k=rgb(c.backgroundColor);if(k&&k.a>.5)return k.l}return .85}
+function fix(){var on=light();
+[].forEach.call(document.querySelectorAll('[data-unink]'),function(e){e.style.removeProperty('color');e.style.removeProperty('-webkit-text-fill-color');e.removeAttribute('data-unink')});
+if(!on)return;var todo=[];
+[].forEach.call(document.querySelectorAll('body *'),function(e){if(e.closest('svg,script,style'))return;
+if(![].some.call(e.childNodes,function(n){return n.nodeType===3&&n.textContent.trim()})&&e.tagName!=='SELECT'&&e.tagName!=='INPUT')return;
+var c=rgb(getComputedStyle(e).color);if(c&&(c.l>.6||c.a<.6)&&bg(e)>.55)todo.push(e)});
+todo.forEach(function(e){e.style.setProperty('color','#14170d','important');e.style.setProperty('-webkit-text-fill-color','#14170d','important');e.setAttribute('data-unink','')})}
+function back(){var a=document.getElementById('app');if(!a)return;
+var q='button.back[onclick="go(\'home\')"]',all=[].filter.call(a.querySelectorAll(q),function(b){return b.style.display==='none'?!b.parentElement.closest('[hidden]'):b.offsetParent!==null}),chat=a.querySelector('.nai header');
+[].forEach.call(all,function(b,i){if(i&&!b.closest('.nai'))b.style.display='none'});
+if(all.some(function(b){return b.offsetParent!==null})&&(!chat||chat.querySelector(q)))return;
+if(!chat&&(!window.unView||window.unView==='home'||a.querySelector('.un-nav-page,form.lgf')||document.body.classList.contains('un-home')))return;
+var b=document.createElement('button');b.type='button';b.className='back';b.setAttribute('onclick',"go('home')");b.textContent='← முகப்பு';
+if(chat)chat.insertBefore(b,chat.firstChild);else a.insertBefore(b,a.firstChild)}
+var t;function run(){clearTimeout(t);t=setTimeout(function(){back();fix()},150)}
+var g=window.go;if(g)window.go=function(v){window.unView=v;var r=g.apply(this,arguments);run();return r};
+new MutationObserver(run).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+new MutationObserver(run).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme:light)').addEventListener('change',run);run()})();</script>
 </body>
 </html>
 
