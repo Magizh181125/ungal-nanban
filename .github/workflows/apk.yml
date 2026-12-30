@@ -120,7 +120,7 @@ jobs:
           setInterval(() => {
             try {
               if (!window.UNAlarm || !window.USR || !window.pushTimes || !window.unWaterTimes) return;
-              const t = JSON.stringify({ r: window.pushTimes(), w: window.unWaterTimes() });
+              const t = JSON.stringify({ r: window.pushTimes(), w: window.unWaterTimes(), c: window.unCallTimes ? window.unCallTimes() : [] });
               if (t !== alarms) { window.UNAlarm.sync(t); alarms = t; }
             } catch (e) { console.warn(e); }
           }, 5000);
@@ -472,22 +472,22 @@ jobs:
                           PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
                   am.cancel(ring);
                   long next = 0, now = System.currentTimeMillis();
-                  boolean rem = false, water = false;
+                  boolean rem = false, water = false, call = false;
                   android.content.SharedPreferences p = c.getSharedPreferences("alarm", Context.MODE_PRIVATE);
                   try {
                       org.json.JSONObject o = new org.json.JSONObject(p.getString("times", "{}"));
-                      for (String key : new String[]{"r", "w"}) {
+                      for (String key : new String[]{"r", "w", "c"}) {
                           JSONArray t = o.optJSONArray(key);
                           if (t == null) continue;
                           for (int i = 0; i < t.length(); i++) {
                               long v = t.getLong(i);
                               if (v <= now + 1000 || (next != 0 && v > next)) continue;
-                              if (v != next) { next = v; rem = false; water = false; }
-                              if (key.equals("w")) water = true; else rem = true;
+                              if (v != next) { next = v; rem = false; water = false; call = false; }
+                              if (key.equals("w")) water = true; else if (key.equals("c")) call = true; else rem = true;
                           }
                       }
                   } catch (Exception e) { return; }
-                  p.edit().putBoolean("next_rem", rem).putBoolean("next_water", water).apply();
+                  p.edit().putBoolean("next_rem", rem).putBoolean("next_water", water).putBoolean("next_call", call).apply();
                   if (next == 0) return;
                   PendingIntent open = PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
                   try {
@@ -501,6 +501,7 @@ jobs:
               public void onReceive(Context c, Intent intent) {
                   if (RING.equals(intent.getAction())) {
                       android.content.SharedPreferences p = c.getSharedPreferences("alarm", Context.MODE_PRIVATE);
+                      if (p.getBoolean("next_call", false) && !MainActivity.visible) ring(c);
                       if (p.getBoolean("next_rem", false)) show(c, false);
                       if (p.getBoolean("next_water", false)) {
                           p.edit().putBoolean("water_due", true).apply();
@@ -508,6 +509,34 @@ jobs:
                       }
                   }
                   schedule(c);
+              }
+
+              private void ring(Context c) {
+                  NotificationManager m = c.getSystemService(NotificationManager.class);
+                  if (Build.VERSION.SDK_INT >= 26) {
+                      NotificationChannel ch = new NotificationChannel("nanban_call", "Nanban call", NotificationManager.IMPORTANCE_HIGH);
+                      ch.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE),
+                              new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE).build());
+                      ch.enableVibration(true);
+                      m.createNotificationChannel(ch);
+                  }
+                  PendingIntent open = PendingIntent.getActivity(c, 2,
+                          new Intent(c, MainActivity.class).putExtra("call", true).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_NEW_TASK),
+                          PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                  android.app.Notification n = new NotificationCompat.Builder(c, "nanban_call")
+                          .setSmallIcon(android.R.drawable.sym_call_incoming)
+                          .setContentTitle("📞 நண்பன் அழைக்கிறான்")
+                          .setContentText("எடுக்க இங்க அழுத்துங்க")
+                          .setContentIntent(open)
+                          .setFullScreenIntent(open, true)
+                          .setAutoCancel(true)
+                          .setTimeoutAfter(60000)
+                          .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                          .setCategory(NotificationCompat.CATEGORY_CALL)
+                          .setPriority(NotificationCompat.PRIORITY_HIGH)
+                          .build();
+                  n.flags |= android.app.Notification.FLAG_INSISTENT;
+                  m.notify(5, n);
               }
 
               private void show(Context c, boolean water) {
