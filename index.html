@@ -5781,8 +5781,8 @@ render=function(){oldRender();if(view!=='tips')return;var root=document.querySel
 <style id="un-lime-theme">/* colours only: layout unchanged */
 @media screen{
 html:not(#z):not(#y),html:not(#z):not(#y)[data-theme]{--bg:#0d0f0a!important;--card:#1c1f17!important;--ink:#ffffff!important;--mute:#b8bcad!important;--line:#34382b!important;--accent:#c8ff00!important;--accent-ink:#14170d!important;--head:#1c1f17!important;--head-ink:#ffffff!important;--good:#c8ff00!important;--un-nav-bg:#1c1f17!important;--un-nav-active:#c8ff00!important;--at:#c8ff00;--field:#14160f;color-scheme:dark!important}
-html:not(#z):not(#y)[data-theme="light"]{--bg:#f4f6ec!important;--card:#ffffff!important;--ink:#14170d!important;--mute:#525746!important;--line:#dde2cf!important;--accent:#c8ff00!important;--accent-ink:#14170d!important;--head:#ffffff!important;--head-ink:#14170d!important;--good:#436000!important;--un-nav-bg:#ffffff!important;--un-nav-active:#436000!important;--at:#436000;--field:#ffffff;color-scheme:light!important}
-@media (prefers-color-scheme:light){html:not(#z):not(#y):not([data-theme="dark"]){--bg:#f4f6ec!important;--card:#ffffff!important;--ink:#14170d!important;--mute:#525746!important;--line:#dde2cf!important;--accent:#c8ff00!important;--accent-ink:#14170d!important;--head:#ffffff!important;--head-ink:#14170d!important;--good:#436000!important;--un-nav-bg:#ffffff!important;--un-nav-active:#436000!important;--at:#436000;--field:#ffffff;color-scheme:light!important}}
+html:not(#z):not(#y)[data-theme="light"]{--bg:#d8dec9!important;--card:#e7ebdc!important;--ink:#14170d!important;--mute:#41472f!important;--line:#bcc4a8!important;--accent:#c8ff00!important;--accent-ink:#14170d!important;--head:#e7ebdc!important;--head-ink:#14170d!important;--good:#395200!important;--un-nav-bg:#e7ebdc!important;--un-nav-active:#395200!important;--at:#395200;--field:#f1f3e9;color-scheme:light!important}
+@media (prefers-color-scheme:light){html:not(#z):not(#y):not([data-theme="dark"]){--bg:#d8dec9!important;--card:#e7ebdc!important;--ink:#14170d!important;--mute:#41472f!important;--line:#bcc4a8!important;--accent:#c8ff00!important;--accent-ink:#14170d!important;--head:#e7ebdc!important;--head-ink:#14170d!important;--good:#395200!important;--un-nav-bg:#e7ebdc!important;--un-nav-active:#395200!important;--at:#395200;--field:#f1f3e9;color-scheme:light!important}}
 
 html:not(#z):not(#y) body,html:not(#z):not(#y) body.drw,html:not(#z):not(#y) body.un-home{background:var(--bg)!important;color:var(--ink)!important}
 html:not(#z):not(#y) body #app,html:not(#z):not(#y) body #app :is(h1,h2,h3,h4,h5,p,label){color:var(--ink)!important;text-shadow:none!important}
@@ -5799,6 +5799,37 @@ html:not(#z):not(#y) body #unBottomNav{background:var(--card)!important;border-c
 html:not(#z):not(#y) body #unBottomNav button{color:var(--ink)!important}
 html:not(#z):not(#y) body #unBottomNav button:is(.on,.active,[aria-current],[aria-selected="true"],[aria-pressed="true"]){color:var(--at)!important}
 }</style>
+<style id="un-v3">
+body.un-inapp #unBottomNav{display:none!important}
+#unHomeBtn{display:none;position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:100001;background:#c8ff00;color:#14170d;border:0;border-radius:999px;padding:12px 16px;font:700 14px sans-serif;box-shadow:0 4px 14px #0005}
+body.un-inapp #unHomeBtn{display:block}body.un-inapp{padding-bottom:76px!important}
+body.un-chat #unHomeBtn{top:calc(10px + env(safe-area-inset-top,0px));bottom:auto;padding:8px 12px}
+html body.un-chat{overflow:hidden!important}
+html body #app#app#app .nai{position:fixed;inset:0;z-index:100000;height:100dvh;min-height:0;box-sizing:border-box;padding:calc(6px + env(safe-area-inset-top,0px)) 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--bg);color:var(--ink)!important}
+html body #app#app#app .nai header{flex:none;justify-content:flex-start;gap:8px;padding-right:110px!important}
+html body #app#app#app .nai #aibox{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+html body #app#app#app .nai form{position:static;flex:none;background:var(--card)!important}
+html body #app#app#app .nai :is(button,label,#aiq,.na,b){color:var(--ink)!important}
+html body #app#app#app .nai .nu{background:#c8ff00!important;color:#14170d!important}
+html body #app#app#app .nai .nrow .ns{background:#c8ff00!important;color:#14170d!important}
+.un-pw{position:relative}.un-pw input{padding-right:52px!important}
+html body #app .un-pw button{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:40px;margin:0;padding:0;border:0!important;background:transparent!important;font-size:18px}
+html body #app .total,html body #app .total *{color:var(--ink)!important;text-shadow:none!important}
+@media print{#unHomeBtn{display:none!important}}
+</style>
+<script>(function(){
+var h=document.createElement('button');h.id='unHomeBtn';h.type='button';h.textContent='🏠 முகப்பு';
+h.onclick=function(){if(window.go)go('home')};document.body.appendChild(h);
+var last=null;
+function run(){var a=document.getElementById('app');if(!a)return;
+var chat=!!a.querySelector('.nai'),inapp=chat||!!a.querySelector('button.back[onclick="go(\'home\')"]');
+document.body.classList.toggle('un-inapp',inapp);document.body.classList.toggle('un-chat',chat);
+var x=document.getElementById('aibox');if(x&&x.lastChild!==last){last=x.lastChild;x.scrollTop=x.scrollHeight}
+[].forEach.call(document.querySelectorAll('input[type=password]:not([data-eye])'),function(i){i.dataset.eye=1;
+var w=document.createElement('div'),b=document.createElement('button');w.className='un-pw';i.parentNode.insertBefore(w,i);w.appendChild(i);
+b.type='button';b.textContent='👁️';b.setAttribute('aria-label','Password காட்டு');
+b.onclick=function(){var s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'🙈':'👁️'};w.appendChild(b)})}
+new MutationObserver(run).observe(document.body,{childList:true,subtree:true});run()})();</script>
 </body>
 </html>
 
