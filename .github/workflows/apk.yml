@@ -824,6 +824,314 @@ jobs:
           EOF
           python3 ../patch-call.py
 
+      - name: Add power cut voice alert
+        working-directory: ${{ runner.temp }}/app
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          J=android/app/src/main/java/com/ungalnanban/app
+          sed -i 's#</application>#    <receiver android:name=".NanbanPower" android:exported="false"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter></receiver>\n    </application>#' "$M"
+          sed -i 's#NanbanAlarm.setup(this, web);#NanbanAlarm.setup(this, web);\n        NanbanPower.setup(this, web);#' "$J/MainActivity.java"
+          grep -q 'NanbanPower.setup' "$J/MainActivity.java"
+          cat > "$J/NanbanPower.java" <<'EOF'
+          package com.ungalnanban.app;
+
+          import android.app.Activity;
+          import android.app.AlarmManager;
+          import android.app.Notification;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.PendingIntent;
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.media.AudioManager;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.speech.tts.TextToSpeech;
+          import android.speech.tts.UtteranceProgressListener;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebView;
+          import java.io.ByteArrayOutputStream;
+          import java.io.InputStream;
+          import java.net.HttpURLConnection;
+          import java.net.URL;
+          import java.text.SimpleDateFormat;
+          import java.util.Calendar;
+          import java.util.LinkedHashSet;
+          import java.util.Locale;
+          import java.util.concurrent.CountDownLatch;
+          import java.util.concurrent.TimeUnit;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+
+          /* Power cut voice: checks at 6 pm and 8 pm, even when the app is closed. */
+          public class NanbanPower extends BroadcastReceiver {
+              private static final String CHECK = "com.ungalnanban.app.POWER";
+              private static final String TEST = "com.ungalnanban.app.POWER_TEST";
+
+              static void setup(final Activity a, WebView web) {
+                  web.addJavascriptInterface(new Object() {
+                      @JavascriptInterface
+                      public void set(String district, String area) {
+                          prefs(a).edit().putString("district", district).putString("area", area).apply();
+                          schedule(a);
+                      }
+
+                      @JavascriptInterface
+                      public void test() {
+                          alarm(a, System.currentTimeMillis() + 30000, TEST, 302);
+                      }
+                  }, "UNPower");
+                  schedule(a);
+              }
+
+              private static SharedPreferences prefs(Context c) {
+                  return c.getSharedPreferences("power", Context.MODE_PRIVATE);
+              }
+
+              private static void alarm(Context c, long when, String action, int id) {
+                  AlarmManager am = c.getSystemService(AlarmManager.class);
+                  PendingIntent p = PendingIntent.getBroadcast(c, id, new Intent(c, NanbanPower.class).setAction(action),
+                          PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                  try {
+                      am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, p);
+                  } catch (SecurityException e) {
+                      am.set(AlarmManager.RTC_WAKEUP, when, p);
+                  }
+              }
+
+              static void schedule(Context c) {
+                  if (prefs(c).getString("area", "").trim().isEmpty()) return;
+                  long now = System.currentTimeMillis(), next = 0;
+                  for (int day = 0; day < 2 && next == 0; day++) {
+                      for (int hour : new int[]{18, 20}) {
+                          Calendar t = Calendar.getInstance();
+                          t.add(Calendar.DATE, day);
+                          t.set(Calendar.HOUR_OF_DAY, hour);
+                          t.set(Calendar.MINUTE, 0);
+                          t.set(Calendar.SECOND, 0);
+                          if (t.getTimeInMillis() > now + 60000) { next = t.getTimeInMillis(); break; }
+                      }
+                  }
+                  alarm(c, next, CHECK, 301);
+              }
+
+              @Override
+              public void onReceive(final Context c, Intent intent) {
+                  final String action = String.valueOf(intent.getAction());
+                  schedule(c);
+                  if (!CHECK.equals(action) && !TEST.equals(action)) return;
+                  final PendingResult pending = goAsync();
+                  new Thread(() -> {
+                      try {
+                          if (TEST.equals(action)) announce(c, "சோதனை. மின்தடை குரல் அறிவிப்பு வேலை செய்கிறது.", 302);
+                          else check(c);
+                      } catch (Exception e) {
+                          android.util.Log.w("NanbanPower", e);
+                      } finally {
+                          pending.finish();
+                      }
+                  }).start();
+              }
+
+              private static boolean matches(String list, String area) {
+                  for (String part : list.split("[,;]")) {
+                      String p = part.trim().toLowerCase(Locale.ROOT);
+                      if (p.equals(area) || (area.length() > 3 && p.contains(area))) return true;
+                  }
+                  return false;
+              }
+
+              private static void check(Context c) throws Exception {
+                  String area = prefs(c).getString("area", "").trim();
+                  Calendar t = Calendar.getInstance();
+                  t.add(Calendar.DATE, 1);
+                  String a = new SimpleDateFormat("dd-MM-yyyy", Locale.US).format(t.getTime());
+                  String b = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(t.getTime());
+                  if (area.isEmpty() || b.equals(prefs(c).getString("said", ""))) return;
+
+                  HttpURLConnection h = (HttpURLConnection) new URL("https://outage.nammamap.in/api/v2/outages?district="
+                          + Uri.encode(prefs(c).getString("district", ""))).openConnection();
+                  h.setConnectTimeout(8000);
+                  h.setReadTimeout(8000);
+                  ByteArrayOutputStream out = new ByteArrayOutputStream();
+                  try (InputStream in = h.getInputStream()) {
+                      byte[] buf = new byte[8192];
+                      for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
+                  }
+                  JSONArray data = new JSONObject(out.toString("UTF-8")).getJSONArray("data");
+                  boolean found = false;
+                  LinkedHashSet<String> times = new LinkedHashSet<>();
+                  for (int i = 0; i < data.length(); i++) {
+                      JSONObject o = data.getJSONObject(i);
+                      String date = o.optString("date");
+                      if (!date.equals(a) && !date.equals(b)) continue;
+                      StringBuilder places = new StringBuilder();
+                      for (String key : new String[]{"town", "substation", "feeder", "location", "affectedSections"}) {
+                          JSONArray list = o.optJSONArray(key);
+                          if (list != null) for (int j = 0; j < list.length(); j++) places.append(list.optString(j)).append(',');
+                          else if (!o.isNull(key)) places.append(o.optString(key)).append(',');
+                      }
+                      if (!matches(places.toString(), area.toLowerCase(Locale.ROOT))) continue;
+                      found = true;
+                      if (!o.isNull("fromTime") && !o.isNull("toTime"))
+                          times.add(o.optString("fromTime") + " - " + o.optString("toTime"));
+                  }
+                  if (!found) return;
+                  prefs(c).edit().putString("said", b).apply();
+                  announce(c, "நாளை " + area + " பகுதியில் மின்தடை. "
+                          + (times.isEmpty() ? "" : "நேரம் " + android.text.TextUtils.join(", ", times)), 302);
+              }
+
+              @SuppressWarnings("deprecation")
+              static void announce(Context c, String text, int id) throws InterruptedException {
+                  NotificationManager m = c.getSystemService(NotificationManager.class);
+                  Notification.Builder n;
+                  if (Build.VERSION.SDK_INT >= 26) {
+                      m.createNotificationChannel(new NotificationChannel("power", "Alerts", NotificationManager.IMPORTANCE_HIGH));
+                      n = new Notification.Builder(c, "power");
+                  } else {
+                      n = new Notification.Builder(c).setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL);
+                  }
+                  m.notify(id, n.setSmallIcon(android.R.drawable.ic_dialog_alert)
+                          .setContentTitle("Ungal Nanban")
+                          .setContentText(text)
+                          .setStyle(new Notification.BigTextStyle().bigText(text))
+                          .setVisibility(Notification.VISIBILITY_PUBLIC)
+                          .setContentIntent(PendingIntent.getActivity(c, 303, new Intent(c, MainActivity.class),
+                                  PendingIntent.FLAG_IMMUTABLE))
+                          .setAutoCancel(true)
+                          .build());
+                  if (c.getSystemService(AudioManager.class).getRingerMode() != AudioManager.RINGER_MODE_NORMAL) return;
+                  final CountDownLatch ready = new CountDownLatch(1), end = new CountDownLatch(1);
+                  final int[] status = {TextToSpeech.ERROR};
+                  TextToSpeech tts = new TextToSpeech(c.getApplicationContext(), s -> { status[0] = s; ready.countDown(); });
+                  if (ready.await(8, TimeUnit.SECONDS) && status[0] == TextToSpeech.SUCCESS) {
+                      tts.setLanguage(Locale.forLanguageTag("ta-IN"));
+                      tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                          @Override public void onStart(String id) { }
+                          @Override public void onDone(String id) { if ("say".equals(id)) end.countDown(); }
+                          @Override public void onError(String id) { end.countDown(); }
+                      });
+                      tts.playSilentUtterance(1500, TextToSpeech.QUEUE_FLUSH, "wait");
+                      tts.speak(text, TextToSpeech.QUEUE_ADD, null, "say");
+                      end.await(20, TimeUnit.SECONDS);
+                  }
+                  tts.shutdown();
+              }
+          }
+          EOF
+
+      - name: Add I am fine alert
+        working-directory: ${{ runner.temp }}/app
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          J=android/app/src/main/java/com/ungalnanban/app
+          sed -i 's#</application>#    <receiver android:name=".NanbanNalam" android:exported="false"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter></receiver>\n    </application>#' "$M"
+          sed -i 's#NanbanPower.setup(this, web);#NanbanPower.setup(this, web);\n        NanbanNalam.setup(this, web);#' "$J/MainActivity.java"
+          sed -i 's#announce(from.substring#NanbanNalam.got(this, from);\n                      announce(from.substring#' "$J/NanbanMessaging.java"
+          grep -q 'NanbanNalam.setup' "$J/MainActivity.java"
+          grep -q 'NanbanNalam.got' "$J/NanbanMessaging.java"
+          cat > "$J/NanbanNalam.java" <<'EOF'
+          package com.ungalnanban.app;
+
+          import android.app.AlarmManager;
+          import android.app.PendingIntent;
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebView;
+          import java.text.SimpleDateFormat;
+          import java.util.Calendar;
+          import java.util.Date;
+          import java.util.Locale;
+
+          /* "I am fine" button: reminds the parent, and warns the child when nothing arrived. */
+          public class NanbanNalam extends BroadcastReceiver {
+              private static final String REMIND = "com.ungalnanban.app.OK_REMIND";
+              private static final String WATCH = "com.ungalnanban.app.OK_WATCH";
+
+              static void setup(final Context c, WebView web) {
+                  web.addJavascriptInterface(new Object() {
+                      @JavascriptInterface
+                      public void set(boolean parent, boolean watch, String time) {
+                          prefs(c).edit().putBoolean("parent", parent).putBoolean("watch", watch).putString("time", time).apply();
+                          schedule(c);
+                      }
+
+                      @JavascriptInterface
+                      public void sent() {
+                          prefs(c).edit().putString("sent", today()).apply();
+                      }
+                  }, "UNNalam");
+                  schedule(c);
+              }
+
+              static void got(Context c, String message) {
+                  if (message.contains("✅ நான் நலம்")) prefs(c).edit().putString("got", today()).apply();
+              }
+
+              private static SharedPreferences prefs(Context c) {
+                  return c.getSharedPreferences("nalam", Context.MODE_PRIVATE);
+              }
+
+              private static String today() {
+                  return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+              }
+
+              static void schedule(Context c) {
+                  SharedPreferences p = prefs(c);
+                  alarm(c, p.getBoolean("watch", false), 0, WATCH, 401);
+                  alarm(c, p.getBoolean("parent", false), -60, REMIND, 402);
+              }
+
+              private static void alarm(Context c, boolean on, int offset, String action, int id) {
+                  AlarmManager am = c.getSystemService(AlarmManager.class);
+                  PendingIntent pi = PendingIntent.getBroadcast(c, id, new Intent(c, NanbanNalam.class).setAction(action),
+                          PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                  am.cancel(pi);
+                  if (!on) return;
+                  String[] hm = prefs(c).getString("time", "10:00").split(":");
+                  Calendar t = Calendar.getInstance();
+                  t.set(Calendar.HOUR_OF_DAY, Integer.parseInt(hm[0]));
+                  t.set(Calendar.MINUTE, Integer.parseInt(hm[1]));
+                  t.set(Calendar.SECOND, 0);
+                  t.add(Calendar.MINUTE, offset);
+                  if (t.getTimeInMillis() <= System.currentTimeMillis() + 5000) t.add(Calendar.DATE, 1);
+                  try {
+                      am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t.getTimeInMillis(), pi);
+                  } catch (SecurityException e) {
+                      am.set(AlarmManager.RTC_WAKEUP, t.getTimeInMillis(), pi);
+                  }
+              }
+
+              @Override
+              public void onReceive(final Context c, Intent intent) {
+                  String action = String.valueOf(intent.getAction());
+                  schedule(c);
+                  final String text;
+                  if (WATCH.equals(action) && !today().equals(prefs(c).getString("got", "")))
+                      text = "இன்று நான் நலம் தகவல் வரவில்லை. அப்பா அம்மாவுக்கு ஒருமுறை அழைத்துப் பாருங்கள்.";
+                  else if (REMIND.equals(action) && !today().equals(prefs(c).getString("sent", "")))
+                      text = "நான் நலம் பொத்தானைத் தட்டுங்கள்.";
+                  else return;
+                  final PendingResult pending = goAsync();
+                  new Thread(() -> {
+                      try {
+                          NanbanPower.announce(c, text, 400);
+                      } catch (Exception e) {
+                          android.util.Log.w("NanbanNalam", e);
+                      } finally {
+                          pending.finish();
+                      }
+                  }).start();
+              }
+          }
+          EOF
+
       - name: Set version
         working-directory: ${{ runner.temp }}/app/android
         run: |
