@@ -5062,22 +5062,76 @@ new MutationObserver(fix).observe(document.getElementById('app'),{childList:true
 setInterval(load,300000);
 })();
 </script>
-<script id="un-rate-script">
+<script id="un-power-kural">
 (function(){
-/* Google Sheet "Publish to web" CSV link-ஐ கீழே உள்ள '' உள்ளே போடவும் */
-var SHEET='';
-var R={date:'25-12-2026',petrol:'107.77',diesel:'99.55',gold:'11665'};
-try{Object.assign(R,JSON.parse(localStorage.getItem('un_rate')||'{}'))}catch(e){}
-function paint(){var s=document.querySelector('.un-rate span');if(!s)return;
-var t='⛽ '+T3('பெட்ரோல்','Petrol','पेट्रोल')+' ₹'+R.petrol+'  •  '+T3('டீசல்','Diesel','डीज़ल')+' ₹'+R.diesel+'  •  🪙 '+T3('தங்கம் 22K (கிராம்)','Gold 22K (gram)','सोना 22K (ग्राम)')+' ₹'+R.gold+'  •  📍'+T3('சென்னை','Chennai','चेन्नई')+' '+R.date;
-if(s.textContent!==t)s.textContent=t}
-function load(){if(!SHEET)return;fetch(SHEET,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(c){
-c.split(/\r?\n/).forEach(function(l){var m=l.match(/^"?(date|petrol|diesel|gold)"?,"?(.*?)"?$/i);if(m&&m[2])R[m[1].toLowerCase()]=m[2].replace(/[₹,]/g,'').trim()});
-try{localStorage.setItem('un_rate',JSON.stringify(R))}catch(e){}paint()}).catch(function(){})}
+/* Google Sheet "Publish to web" CSV link-ஐ கீழே உள்ள '' உள்ளே போடவும்.
+   Columns: date (31-12-2026), district (விருதுநகர் / Virudhunagar), areas, time */
+var SHEET=window.UN_POWER_SHEET||'';
+var K=[[1,"அகர முதல எழுத்தெல்லாம் ஆதி","பகவன் முதற்றே உலகு.","எழுத்துகளுக்கு அகரம் முதல்; அதுபோல உலகுக்கு இறைவன் முதல்."],[34,"மனத்துக்கண் மாசிலன் ஆதல் அனைத்தறன்","ஆகுல நீர பிற.","மனதில் குற்றம் இல்லாமல் இருப்பதே உண்மையான அறம்."],[45,"அன்பும் அறனும் உடைத்தாயின் இல்வாழ்க்கை","பண்பும் பயனும் அது.","அன்பும் அறமும் உள்ள இல்லற வாழ்க்கையே சிறந்தது."],[69,"ஈன்ற பொழுதின் பெரிதுவக்கும் தன்மகனைச்","சான்றோன் எனக்கேட்ட தாய்.","மகனைச் சான்றோன் என்று கேட்கும் தாய், பெற்றபோது அடைந்ததை விட அதிகம் மகிழ்வாள்."],[71,"அன்பிற்கும் உண்டோ அடைக்குந்தாழ் ஆர்வலர்","புன்கணீர் பூசல் தரும்.","அன்பை அடைத்து வைக்க முடியாது; அன்பானவர் துன்பம் கண்டால் கண்ணீர் வந்துவிடும்."],[95,"பணிவுடையன் இன்சொலன் ஆதல் ஒருவற்கு","அணியல்ல மற்றுப் பிற.","பணிவும் இனிய சொல்லுமே ஒருவருக்கு உண்மையான அணிகலன்."],[100,"இனிய உளவாக இன்னாத கூறல்","கனிஇருப்பக் காய்கவர்ந் தற்று.","இனிய சொல் இருக்கக் கடுஞ்சொல் பேசுவது, பழம் இருக்கக் காயைத் தின்பது போன்றது."],[103,"பயன்தூக்கார் செய்த உதவி நயன்தூக்கின்","நன்மை கடலின் பெரிது.","பலன் எதிர்பார்க்காமல் செய்த உதவி கடலை விடப் பெரியது."],[110,"எந்நன்றி கொன்றார்க்கும் உய்வுண்டாம் உய்வில்லை","செய்ந்நன்றி கொன்ற மகற்கு.","எந்தத் தவறுக்கும் மன்னிப்பு உண்டு; நன்றி மறந்தவருக்கு இல்லை."],[127,"யாகாவா ராயினும் நாகாக்க காவாக்கால்","சோகாப்பர் சொல்லிழுக்குப் பட்டு.","எதை அடக்காவிட்டாலும் நாவை அடக்க வேண்டும்."],[129,"தீயினாற் சுட்டபுண் உள்ளாறும் ஆறாதே","நாவினாற் சுட்ட வடு.","தீப்புண் ஆறிவிடும்; சொல்லால் பட்ட காயம் ஆறாது."],[151,"அகழ்வாரைத் தாங்கும் நிலம்போலத் தம்மை","இகழ்வார்ப் பொறுத்தல் தலை.","தன்னைத் தோண்டுபவரையும் தாங்கும் நிலம்போல, இகழ்பவரையும் பொறுத்துக்கொள்ள வேண்டும்."],[291,"வாய்மை எனப்படுவது யாதெனின் யாதொன்றும்","தீமை இலாத சொலல்.","யாருக்கும் தீங்கு தராத சொல்லே உண்மை."],[314,"இன்னாசெய் தாரை ஒறுத்தல் அவர்நாண","நன்னயஞ் செய்து விடல்.","தீமை செய்தவர் வெட்கப்படும்படி அவருக்கு நன்மை செய்யுங்கள்."],[391,"கற்க கசடறக் கற்பவை கற்றபின்","நிற்க அதற்குத் தக.","பிழையில்லாமல் கற்று, கற்றபடி நடக்க வேண்டும்."],[396,"தொட்டனைத் தூறும் மணற்கேணி மாந்தர்க்குக்","கற்றனைத் தூறும் அறிவு.","தோண்டத் தோண்ட நீர் ஊறுவது போல, படிக்கப் படிக்க அறிவு வளரும்."],[423,"எப்பொருள் யார்யார்வாய்க் கேட்பினும் அப்பொருள்","மெய்ப்பொருள் காண்ப தறிவு.","யார் சொன்னாலும் அதில் உள்ள உண்மையை ஆராய்ந்து அறிவதே அறிவு."],[435,"வருமுன்னர்க் காவாதான் வாழ்க்கை எரிமுன்னர்","வைத்தூறு போலக் கெடும்.","வருமுன் காக்காதவன் வாழ்க்கை, நெருப்புக்கு முன் வைக்கோல் போல அழியும்."],[471,"வினைவலியும் தன்வலியும் மாற்றான் வலியும்","துணைவலியும் தூக்கிச் செயல்.","செயலின் வலிமை, தன் வலிமை, எதிரி வலிமை, துணை வலிமை அறிந்து செயல்பட வேண்டும்."],[594,"ஆக்கம் அதர்வினாய்ச் செல்லும் அசைவிலா","ஊக்க முடையா னுழை.","சோர்வில்லாத ஊக்கம் உள்ளவரிடம் செல்வம் தானே வழி தேடி வரும்."],[611,"அருமை உடைத்தென்று அசாவாமை வேண்டும்","பெருமை முயற்சி தரும்.","கடினம் என்று தளராதீர்கள்; முயற்சி பெருமை தரும்."],[619,"தெய்வத்தான் ஆகா தெனினும் முயற்சிதன்","மெய்வருத்தக் கூலி தரும்.","விதியால் முடியாவிட்டாலும், உழைப்புக்கு ஏற்ற பலன் கிடைக்கும்."],[621,"இடுக்கண் வருங்கால் நகுக அதனை","அடுத்தூர்வது அஃதொப்ப தில்.","துன்பம் வரும்போது சிரியுங்கள்; அதை வெல்ல அதுவே வழி."],[666,"எண்ணிய எண்ணியாங்கு எய்துவர் எண்ணியார்","திண்ணியர் ஆகப் பெறின்.","உறுதியாக இருந்தால் நினைத்ததை நினைத்தபடி அடையலாம்."],[786,"முகநக நட்பது நட்பன்று நெஞ்சத்து","அகநக நட்பது நட்பு.","முகத்தில் சிரிப்பது நட்பல்ல; மனதார மகிழ்வதே நட்பு."],[788,"உடுக்கை இழந்தவன் கைபோல ஆங்கே","இடுக்கண் களைவதாம் நட்பு.","ஆடை நழுவும்போது உடனே உதவும் கை போல, துன்பத்தில் உடனே உதவுவதே நட்பு."],[941,"மிகினும் குறையினும் நோய்செய்யும் நூலோர்","வளிமுதலா எண்ணிய மூன்று.","உணவும் உழைப்பும் அளவுக்கு மீறினாலும் குறைந்தாலும் நோய் வரும்."],[1033,"உழுதுண்டு வாழ்வாரே வாழ்வார்மற் றெல்லாம்","தொழுதுண்டு பின்செல் பவர்.","உழுது உண்டு வாழ்பவரே வாழ்பவர்; மற்றவர் அவரைத் தொழுது பின்செல்பவர்."]];
+var rows=[],busy=false,said={},feed={},asked={};
+/* தானியங்கி பட்டியல் (அதிகாரப்பூர்வமற்ற தளம்) */
+var FEED='https://outage.nammamap.in/api/v2/outages?district=';
+try{feed=JSON.parse(localStorage.getItem('un_power_feed'))||{}}catch(e){}
+try{rows=JSON.parse(localStorage.getItem('un_power'))||[]}catch(e){}
+function csv(t){var o=[],r=[],c='',q=false;for(var i=0;i<t.length;i++){var x=t[i];if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}else if(x==='"')q=true;else if(x===','){r.push(c);c=''}else if(x==='\n'){r.push(c);o.push(r);r=[];c=''}else if(x!=='\r')c+=x}r.push(c);o.push(r);return o}
+function ymd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function norm(s){var m=String(s).trim().match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);return m?m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2):String(s).trim()}
+function area(){try{return (localStorage.getItem('un_area_'+dist()[0])||'').trim()}catch(e){return ''}}
+function low(v){return String(v||'').trim().toLowerCase()}
+function inArea(list){var a=low(area());return !!a&&String(list||'').split(/[,;]/).some(function(p){p=low(p);return p===a||(a.length>3&&p.indexOf(a)>-1)})}
+function all(){var f=feed[dist()[0]];return rows.concat(f?f.r:[])}
+function isOn(){try{return localStorage.getItem('un_power_on')==='1'}catch(e){return false}}
+function cuts(off){if(!isOn())return[];var d=new Date();d.setDate(d.getDate()+off);var day=ymd(d),x=dist();
+ return all().filter(function(r){var n=String(r[1]||'').trim().toLowerCase();return norm(r[0])===day&&inArea(r[2])&&(n===x[1]||n===x[2].toLowerCase()||n===x[0])})}
+function words(list,when){var x=dist();var times=list.map(function(r){return r[3]}).filter(function(v,i,l){return v&&l.indexOf(v)===i});return when+' '+area()+' பகுதியில் மின்தடை. '+(times.length?'நேரம் '+times.join(', '):'')}
+function off(){try{return localStorage.getItem('un_voice')==='off'}catch(e){return false}}
+function say(m){var S=window.speechSynthesis;if(!S||!window.SpeechSynthesisUtterance)return false;S.cancel();var u=new SpeechSynthesisUtterance(m);u.lang='ta-IN';u.rate=0.9;S.speak(u);return true}
+function auto(){var l=cuts(1);if(!l.length||off()||!document.querySelector('.un-rate'))return;
+ var key='un_power_said_'+dist()[0]+'_'+low(area())+'_'+ymd(new Date());try{if(said[key]||localStorage.getItem(key))return}catch(e){}
+ if(say(words(l,'நாளை'))){said[key]=1;try{localStorage.setItem(key,'1')}catch(e){}}}
+function kural(){var n=new Date();return K[Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5)%K.length]}
+function paint(){var box=document.querySelector('.un-rate');if(!box)return;
+ var t=cuts(1),now=cuts(0),k=kural(),tag,text;
+ if(t.length){tag='⚡ மின்தடை';text=words(t,'நாளை')}
+ else if(now.length){tag='⚡ மின்தடை';text=words(now,'இன்று')}
+ else{tag='📜 குறள் '+k[0];text=k[1]+' '+k[2]}
+ var b=box.querySelector('b'),s=box.querySelector('span');
+ if(b.textContent!==tag)b.textContent=tag;
+ if(s.textContent!==text){s.textContent=text;s.style.animationDuration=Math.max(18,text.length/5)+'s'}
+ box.onclick=function(){if(t.length||now.length){if(!say(text))alert(text);else toast(text)}else alert('குறள் '+k[0]+'\n\n'+k[1]+'\n'+k[2]+'\n\nபொருள்: '+k[3])}}
+function label(){var b=document.getElementById('unAreaBtn');if(b){var h=isOn()?'':'none';if(b.style.display!==h)b.style.display=h;var t='📍 '+(area()?'என் பகுதி: '+area()+' (மாற்று)':'மின்தடை அறிய உங்கள் பகுதியைத் தேர்ந்தெடுங்கள்');if(b.textContent!==t)b.textContent=t}}
+function el(t,x){var e=document.createElement(t);if(x)e.textContent=x;if(t==='button'){e.type='button';e.className='add';e.style.cssText='width:100%;margin-top:8px'}return e}
+function pickArea(){var x=dist(),o=el('div'),c=el('div'),i=el('input'),list=el('datalist'),msg=el('p');
+ o.id='unAreaBox';o.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.65);padding:48px 16px;overflow:auto';
+ c.style.cssText='max-width:360px;margin:auto;background:var(--card);color:var(--ink);border-radius:20px;padding:18px';
+ i.value=area();i.placeholder='ஊர் / பகுதி பெயர்';i.setAttribute('list','unAreaList');i.style.cssText='width:100%;box-sizing:border-box;padding:14px;font-size:1.1rem';list.id='unAreaList';
+ var seen={};all().forEach(function(r){var n=low(r[1]);if(n!==x[1]&&n!==x[2].toLowerCase()&&n!==x[0])return;String(r[2]||'').split(/[,;]/).forEach(function(p){p=p.trim();if(p&&!seen[p]){seen[p]=1;var op=el('option');op.value=p;list.appendChild(op)}})});
+ var g=el('button','🛰️ GPS மூலம் கண்டுபிடி'),ok=el('button','✅ சேமி'),no=el('button','மூடு');
+ g.onclick=function(){if(!navigator.geolocation||!window.isSecureContext){msg.textContent='GPS-க்கு app-ஐ https link-ல் திறக்கவும். பெயரை நீங்களே எழுதலாம்.';return}
+  msg.textContent='தேடுகிறது…';navigator.geolocation.getCurrentPosition(function(p){
+   fetch('https://nominatim.openstreetmap.org/reverse?format=json&accept-language=en&zoom=14&lat='+p.coords.latitude+'&lon='+p.coords.longitude).then(function(r){return r.json()}).then(function(j){var a=j.address||{},n=a.village||a.suburb||a.neighbourhood||a.hamlet||a.town||a.city;if(!n)throw 0;i.value=n;msg.textContent='இது சரியா? தவறு என்றால் திருத்தி, சேமிக்கவும்.'}).catch(function(){msg.textContent='பெயர் கிடைக்கவில்லை. நீங்களே எழுதவும்.'})},
+   function(){msg.textContent='Location அனுமதி கொடுத்து GPS on செய்யவும்.'},{timeout:20000})};
+ ok.onclick=function(){try{localStorage.setItem('un_area_'+x[0],i.value.trim())}catch(e){}o.remove();native();label();paint();auto()};
+ no.onclick=function(){o.remove()};
+ c.append(el('h3','📍 '+x[1]+' – உங்கள் பகுதி'),el('p','ஊர் பெயரை ஆங்கிலத்தில் எழுதவும் (உதா: Aladipatti)'),i,list,g,msg,el('p',status()),ok,no);
+ if(window.UNPower){var tb=el('button','🔒 Lock சோதனை (30 நொடி)');tb.onclick=function(){UNPower.test();msg.textContent='இப்போது phone-ஐ lock செய்யுங்கள். 30 நொடியில் குரல் வரும்.'};c.insertBefore(tb,no)}o.appendChild(c);document.body.appendChild(o)}
+function status(){var f=feed[dist()[0]];if(asked[dist()[0]]==='fail')return '❌ தானியங்கி தகவல் கிடைக்கவில்லை. 1912-ல் விசாரிக்கவும்.';return f?'✅ தகவல் எடுத்த நேரம்: '+new Date(f.t).toLocaleString('en-IN'):'⏳ தகவல் எடுக்கிறது…'}
+function loadFeed(){if(!isOn())return;var x=dist(),id=x[0],f=feed[id];if(asked[id]==='busy'||(f&&Date.now()-f.t<18e5))return;asked[id]='busy';
+ fetch(FEED+encodeURIComponent(x[2]),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){if(!j.success||!Array.isArray(j.data))throw 0;
+  feed[id]={t:Date.now(),r:j.data.map(function(o){return [o.date,x[2],[o.town,o.substation,o.feeder,o.location,o.affectedSections].filter(Boolean).join(', '),[o.fromTime,o.toTime].filter(Boolean).join(' - ')]})};
+  asked[id]='ok';try{localStorage.setItem('un_power_feed',JSON.stringify(feed))}catch(e){}paint();auto()}).catch(function(){asked[id]='fail'})}
+function native(){var x=dist();try{window.UNPower&&UNPower.set(x[2],isOn()?area():'')}catch(e){}}
+function load(){native();loadFeed();if(!SHEET||busy)return;busy=true;fetch(SHEET,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(c){
+ rows=csv(c).filter(function(r){return /\d/.test(r[0]||'')});try{localStorage.setItem('un_power',JSON.stringify(rows))}catch(e){}paint();auto()}).catch(function(){}).then(function(){busy=false})}
 function fix(){var app=document.getElementById('app');if(!app||view!=='home'||!window.USR||app.querySelector('.un-rate'))return;
-var n=app.querySelector('.un-news');if(!n)return;
-var d=document.createElement('div');d.className='un-rate';d.innerHTML='<b>'+T3('விலை','Rate','भाव')+'</b><div><span></span></div>';n.after(d);paint()}
-new MutationObserver(fix).observe(document.getElementById('app'),{childList:true,subtree:true});fix();load();setInterval(load,18e5);
+ var n=app.querySelector('.un-news');if(!n)return;
+ var d=document.createElement('div');d.className='un-rate';d.innerHTML='<b></b><div><span></span></div>';n.after(d);var ab=el('button','📍');ab.id='unAreaBtn';ab.onclick=pickArea;d.after(ab);label();paint();load()}
+new MutationObserver(fix).observe(document.getElementById('app'),{childList:true,subtree:true});fix();
+window.unPower={on:isOn,pick:function(){pickArea()},set:function(v){try{localStorage.setItem('un_power_on',v?'1':'0')}catch(e){}native();label();paint();if(v){loadFeed();if(!area())pickArea();else auto()}}};
+/* phones allow voice only after the first touch */
+document.addEventListener('click',function first(){auto()},true);
+setInterval(function(){load();paint()},18e5);
+document.addEventListener('visibilitychange',function(){if(!document.hidden){load();paint()}});
 })();
 </script>
 <script id="un-wiki">
@@ -5871,9 +5925,23 @@ window.unCallTimes=function(){var c=get(),o=[],now=Date.now(),d=new Date();if(!c
 for(var i=0;i<7;i++){var day=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i);c.l.forEach(function(r){var t=at(day,r[0]);if(r[2]&&t>now)o.push(t)})}
 snooze.forEach(function(s){if(s.at>now)o.push(s.at)});return o.sort(function(a,b){return a-b})};
 document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
+/* நான் நலம் */
+function okDay(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function okSync(){var c=get();try{window.UNNalam&&UNNalam.set(!!c.ok,!!c.kan,c.okBy||'10:00')}catch(e){}}
+function okSent(){try{return localStorage.getItem('un_ok_day')===okDay()}catch(e){return false}}
+function okTap(b){var c=get();if(!c.to){alert('முதலில் நண்பன் அழைப்பில் மகன் / மகளைத் தேர்ந்தெடுக்கவும்.');return}b.disabled=true;b.textContent='அனுப்புகிறது…';
+tell('✅ நான் நலம் – '+(who()||'அப்பா அம்மா')).then(function(sent){if(sent){try{localStorage.setItem('un_ok_day',okDay())}catch(e){}try{window.UNNalam&&UNNalam.sent()}catch(e){}b.textContent='✅ இன்று அனுப்பியாச்சு'}else{b.disabled=false;b.textContent='❌ போகவில்லை. மறுபடி தட்டுங்கள்'}}).catch(function(){b.disabled=false;b.textContent='❌ போகவில்லை. மறுபடி தட்டுங்கள்'})}
+function okBtn(){var a=document.getElementById('app');if(!a)return;var old=a.querySelector('#unOkBtn'),c=get();if(!c.ok||window.USR==null){old&&old.remove();return}var at=a.querySelector('header');if(old||!at||!a.querySelector('.un-rate'))return;
+var b=el('button',okSent()?'✅ இன்று அனுப்பியாச்சு':'🧓 நான் நலம்','add',function(){okTap(b)});b.type='button';b.id='unOkBtn';b.disabled=okSent();b.style.cssText='width:100%;margin-top:10px;font-size:1.6rem;padding:20px';at.after(b)}
+new MutationObserver(function(){setTimeout(okBtn,250)}).observe(document.getElementById('app'),{childList:true,subtree:true});
+setInterval(okBtn,30000);setTimeout(okSync,2000);
 function settings(){var c=get(),o=el('div');o.id='unNbSet';o.append(el('h2','📞 நண்பன் அழைப்பு'));
 function row(name,on,time,change){var l=el('label'),x=el('input');x.type='checkbox';x.checked=!!on;x.onchange=function(){change(x.checked,null);put(c)};l.append(x,el('span',name));if(time){var t=el('input');t.type='time';t.value=time;t.onchange=function(){change(null,t.value);put(c)};l.append(t)}o.append(l)}
 row('அழைப்பு ON',c.on,null,function(v){c.on=v?1:0;beep()});
+if(window.unPower){row('⚡ மின்தடை அறிவிப்பு',unPower.on(),null,function(v){unPower.set(v)});
+o.append(el('button','📍 மின்தடை – என் பகுதி','',function(){unPower.pick()}))}
+row('🧓 "நான் நலம்" பொத்தான் (பெற்றோர் போனில்)',c.ok,c.okBy||'10:00',function(v,t){if(v!==null)c.ok=v?1:0;if(t)c.okBy=t;setTimeout(function(){okSync();okBtn()},0)});
+row('👀 "நான் நலம்" வராவிட்டால் சொல் (பிள்ளைகள் போனில்)',c.kan,c.okBy||'10:00',function(v,t){if(v!==null)c.kan=v?1:0;if(t)c.okBy=t;setTimeout(okSync,0)});
 c.l.forEach(function(r){row(SAY[r[1]][0],r[2],r[0],function(v,t){if(v!==null)r[2]=v?1:0;if(t)r[0]=t})});
 var lb=el('label'),sel=el('select');sel.style.cssText='width:100%;font-size:18px;padding:10px;border-radius:8px;border:0;background:#fff;color:#111';
 function fill(){var list=window.unFamily?window.unFamily.list():[];sel.textContent='';[['','— யாரும் இல்லை —']].concat(list).forEach(function(x){var op=el('option',x[1]);op.value=x[0];sel.append(op)});sel.value=c.to||''}
