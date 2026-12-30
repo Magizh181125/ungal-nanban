@@ -390,10 +390,51 @@ jobs:
                   NanbanPush.save(this, token);
               }
 
+              private void announce(final String text) {
+                  NanbanPush.channels(this);
+                  PendingIntent open = PendingIntent.getActivity(this, 0,
+                          new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                          PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                  getSystemService(NotificationManager.class).notify((int) (System.currentTimeMillis() % 100000) + 10,
+                          new NotificationCompat.Builder(this, "msgs")
+                                  .setSmallIcon(android.R.drawable.sym_action_chat)
+                                  .setContentTitle("Ungal Nanban")
+                                  .setContentText(text)
+                                  .setContentIntent(open)
+                                  .setAutoCancel(true)
+                                  .setPriority(NotificationCompat.PRIORITY_HIGH)
+                                  .build());
+                  android.media.AudioManager audio = getSystemService(android.media.AudioManager.class);
+                  if (audio.getRingerMode() != android.media.AudioManager.RINGER_MODE_NORMAL) return;
+                  final java.util.concurrent.CountDownLatch end = new java.util.concurrent.CountDownLatch(1);
+                  final android.speech.tts.TextToSpeech[] tts = new android.speech.tts.TextToSpeech[1];
+                  tts[0] = new android.speech.tts.TextToSpeech(getApplicationContext(), status -> {
+                      if (status != android.speech.tts.TextToSpeech.SUCCESS) { end.countDown(); return; }
+                      tts[0].setLanguage(java.util.Locale.forLanguageTag("ta-IN"));
+                      tts[0].setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
+                          @Override
+                          public void onStart(String id) { }
+                          @Override
+                          public void onDone(String id) { if ("say".equals(id)) end.countDown(); }
+                          @Override
+                          public void onError(String id) { end.countDown(); }
+                      });
+                      tts[0].playSilentUtterance(1500, android.speech.tts.TextToSpeech.QUEUE_FLUSH, "wait");
+                      tts[0].speak(text, android.speech.tts.TextToSpeech.QUEUE_ADD, null, "say");
+                  });
+                  try { end.await(15, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException e) { }
+                  tts[0].shutdown();
+              }
+
               @Override
               public void onMessageReceived(RemoteMessage message) {
-                  if (MainActivity.visible) return;
                   Map<String, String> d = message.getData();
+                  String from = d.get("name");
+                  if (from != null && from.startsWith("🔔|")) {
+                      announce(from.substring(from.indexOf('|') + 1));
+                      return;
+                  }
+                  if (MainActivity.visible) return;
                   boolean call = "call".equals(d.get("type"));
                   NanbanPush.channels(this);
                   PendingIntent open = PendingIntent.getActivity(this, 0,
@@ -455,6 +496,30 @@ jobs:
                           schedule(a);
                       }
                   
+                  private android.media.Ringtone tone;
+
+                  @JavascriptInterface
+                  public synchronized void ring() {
+                      if (tone == null) tone = RingtoneManager.getRingtone(a, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE));
+                      if (tone != null && !tone.isPlaying()) tone.play();
+                  }
+
+                  @JavascriptInterface
+                  public synchronized void hush() {
+                      if (tone != null) tone.stop();
+                      tone = null;
+                  }
+
+                  @JavascriptInterface
+                  public void watch(String to) {
+                      a.getSharedPreferences("alarm", Context.MODE_PRIVATE).edit().putString("to", to).apply();
+                  }
+
+                  @JavascriptInterface
+                  public void ok() {
+                      a.getSystemService(AlarmManager.class).cancel(checkIntent(a));
+                  }
+
                   @JavascriptInterface
                   public boolean takeWater() {
                       android.content.SharedPreferences p = a.getSharedPreferences("alarm", Context.MODE_PRIVATE);
@@ -463,6 +528,22 @@ jobs:
                       return true;
                   }
               }, "UNAlarm");
+              }
+
+              private static PendingIntent checkIntent(Context c) {
+                  return PendingIntent.getBroadcast(c, 200, new Intent(c, NanbanAlarm.class).setAction("check"),
+                          PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+              }
+
+              private static void checkLater(Context c) {
+                  if (c.getSharedPreferences("alarm", Context.MODE_PRIVATE).getString("to", "").isEmpty()) return;
+                  AlarmManager am = c.getSystemService(AlarmManager.class);
+                  long when = System.currentTimeMillis() + 1560000;
+                  try {
+                      am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, checkIntent(c));
+                  } catch (SecurityException e) {
+                      am.set(AlarmManager.RTC_WAKEUP, when, checkIntent(c));
+                  }
               }
 
               static void schedule(Context c) {
@@ -499,9 +580,14 @@ jobs:
 
               @Override
               public void onReceive(Context c, Intent intent) {
+                  if ("decline".equals(intent.getAction())) {
+                      c.getSystemService(NotificationManager.class).cancel(intent.getIntExtra("id", 0));
+                  }
+                  if ("check".equals(intent.getAction()) && !MainActivity.visible) ring(c, 6, "📞 இன்னும் பதில் இல்லை");
                   if (RING.equals(intent.getAction())) {
+                      if (c.getSharedPreferences("alarm", Context.MODE_PRIVATE).getBoolean("next_call", false)) checkLater(c);
                       android.content.SharedPreferences p = c.getSharedPreferences("alarm", Context.MODE_PRIVATE);
-                      if (p.getBoolean("next_call", false) && !MainActivity.visible) ring(c);
+                      if (p.getBoolean("next_call", false) && !MainActivity.visible) ring(c, 5, "📞 நண்பன் அழைக்கிறான்");
                       if (p.getBoolean("next_rem", false)) show(c, false);
                       if (p.getBoolean("next_water", false)) {
                           p.edit().putBoolean("water_due", true).apply();
@@ -511,7 +597,7 @@ jobs:
                   schedule(c);
               }
 
-              private void ring(Context c) {
+              private void ring(Context c, int id, String title) {
                   NotificationManager m = c.getSystemService(NotificationManager.class);
                   if (Build.VERSION.SDK_INT >= 26) {
                       NotificationChannel ch = new NotificationChannel("nanban_call", "Nanban call", NotificationManager.IMPORTANCE_HIGH);
@@ -520,15 +606,19 @@ jobs:
                       ch.enableVibration(true);
                       m.createNotificationChannel(ch);
                   }
-                  PendingIntent open = PendingIntent.getActivity(c, 2,
+                  PendingIntent open = PendingIntent.getActivity(c, id,
                           new Intent(c, MainActivity.class).putExtra("call", true).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_NEW_TASK),
                           PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
                   android.app.Notification n = new NotificationCompat.Builder(c, "nanban_call")
                           .setSmallIcon(android.R.drawable.sym_call_incoming)
-                          .setContentTitle("📞 நண்பன் அழைக்கிறான்")
+                          .setContentTitle(title)
                           .setContentText("எடுக்க இங்க அழுத்துங்க")
                           .setContentIntent(open)
                           .setFullScreenIntent(open, true)
+                          .addAction(0, "📞 எடு", open)
+                          .addAction(0, "✖ வேண்டாம்", PendingIntent.getBroadcast(c, 100 + id,
+                                  new Intent(c, NanbanAlarm.class).setAction("decline").putExtra("id", id),
+                                  PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE))
                           .setAutoCancel(true)
                           .setTimeoutAfter(60000)
                           .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -536,10 +626,11 @@ jobs:
                           .setPriority(NotificationCompat.PRIORITY_HIGH)
                           .build();
                   n.flags |= android.app.Notification.FLAG_INSISTENT;
-                  m.notify(5, n);
+                  m.notify(id, n);
               }
 
               private void show(Context c, boolean water) {
+                  if (!water && !MainActivity.visible) { ring(c, 3, "⏰ நினைவூட்டல் நேரம்"); return; }
                   NotificationManager m = c.getSystemService(NotificationManager.class);
                   if (Build.VERSION.SDK_INT >= 26) {
                       NotificationChannel ch = new NotificationChannel("reminders", "Reminders", NotificationManager.IMPORTANCE_HIGH);
