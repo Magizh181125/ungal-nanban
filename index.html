@@ -6672,6 +6672,38 @@ document.addEventListener('click',function(e){
  var b=r.querySelector('.m b');if(b){speak(b.textContent);return}var sp=r.querySelectorAll('span');if(sp.length)speak(r.querySelector('b').textContent+'. '+sp[sp.length-1].textContent,'en-IN')});
 })();
 </script>
+<script id="un-five">(function(){
+var W=null,WL=null,MIC=null,TM=null,HD=null,AC=null;
+function $(i){return document.getElementById(i)}
+var b=document.createElement('button');b.textContent='✨ புதிய 3';b.style.cssText='position:fixed;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9000;padding:12px 16px;border:0;border-radius:24px;background:#u5ffd54a;color:#111;font-weight:700;display:none';
+document.body.appendChild(b);setInterval(function(){b.style.display=window.USR?'block':'none'},800);
+var p=document.createElement('div');p.style.cssText='position:fixed;inset:0;z-index:9001;background:#06251a;color:#u5fff;overflow:auto;padding:16px;display:none';document.body.appendChild(p);
+var S='width:100%;box-sizing:border-box;margin-top:10px;padding:14px;border-radius:12px;border:0;font-size:16px;';
+function B(t,i){return '<button id="'+i+'" style="'+S+'background:#u5ffd54a;color:#111;font-weight:700">'+t+'</button>'}
+function I(i,h,x){return '<input id="'+i+'" placeholder="'+h+'" '+(x||'')+' style="'+S+'background:#u5fff;color:#111">'}
+function msg(t){var e=$('u5fm');if(e)e.textContent=t}
+function stop(){if(W!=null)navigator.geolocation.clearWatch(W);W=null;if(MIC){MIC.getTracks().forEach(function(t){t.stop()});MIC=null}clearInterval(TM);if(AC){AC.close();AC=null}if(WL){WL.release().catch(function(){});WL=null}if(HD){removeEventListener('deviceorientationabsolute',HD);HD=null}}
+function awake(){if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(l){WL=l}).catch(function(){})}
+function ctx(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();AC.resume();return AC}
+function beep(){var c=ctx(),o=c.createOscillator();o.frequency.value=1200;o.connect(c.destination);o.start();o.stop(c.currentTime+.4);if(navigator.vibrate)navigator.vibrate(400)}
+function dist(a,c,d,e){var r=Math.PI/180,x=(e-c)*r*Math.cos((a+d)*r/2),y=(d-a)*r;return{m:Math.hypot(x,y)*6371000,deg:(Math.atan2(x,y)/r+360)%360}}
+function watch(f){if(!navigator.geolocation){msg('GPS இல்லை');return}W=navigator.geolocation.watchPosition(f,function(){msg('Location அனுமதி கொடுங்கள்')},{enableHighAccuracy:true})}
+function menu(){stop();p.innerHTML=B('✕ மூடு','u5f0')+B('📳 Bank SMS → செலவு','u5f1')+B('🚌 இறங்கும் இடம் Alarm','u5f2')+B('🖼️ Photo mosaic','u5f3');
+$('u5f0').onclick=function(){stop();p.style.display='none'};[sms,alarm,mosaic].forEach(function(f,n){$('u5f'+(n+1)).onclick=function(){if(window.isPro&&!isPro()){p.style.display='none';go('sub');return}f()}})}
+function page(t,h){p.innerHTML=B('☰ 3 tools பட்டியல்','u5bk')+'<h2>'+t+'</h2>'+h+'<p id="u5fm" style="font-size:18px"></p>';$('u5bk').onclick=menu}
+function sms(){page('📳 Bank SMS → செலவு','<textarea id="u5st" rows="5" placeholder="Bank SMS-ஐ இங்கே paste பண்ணுங்க" style="'+S+'background:#u5fff;color:#111"></textarea>'+B('செலவில் சேர்','u5sg'));
+$('u5sg').onclick=function(){var t=$('u5st').value,m=t.match(/(?:rs\.?|inr|₹)\s*([\d,]+(?:\.\d+)?)/i);if(/otp/i.test(t)||!/debit|spent|paid|sent|withdrawn/i.test(t)||!m){msg('இது செலவு SMS மாதிரி தெரியலை');return}var a=parseFloat(m[1].replace(/,/g,''));if(!(a>0)||!confirm('₹'+a+' செலவில் சேர்க்கவா?'))return;var k=Object.keys(T[lang].c);items.push({id:Date.now(),a:a,c:k[k.length-1],n:'Bank SMS',d:new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)});save();render();$('u5st').value='';msg('✅ ₹'+a+' சேர்ந்தது')}}
+function alarm(){var v=localStorage.getItem('un_stop')||'';page('🚌 இறங்கும் இடம் Alarm','<p>Google Maps-ல இடத்தை அழுத்திப் பிடித்து வரும் எண்களை paste பண்ணுங்க. Screen-ஐ திறந்தே வையுங்க.</p>'+I('u5ap','11.6643, 78.1460','value="'+v.replace(/"/g,'')+'"')+I('u5ak','எத்தனை km முன்னாடி','type="number" value="2"')+B('Alarm ஆரம்பி','u5ag'));
+$('u5ag').onclick=function(){var m=$('u5ap').value.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/),km=+$('u5ak').value||2,done=false;if(!m){msg('எண்கள் சரியில்லை');return}localStorage.setItem('un_stop',m[0]);stop();ctx();awake();msg('GPS தேடுகிறது…');watch(function(q){var d=dist(q.coords.latitude,q.coords.longitude,+m[1],+m[2]).m;msg('நேர் தூரம் '+(d/1000).toFixed(1)+' km');if(d<=km*1000&&!done){done=true;msg('⏰ இறங்கும் இடம் நெருங்கிடுச்சு!');beep();TM=setInterval(beep,900)}})}}
+function load(f){return createImageBitmap(f,{imageOrientation:'from-image'})}
+function cv(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function crop(x,i,dx,dy,s){var m=Math.min(i.width,i.height);x.drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,dx,dy,s,s)}
+function mosaic(){page('🖼️ Photo mosaic','<p>பெரிய முகம் photo:</p>'+I('u5m1','','type="file" accept="image/*"')+'<p>சின்ன photo-க்கள் (30-க்கு மேல்):</p>'+I('u5m2','','type="file" accept="image/*" multiple')+B('உருவாக்கு','u5mg'));
+$('u5mg').onclick=async function(){var one=$('u5m1').files[0],fs=[].slice.call($('u5m2').files,0,300);if(!one||fs.length<10){msg('1 பெரிய photo, குறைந்தது 10 சின்ன photo தேவை');return}try{var N=60,C=32,tiles=[];for(var i=0;i<fs.length;i++){msg('Photo '+(i+1)+' / '+fs.length);var im=await load(fs[i]),t=cv(C,C),x=t.getContext('2d');crop(x,im,0,0,C);im.close();var d=x.getImageData(0,0,C,C).data,r=0,g=0,bl=0;for(var j=0;j<d.length;j+=4){r+=d[j];g+=d[j+1];bl+=d[j+2]}var n=C*C;tiles.push({c:t,r:r/n,g:g/n,b:bl/n,u:0})}
+var big=await load(one),sm=cv(N,N),sx=sm.getContext('2d');crop(sx,big,0,0,N);var q=sx.getImageData(0,0,N,N).data,o=cv(N*C,N*C),ox=o.getContext('2d');for(var y=0;y<N*N;y++){var k=y*4,best=null,bs=1e9;tiles.forEach(function(t){var v=Math.pow(t.r-q[k],2)+Math.pow(t.g-q[k+1],2)+Math.pow(t.b-q[k+2],2)+t.u*40;if(v<bs){bs=v;best=t}});best.u++;ox.drawImage(best.c,y%N*C,Math.floor(y/N)*C)}
+ox.globalAlpha=.35;crop(ox,big,0,0,N*C);var url=o.toDataURL('image/jpeg',.9);msg('✅ ரெடி. படத்தை அழுத்திப் பிடித்து அல்லது கீழே உள்ள link-ல save பண்ணுங்க.');var w=document.createElement('div');w.innerHTML='<img src="'+url+'" style="width:100%"><a download="mosaic.jpg" href="'+url+'" style="color:#u5ffd54a">⬇ Save</a>';p.appendChild(w)}catch(e){msg('Photo-வை திறக்க முடியவில்லை')}}}
+b.onclick=function(){p.style.display='block';menu()};
+})();</script>
 </body>
 </html>
 
