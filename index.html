@@ -6718,7 +6718,11 @@ function alarm(){var v='';try{v=localStorage.getItem('un_stop')||''}catch(e){}
  list()}
 /* ---- photo mosaic ---- */
 var N=60,C=32,M=null;
-function load(f){return createImageBitmap(f,{imageOrientation:'from-image'})}
+/* some phones reject one way of opening a photo, so try three; keep a small copy to save memory */
+function viaImg(f){return new Promise(function(ok,no){var u=URL.createObjectURL(f),i=new Image();i.onload=function(){ok(i)};i.onerror=function(){URL.revokeObjectURL(u);no(new Error('decode'))};i.src=u})}
+async function load(f){var im;try{im=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){try{im=await viaImg(f)}catch(e2){im=await createImageBitmap(f)}}
+ var w=im.width,h=im.height,k=Math.min(1,1920/Math.min(w,h)),c=cv(Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k)));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+ if(im.close)im.close();else URL.revokeObjectURL(im.src);return c}
 function cv(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;return c}
 function crop(x,i,dx,dy,s){var m=Math.min(i.width,i.height);x.drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,dx,dy,s,s)}
 function heart(x,l,t,s){var u=s/100;function X(a){return l+a*u}function Y(a){return t+a*u}x.moveTo(X(50),Y(96));x.bezierCurveTo(X(-12),Y(56),X(-4),Y(4),X(27),Y(4));x.bezierCurveTo(X(40),Y(4),X(48),Y(14),X(50),Y(22));x.bezierCurveTo(X(52),Y(14),X(60),Y(4),X(73),Y(4));x.bezierCurveTo(X(104),Y(4),X(112),Y(56),X(50),Y(96));x.closePath()}
@@ -6748,15 +6752,15 @@ function mosaic(){M=null;page('🖼️ Photo mosaic','<p>பெரிய மு�
  '<label style="display:block;margin-top:12px">முகம் தெளிவு<input id="u5f" type="range" min="0" max="80" value="35" style="width:100%"></label>'+I('u5x','கீழே எழுத (எ.கா: Happy Birthday)','maxlength="30"')+B('⬇ Download','u5dl')+B('📤 Share','u5sh')+'</div>');
  ['u5o','u5t','u5c','u5b','u5f','u5x'].forEach(function(i){$(i).onchange=draw});$('u5pg').after($('u5fm'));$('u5dl').onclick=save;$('u5sh').onclick=share;
  $('u5mg').onclick=async function(){var btn=this,one=$('u5m1').files[0],fs=[].slice.call($('u5m2').files,0,300),bar=$('u5pg');if(!one||fs.length<10){msg('1 பெரிய photo, குறைந்தது 10 சின்ன photo தேவை');return}
-  btn.disabled=true;bar.style.display='block';bar.value=0;try{var tiles=[],bad=0;
+  btn.disabled=true;bar.style.display='block';bar.value=0;try{var tiles=[],bad=[];
   for(var i=0;i<fs.length;i++){if($('u5pg')!==bar)return;msg('Photo '+(i+1)+' / '+fs.length);bar.value=(i+1)/fs.length*90;
-   var im;try{im=await load(fs[i])}catch(e){bad++;continue}var t=cv(C,C),x=t.getContext('2d');crop(x,im,0,0,C);im.close();var d=x.getImageData(0,0,C,C).data,r=0,g=0,bl=0;for(var j=0;j<d.length;j+=4){r+=d[j];g+=d[j+1];bl+=d[j+2]}var n=C*C;tiles.push({c:t,r:r/n,g:g/n,b:bl/n,u:0})}
-  if(tiles.length<10)throw 0;
-  var big=await load(one),sm=cv(N,N),sx=sm.getContext('2d');crop(sx,big,0,0,N);var q=sx.getImageData(0,0,N,N).data,cells=[];
+   var im;try{im=await load(fs[i])}catch(e){bad.push(fs[i].name);continue}var t=cv(C,C),x=t.getContext('2d');crop(x,im,0,0,C);im.width=im.height=0;var d=x.getImageData(0,0,C,C).data,r=0,g=0,bl=0;for(var j=0;j<d.length;j+=4){r+=d[j];g+=d[j+1];bl+=d[j+2]}var n=C*C;tiles.push({c:t,r:r/n,g:g/n,b:bl/n,u:0})}
+  if(tiles.length<10){msg(fs.length+' சின்ன photo-ல '+tiles.length+' தான் திறந்தது. குறைந்தது 10 வேணும். திறக்காதவை: '+bad.slice(0,5).join(', '));btn.disabled=false;bar.style.display='none';return}
+  var big;try{big=await load(one)}catch(e){msg('பெரிய photo திறக்கவில்லை: '+one.name+'. வேற JPG photo try பண்ணுங்க.');btn.disabled=false;bar.style.display='none';return}var sm=cv(N,N),sx=sm.getContext('2d');crop(sx,big,0,0,N);var q=sx.getImageData(0,0,N,N).data,cells=[];
   msg('Mosaic உருவாகிறது…');await new Promise(function(ok){setTimeout(ok,30)});if($('u5pg')!==bar)return;
   for(var y=0;y<N*N;y++){var k=y*4,best=null,bs=1e9;tiles.forEach(function(t){var v=Math.pow(t.r-q[k],2)+Math.pow(t.g-q[k+1],2)+Math.pow(t.b-q[k+2],2)+t.u*40;if(v<bs){bs=v;best=t}});best.u++;cells.push(best.c)}
-  M={big:big,cells:cells};$('u5ed').style.display='block';draw();bar.value=100;msg('✅ ரெடி. கீழே design மாத்தலாம்.'+(bad?' ('+bad+' photo திறக்கவில்லை)':''))}
-  catch(e){msg('Photo-வை திறக்க முடியவில்லை')}
+  M={big:big,cells:cells};$('u5ed').style.display='block';draw();bar.value=100;msg('✅ ரெடி. கீழே design மாத்தலாம்.'+(bad.length?' ('+bad.length+' photo திறக்கவில்லை)':''))}
+  catch(e){msg('Mosaic உருவாக்க முடியவில்லை: '+((e&&e.message)||e))}
   btn.disabled=false;bar.style.display='none'}}
 var TL=[['bus','🚌','#1f7ae0',function(){return T3('இறங்கும் இடம் Alarm','Stop alarm','स्टॉप अलार्म')},alarm],['mosaic','🖼️','#8b5cf6',function(){return 'Photo mosaic'},mosaic]];
 function tiles(){var g=document.querySelector('#app .grid');if(!window.USR||view!=='home'||!g)return;TL.forEach(function(x){if(g.querySelector('[data-extra="'+x[0]+'"]'))return;var t=document.createElement('button');t.type='button';t.className='tile';t.setAttribute('data-extra',x[0]);t.innerHTML='<span class="ic" style="--g:'+x[2]+'">'+x[1]+'</span><span class="lb">'+x[3]()+'</span>';t.onclick=function(){if(window.isPro&&!isPro()){go('sub');return}x[4]()};g.appendChild(t)})}
