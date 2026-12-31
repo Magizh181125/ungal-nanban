@@ -6717,51 +6717,157 @@ function alarm(){var v='';try{v=localStorage.getItem('un_stop')||''}catch(e){}
   navigator.geolocation.getCurrentPosition(function(q){if($('u5an')===here)add(q.coords.latitude.toFixed(6)+', '+q.coords.longitude.toFixed(6))},function(){msg('Location கிடைக்கவில்லை. அனுமதி கொடுங்கள்.')},{enableHighAccuracy:true,timeout:20000})};
  list()}
 /* ---- photo mosaic ---- */
-var N=60,C=32,M=null;
+var N=60,C=60,M=null;
 /* some phones reject one way of opening a photo, so try three; keep a small copy to save memory */
 function viaImg(f){return new Promise(function(ok,no){var u=URL.createObjectURL(f),i=new Image();i.onload=function(){ok(i)};i.onerror=function(){URL.revokeObjectURL(u);no(new Error('decode'))};i.src=u})}
-async function load(f){var im;try{im=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){try{im=await viaImg(f)}catch(e2){im=await createImageBitmap(f)}}
+/* HEIC/HEIF (iPhone and some Android cameras): the browser cannot open it, so convert it; library is fetched only when needed */
+var HL=null,HEICNET=false;
+function heicLib(){if(window.HeicTo)return Promise.resolve();return HL||(HL=new Promise(function(ok,no){var t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/heic-to@1.4.2/dist/iife/heic-to.js';t.onload=ok;t.onerror=function(){t.remove();HL=null;no(new Error('net'))};document.head.appendChild(t)}))}
+async function isHeic(f){if(/\.(heic|heif)$/i.test(f.name)||/hei[cf]/i.test(f.type))return true;var h=await f.slice(4,12).text();return /^ftyp(heic|heix|hevc|heim|heis|mif1|msf1)/.test(h)}
+async function decode(f){try{return await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){}try{return await viaImg(f)}catch(e){}return createImageBitmap(f)}
+async function load(f){var im;try{im=await decode(f)}catch(e){if(!await isHeic(f))throw e;try{await heicLib()}catch(x){HEICNET=true;throw x}im=await decode(await window.HeicTo({blob:f,type:'image/jpeg',quality:.9}))}
  var w=im.width,h=im.height,k=Math.min(1,1920/Math.min(w,h)),c=cv(Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k)));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
  if(im.close)im.close();else URL.revokeObjectURL(im.src);return c}
 function cv(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;return c}
 function crop(x,i,dx,dy,s){var m=Math.min(i.width,i.height);x.drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,dx,dy,s,s)}
 function heart(x,l,t,s){var u=s/100;function X(a){return l+a*u}function Y(a){return t+a*u}x.moveTo(X(50),Y(96));x.bezierCurveTo(X(-12),Y(56),X(-4),Y(4),X(27),Y(4));x.bezierCurveTo(X(40),Y(4),X(48),Y(14),X(50),Y(22));x.bezierCurveTo(X(52),Y(14),X(60),Y(4),X(73),Y(4));x.bezierCurveTo(X(104),Y(4),X(112),Y(56),X(50),Y(96));x.closePath()}
 function shape(x,k,l,t,s){var c=s/2;x.beginPath();if(k==='circle')x.arc(l+c,t+c,c,0,7);else if(k==='heart')heart(x,l,t,s);else if(k==='star'){for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5,r=i%2?c*.55:c;x[i?'lineTo':'moveTo'](l+c+r*Math.cos(a),t+c*1.05+r*Math.sin(a))}x.closePath()}else if(k==='diamond'){x.moveTo(l+c,t);x.lineTo(l+s,t+c);x.lineTo(l+c,t+s);x.lineTo(l,t+c);x.closePath()}else x.rect(l,t,s,s)}
-function styled(src,k){if(k==='square')return src;var o=cv(C,C),x=o.getContext('2d');
- if(k==='polaroid'){x.fillStyle='#fff';x.fillRect(1,1,C-2,C-2);x.drawImage(src,4,4,C-8,C-11);return o}
- x.save();shape(x,k,1,1,C-2);x.clip();x.drawImage(src,0,0);x.restore();return o}
+function styled(src,k){if(k==='square')return src;var o=cv(C,C),x=o.getContext('2d'),u=C/32;
+ if(k==='polaroid'){x.fillStyle='#fff';x.fillRect(u,u,C-2*u,C-2*u);x.drawImage(src,4*u,4*u,C-8*u,C-11*u);return o}
+ x.save();shape(x,k,u,u,C-2*u);x.clip();x.drawImage(src,0,0);x.restore();return o}
 function val(i){return $(i).value}
-function draw(){if(!M)return;var S=N*C,out=$('u5cv'),o=out.getContext('2d'),layer=cv(S,S),x=layer.getContext('2d'),kind=val('u5o'),ts=val('u5t'),look=val('u5c'),cap=val('u5x').trim(),H=cap?S+170:S,cache=new Map();
+function draw(){if(!M)return;var S=N*C,out=$('u5cv'),o=out.getContext('2d'),layer=cv(S,S),x=layer.getContext('2d'),kind=val('u5o'),ts=val('u5t'),look=val('u5c'),cap=val('u5x').trim(),Z=S/1920,H=cap?S+Math.round(170*Z):S,cache=new Map();
  out.width=S;out.height=H;o.fillStyle=val('u5b');o.fillRect(0,0,S,H);
  x.save();shape(x,kind,0,0,S);x.clip();
  M.cells.forEach(function(t,y){var s=cache.get(t);if(!s){s=styled(t,ts);cache.set(t,s)}x.drawImage(s,y%N*C,Math.floor(y/N)*C)});
  x.globalCompositeOperation='source-atop';x.globalAlpha=val('u5f')/100;crop(x,M.big,0,0,S);x.restore();
  if(look!=='color'){var d=x.getImageData(0,0,S,S),a=d.data;for(var j=0;j<a.length;j+=4){var g=.299*a[j]+.587*a[j+1]+.114*a[j+2];if(look==='bw'){a[j]=a[j+1]=a[j+2]=g}else{a[j]=g*1.1+20;a[j+1]=g*.95+8;a[j+2]=g*.75}}x.putImageData(d,0,0)}
  o.drawImage(layer,0,0);
- if(cap){o.fillStyle=val('u5b')==='#ffffff'?'#14213D':'#ffffff';o.font='700 90px sans-serif';o.textAlign='center';o.textBaseline='middle';o.fillText(cap,S/2,S+85,S-60)}}
-function blob(){return new Promise(function(ok,no){$('u5cv').toBlob(function(b){b?ok(b):no()},'image/jpeg',.92)})}
+ if(cap){o.fillStyle=val('u5b')==='#ffffff'?'#14213D':'#ffffff';o.font='700 '+Math.round(90*Z)+'px sans-serif';o.textAlign='center';o.textBaseline='middle';o.fillText(cap,S/2,S+85*Z,S-60*Z)}}
+function blob(){return new Promise(function(ok,no){$('u5cv').toBlob(function(b){b?ok(b):no()},'image/jpeg',.95)})}
 async function save(){try{var u=URL.createObjectURL(await blob()),a=document.createElement('a');a.href=u;a.download='mosaic-'+Date.now()+'.jpg';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}catch(e){msg('Save ஆகவில்லை')}}
 async function share(){try{var f=new File([await blob()],'mosaic.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else alert('இந்த browser-ல Share இல்லை. Download பண்ணி அனுப்புங்க.')}catch(e){if(e.name!=='AbortError')alert('Share ஆகவில்லை. Download பண்ணி அனுப்புங்க.')}}
 function sel(i,label,opts){return '<label style="display:block;margin-top:12px">'+label+'<select id="'+i+'" style="'+S+'background:#fff;color:#14213D;border:1px solid #dde3ee;margin-top:4px">'+opts.map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>'}).join('')+'</select></label>'}
-function mosaic(){M=null;page('🖼️ Photo mosaic','<p>பெரிய முகம் photo:</p>'+I('u5m1','','type="file" accept="image/*"')+'<p>சின்ன photo-க்கள் (குறைந்தது 10, 30-க்கு மேல் இருந்தா நல்லது):</p>'+I('u5m2','','type="file" accept="image/*" multiple')+B('உருவாக்கு','u5mg')+'<progress id="u5pg" max="100" value="0" style="width:100%;height:18px;margin-top:10px;display:none"></progress>'+
+function mosaic(){M=null;page('🖼️ Photo mosaic',B('📝 எழுத்தால photo (பேர், வாழ்த்து…)','u5np')+B('🏢 Company பேர் / Logo mosaic','u5tm')+'<p>பெரிய முகம் photo:</p>'+I('u5m1','','type="file" accept="image/*"')+'<p>சின்ன photo-க்கள் (குறைந்தது 10, 30-க்கு மேல் இருந்தா நல்லது):</p>'+I('u5m2','','type="file" accept="image/*" multiple')+B('உருவாக்கு','u5mg')+'<progress id="u5pg" max="100" value="0" style="width:100%;height:18px;margin-top:10px;display:none"></progress>'+
  '<div id="u5ed" style="display:none"><h3>Design</h3><canvas id="u5cv" style="width:100%;border-radius:12px"></canvas>'+
  sel('u5o','வடிவம்',[['square','⬛ சதுரம்'],['heart','❤️ Heart'],['circle','⚪ வட்டம்'],['star','⭐ Star'],['diamond','🔷 Diamond']])+
  sel('u5t','சின்ன photo style',[['square','சதுரம்'],['circle','வட்டம்'],['heart','Heart'],['diamond','Diamond'],['polaroid','Polaroid']])+
  sel('u5c','நிறம்',[['color','Color'],['bw','Black & White'],['sepia','பழைய photo (Sepia)']])+
  sel('u5b','Background',[['#ffffff','வெள்ளை'],['#000000','கருப்பு'],['#14213d','Navy'],['#8b1e3f','Maroon'],['#0f5132','பச்சை']])+
  '<label style="display:block;margin-top:12px">முகம் தெளிவு<input id="u5f" type="range" min="0" max="80" value="35" style="width:100%"></label>'+I('u5x','கீழே எழுத (எ.கா: Happy Birthday)','maxlength="30"')+B('⬇ Download','u5dl')+B('📤 Share','u5sh')+'</div>');
- ['u5o','u5t','u5c','u5b','u5f','u5x'].forEach(function(i){$(i).onchange=draw});$('u5pg').after($('u5fm'));$('u5dl').onclick=save;$('u5sh').onclick=share;
+ $('u5tm').onclick=team;$('u5np').onclick=portrait;['u5o','u5t','u5c','u5b','u5f','u5x'].forEach(function(i){$(i).onchange=draw});$('u5pg').after($('u5fm'));$('u5dl').onclick=save;$('u5sh').onclick=share;
  $('u5mg').onclick=async function(){var btn=this,one=$('u5m1').files[0],fs=[].slice.call($('u5m2').files,0,300),bar=$('u5pg');if(!one||fs.length<10){msg('1 பெரிய photo, குறைந்தது 10 சின்ன photo தேவை');return}
-  btn.disabled=true;bar.style.display='block';bar.value=0;try{var tiles=[],bad=[];
+  HEICNET=false;btn.disabled=true;bar.style.display='block';bar.value=0;try{var tiles=[],bad=[];
   for(var i=0;i<fs.length;i++){if($('u5pg')!==bar)return;msg('Photo '+(i+1)+' / '+fs.length);bar.value=(i+1)/fs.length*90;
    var im;try{im=await load(fs[i])}catch(e){bad.push(fs[i].name);continue}var t=cv(C,C),x=t.getContext('2d');crop(x,im,0,0,C);im.width=im.height=0;var d=x.getImageData(0,0,C,C).data,r=0,g=0,bl=0;for(var j=0;j<d.length;j+=4){r+=d[j];g+=d[j+1];bl+=d[j+2]}var n=C*C;tiles.push({c:t,r:r/n,g:g/n,b:bl/n,u:0})}
-  if(tiles.length<10){msg(fs.length+' சின்ன photo-ல '+tiles.length+' தான் திறந்தது. குறைந்தது 10 வேணும். திறக்காதவை: '+bad.slice(0,5).join(', '));btn.disabled=false;bar.style.display='none';return}
-  var big;try{big=await load(one)}catch(e){msg('பெரிய photo திறக்கவில்லை: '+one.name+'. வேற JPG photo try பண்ணுங்க.');btn.disabled=false;bar.style.display='none';return}var sm=cv(N,N),sx=sm.getContext('2d');crop(sx,big,0,0,N);var q=sx.getImageData(0,0,N,N).data,cells=[];
+  if(tiles.length<10){msg(fs.length+' சின்ன photo-ல '+tiles.length+' தான் திறந்தது. குறைந்தது 10 வேணும். திறக்காதவை: '+bad.slice(0,5).join(', ')+(HEICNET?'. HEIC photo-க்கு முதல் தடவை internet வேணும்.':''));btn.disabled=false;bar.style.display='none';return}
+  var big;try{big=await load(one)}catch(e){msg('பெரிய photo திறக்கவில்லை: '+one.name+'. '+(HEICNET?'HEIC photo-க்கு internet வேணும்.':'வேற photo try பண்ணுங்க.'));btn.disabled=false;bar.style.display='none';return}var sm=cv(N,N),sx=sm.getContext('2d');crop(sx,big,0,0,N);var q=sx.getImageData(0,0,N,N).data,cells=[];
   msg('Mosaic உருவாகிறது…');await new Promise(function(ok){setTimeout(ok,30)});if($('u5pg')!==bar)return;
   for(var y=0;y<N*N;y++){var k=y*4,best=null,bs=1e9;tiles.forEach(function(t){var v=Math.pow(t.r-q[k],2)+Math.pow(t.g-q[k+1],2)+Math.pow(t.b-q[k+2],2)+t.u*40;if(v<bs){bs=v;best=t}});best.u++;cells.push(best.c)}
   M={big:big,cells:cells};$('u5ed').style.display='block';draw();bar.value=100;msg('✅ ரெடி. கீழே design மாத்தலாம்.'+(bad.length?' ('+bad.length+' photo திறக்கவில்லை)':''))}
   catch(e){msg('Mosaic உருவாக்க முடியவில்லை: '+((e&&e.message)||e))}
   btn.disabled=false;bar.style.display='none'}}
+/* ---- company name / logo mosaic ---- */
+var TM2=null;
+function tsquare(im){var s=256,c=cv(s,s),x=c.getContext('2d'),m=Math.min(im.width,im.height);x.imageSmoothingQuality='high';
+ /* portrait photos: keep the upper part so heads are not cut */
+ x.drawImage(im,(im.width-m)/2,(im.height-m)*.3,m,m,0,0,s,s);return c}
+function toned(t,look){if(look==='color')return t;var c=cv(t.width,t.height),x=c.getContext('2d');x.filter=look==='bw'?'grayscale(1)':'sepia(1)';x.drawImage(t,0,0);return c}
+function lineSets(t){var w=t.split(/\s+/),out=[[w.join(' ')]];for(var i=1;i<w.length;i++){out.push([w.slice(0,i).join(' '),w.slice(i).join(' ')]);for(var j=i+1;j<w.length;j++)out.push([w.slice(0,i).join(' '),w.slice(i,j).join(' '),w.slice(j).join(' ')])}return out}
+function makeMask(W,H,text,logo){var m=cv(W,H),x=m.getContext('2d'),size=0;
+ if(logo){var k=Math.min(W*.92/logo.width,H*.92/logo.height),w=Math.round(logo.width*k),h=Math.round(logo.height*k),t=cv(w,h),tx=t.getContext('2d');tx.drawImage(logo,0,0,w,h);
+  var d=tx.getImageData(0,0,w,h),a=d.data;for(var j=0;j<a.length;j+=4){var on=a[j+3]>128&&!(a[j]>235&&a[j+1]>235&&a[j+2]>235);a[j]=a[j+1]=a[j+2]=0;a[j+3]=on?255:0}tx.putImageData(d,0,0);x.drawImage(t,(W-w)/2,(H-h)/2)}
+ else{var best=null;x.font='900 100px sans-serif';lineSets(text).forEach(function(l){var w=Math.max.apply(null,l.map(function(s){return x.measureText(s).width})),z=Math.min(W*.94/w,H*.9/(l.length*112))*100;if(!best||z>best.z)best={z:z,l:l}});
+  size=best.z;x.font='900 '+size+'px sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=size*.04;
+  best.l.forEach(function(s,i){var y=H/2+(i-(best.l.length-1)/2)*size*1.12;x.strokeText(s,W/2,y);x.fillText(s,W/2,y)})}
+ return{c:m,size:size}}
+function cellsFor(mask,W,H,n,level){var q=4,w=Math.floor(W/q),h=Math.floor(H/q),t=cv(w,h),x=t.getContext('2d');x.drawImage(mask.c,0,0,w,h);var a=x.getImageData(0,0,w,h).data,I=new Float64Array((w+1)*(h+1));
+ for(var y=0;y<h;y++){var row=0;for(var i=0;i<w;i++){row+=a[(y*w+i)*4+3]/255;I[(y+1)*(w+1)+i+1]=I[y*(w+1)+i+1]+row}}
+ function at(c){var out=[],cols=Math.floor(W/c),rows=Math.floor(H/c),ox=(W-cols*c)/2,oy=(H-rows*c)/2;
+  for(var r=0;r<rows;r++)for(var k=0;k<cols;k++){var x0=Math.round((ox+k*c)/q),x1=Math.min(w,Math.round((ox+(k+1)*c)/q)),y0=Math.round((oy+r*c)/q),y1=Math.min(h,Math.round((oy+(r+1)*c)/q));
+   var s=I[y1*(w+1)+x1]-I[y0*(w+1)+x1]-I[y1*(w+1)+x0]+I[y0*(w+1)+x0];if(s>=(x1-x0)*(y1-y0)*.5)out.push([ox+k*c,oy+r*c])}
+  return out}
+ /* small enough to read the letters, and small enough that every person gets a place */
+ var c=mask.size?mask.size*.16/[2,3,4.5][level]:Math.min(W,H)/[24,36,52][level];c=Math.max(16,Math.floor(c));var cells=at(c);
+ while(cells.length<n&&c>16){c=Math.max(16,Math.floor(c*.95));cells=at(c)}
+ return{c:c,cells:cells}}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function teamDraw(){if(!TM2)return;var text=val('u5tx').trim(),logo=TM2.logo;if(!text&&!logo){msg('Company பேர் எழுதுங்க, அல்லது logo போடுங்க');return false}
+ var dim={a3:[4096,2896],a4p:[2896,4096],sq:[3600,3600],ban:[4096,1440]}[val('u5pz')],W=dim[0],H=dim[1],cap=val('u5x').trim(),band=cap?Math.round(Math.min(W,H)*.12):0;
+ var mask=makeMask(W,H-band,text,logo),n=TM2.tiles.length,g=cellsFor(mask,W,H-band,n,+val('u5lv'));
+ if(!g.cells.length){msg('வடிவம் ரொம்ப சின்னதா இருக்கு. வேற பேர் / logo try பண்ணுங்க.');return false}
+ var out=$('u5cv'),o=out.getContext('2d'),bg=val('u5b'),dark=bg!=='#ffffff',look=val('u5c');out.width=W;out.height=H;o.imageSmoothingQuality='high';o.fillStyle=bg;o.fillRect(0,0,W,H);
+ var tint=cv(W,H-band),tx=tint.getContext('2d');tx.drawImage(mask.c,0,0);tx.globalCompositeOperation='source-in';tx.fillStyle=dark?'#ffffff':'#14213D';tx.fillRect(0,0,W,H-band);o.globalAlpha=.18;o.drawImage(tint,0,0);o.globalAlpha=1;
+ var order=shuffle(g.cells.slice()),who=shuffle(TM2.tiles.slice()),gap=Math.max(1,Math.round(g.c*.04));
+ var tone=who.map(function(t){return toned(t,look)});
+ order.forEach(function(p_,i){o.drawImage(tone[i%n],p_[0]+gap/2,p_[1]+gap/2,g.c-gap,g.c-gap)});
+ if(cap){o.fillStyle=dark?'#ffffff':'#14213D';o.font='700 '+Math.round(band*.5)+'px sans-serif';o.textAlign='center';o.textBaseline='middle';o.fillText(cap,W/2,H-band/2,W*.94)}
+ msg(g.cells.length>=n?'✅ ரெடி. '+n+' photo-வும் குறைந்தது ஒரு தடவை வந்திருக்கு. (படம் '+W+' × '+H+')':'⚠️ '+n+' photo-ல '+g.cells.length+' தான் பொருந்துது. சின்ன photo அளவு தேர்ந்தெடுங்க, அல்லது பேரை சின்னதாக்குங்க.');
+ if(TM2.bad.length)$('u5fm').textContent+=' திறக்காத photo '+TM2.bad.length+': '+TM2.bad.slice(0,5).join(', ');return true}
+/* every photo once, with the person's name under it */
+function teamList(){if(!TM2)return;var dim={a3:[4096,2896],a4p:[2896,4096],sq:[3600,3600],ban:[4096,1440]}[val('u5pz')],W=dim[0],H=dim[1],n=TM2.tiles.length,title=val('u5tx').trim(),cap=val('u5x').trim(),names=val('u5nm').split('\n');
+ var out=$('u5cv'),o=out.getContext('2d'),bg=val('u5b'),ink=bg!=='#ffffff'?'#ffffff':'#14213D',look=val('u5c'),pad=Math.round(Math.min(W,H)*.03),top=title?Math.round(H*.11):pad,bot=cap?Math.round(H*.07):pad;
+ out.width=W;out.height=H;o.imageSmoothingQuality='high';o.fillStyle=bg;o.fillRect(0,0,W,H);o.textAlign='center';o.textBaseline='middle';o.fillStyle=ink;
+ if(title){o.font='900 '+Math.round(top*.55)+'px sans-serif';o.fillText(title,W/2,top/2,W*(TM2.logo?.7:.94));if(TM2.logo){var L=TM2.logo,k=Math.min(top*.85/L.height,W*.12/L.width);o.drawImage(L,pad,(top-L.height*k)/2,L.width*k,L.height*k)}}
+ if(cap){o.font='600 '+Math.round(bot*.5)+'px sans-serif';o.fillText(cap,W/2,H-bot/2,W*.94)}
+ var gw=W-2*pad,gh=H-top-bot,best={s:0};for(var c=1;c<=n;c++){var r=Math.ceil(n/c),s=Math.min(gw/c*.9,gh/r*.76);if(s>best.s)best={s:s,c:c,r:r}}
+ var cw=gw/best.c,ch=gh/best.r,s=best.s;
+ TM2.tiles.forEach(function(t,i){var row=Math.floor(i/best.c),inRow=Math.min(best.c,n-row*best.c),x=pad+(gw-inRow*cw)/2+(i%best.c)*cw+(cw-s)/2,y=top+row*ch+(ch-s*1.22)/2;
+  o.drawImage(toned(t,look),x,y,s,s);
+  var nm=(names[t.fi]||'').trim();if(nm){o.fillStyle=ink;o.font='700 '+Math.round(s*.12)+'px sans-serif';o.fillText(nm,x+s/2,y+s*1.11,cw*.96)}});
+ msg('✅ ரெடி. '+n+' பேர், ஒவ்வொருத்தரும் ஒரு தடவை. (படம் '+W+' × '+H+')'+(TM2.bad.length?' திறக்காத photo '+TM2.bad.length+': '+TM2.bad.slice(0,5).join(', '):''))}
+function nameFrom(f){var n=f.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').trim();return /^(img|dsc|pxl|screenshot|whatsapp|photo|image)\b|^[\d\s().-]+$/i.test(n)?'':n}
+function redraw(){if(!TM2)return;if(TM2.mode==='list')teamList();else teamDraw()}
+function team(){TM2=null;page('🏢 Company பேர் / Logo mosaic',I('u5tx','Company பேர் (எ.கா: GOBI ENGINEERING)','maxlength="40"')+'<p>Logo வடிவத்துல வேணும்னா (PNG, விருப்பம்):</p>'+I('u5lg','','type="file" accept="image/*"')+'<p>ஊழியர்கள் / product photo-க்கள்:</p>'+I('u5m2','','type="file" accept="image/*" multiple')+
+ '<label style="display:block;margin-top:12px">ஆள் பேர்கள் (photo வரிசையில, ஒரு வரிக்கு ஒரு பேர்). Photo file பேரே ஆள் பேரா இருந்தா தானா வரும்.<textarea id="u5nm" rows="5" style="'+S+'background:#fff;color:#14213D;border:1px solid #dde3ee"></textarea></label>'+
+ sel('u5pz','Print அளவு',[['a3','A4 / A3 படுக்கை'],['a4p','A4 / A3 நெடுக்கை (Poster)'],['sq','சதுரம் (Social media)'],['ban','Banner']])+sel('u5lv','ஒவ்வொரு photo அளவு',[['0','பெரியது (முகம் தெளிவு)'],['1','நடுத்தரம்'],['2','சிறியது (எழுத்து தெளிவு)']])+
+ sel('u5b','Background',[['#ffffff','வெள்ளை'],['#000000','கருப்பு'],['#14213d','Navy'],['#8b1e3f','Maroon'],['#0f5132','பச்சை']])+sel('u5c','நிறம்',[['color','Color'],['bw','Black & White'],['sepia','Sepia']])+I('u5x','கீழே எழுத (எ.கா: 10th Anniversary)','maxlength="40"')+
+ B('🏢 பேர் / Logo mosaic உருவாக்கு','u5mg')+B('👥 Photo + பேர் (Team sheet)','u5ls')+'<progress id="u5pg" max="100" value="0" style="width:100%;height:18px;margin-top:10px;display:none"></progress><div id="u5ed" style="display:none"><canvas id="u5cv" style="width:100%;border-radius:12px;margin-top:10px;border:1px solid #dde3ee"></canvas>'+B('⬇ Download (High quality)','u5dl')+B('📤 Share','u5sh')+'</div>');
+ $('u5pg').after($('u5fm'));$('u5dl').onclick=save;$('u5sh').onclick=share;
+ ['u5tx','u5pz','u5lv','u5b','u5c','u5x','u5nm'].forEach(function(i){$(i).onchange=redraw});
+ $('u5m2').onchange=function(){TM2=null;$('u5ed').style.display='none';$('u5nm').value=[].slice.call(this.files,0,300).map(nameFrom).join('\n')};$('u5lg').onchange=function(){TM2=null;$('u5ed').style.display='none'};
+ $('u5mg').onclick=function(){make('mosaic',this)};$('u5ls').onclick=function(){make('list',this)};
+ async function make(mode,btn){var bar=$('u5pg'),fs=[].slice.call($('u5m2').files,0,300),lf=$('u5lg').files[0];
+  if(mode==='mosaic'&&!val('u5tx').trim()&&!lf){msg('Company பேர் எழுதுங்க, அல்லது logo போடுங்க');return}if(!fs.length){msg('Photo-க்கள் தேர்ந்தெடுங்க');return}
+  HEICNET=false;btn.disabled=true;bar.style.display='block';bar.value=0;try{var tiles=[],bad=[],logo=null;
+   if(lf){try{logo=await load(lf)}catch(e){msg('Logo திறக்கவில்லை: '+lf.name)}if(!logo){btn.disabled=false;bar.style.display='none';return}}
+   for(var i=0;i<fs.length;i++){if($('u5pg')!==bar)return;msg('Photo '+(i+1)+' / '+fs.length);bar.value=(i+1)/fs.length*95;try{var im=await load(fs[i]);var sq=tsquare(im);sq.fi=i;tiles.push(sq);im.width=im.height=0}catch(e){bad.push(fs[i].name)}}
+   if($('u5pg')!==bar)return;if(!tiles.length)msg('ஒரு photo-வும் திறக்கவில்லை'+(HEICNET?'. HEIC photo-க்கு internet வேணும்.':''));else{TM2={tiles:tiles,bad:bad,logo:logo,mode:mode};$('u5ed').style.display='block';if(mode==='list')teamList();else if(!teamDraw())$('u5ed').style.display='none'}}
+  catch(e){msg('Mosaic உருவாக்க முடியவில்லை: '+((e&&e.message)||e))}btn.disabled=false;bar.style.display='none'}}
+/* ---- name portrait: the main photo is drawn entirely with the typed names ---- */
+var NP=null;
+function nameList(){var out=[];val('u5nl').split(/[\n,;]+/).forEach(function(t){t=t.trim();if(!t)return;if(t.length<=24)out.push(t);else t.split(/\s+/).forEach(function(w){
+  /* a very long unbroken run is cut into pieces */var c=Array.from(w);if(c.length<=24)out.push(w);else for(var i=0;i<c.length;i+=12)out.push(c.slice(i,i+12).join(''))})});return out}
+function fillNames(x,W,H,names,s){x.font='900 '+s+'px sans-serif';x.textBaseline='top';x.textAlign='left';var sp=s*.22,i=0,whole=0,n=names.length,wid=names.map(function(t){return x.measureText(t).width});
+ for(var y=0,row=0;y<H;y+=s*1.02,row++){/* start each row at a different point so repeated text does not line up in columns */
+  var px=(row*.618%1)*s*7,left=px,b=i;while(left>0&&n){b=(b-1+n)%n;left-=wid[b]+sp;x.fillText(names[b],left,y)}
+  var start=px;while(px<W){var k=i%n;x.fillText(names[k],px,y);/* a name cut by the edge is written again in full on the next row */
+   if(px+wid[k]>W||y+s>H)break;whole++;i++;px+=wid[k]+sp}
+  if(px===start&&wid[i%n]>W-start&&wid[i%n]>W*.5)i++}
+ return whole}
+function npDraw(){if(!NP)return;var names=nameList();if(!names.length){msg('ஏதாவது எழுதுங்க');return false}
+ var im=NP.im,k=4096/Math.max(im.width,im.height),W=Math.round(im.width*k),H=Math.round(im.height*k),out=$('u5cv'),o=out.getContext('2d'),bg=val('u5b'),look=val('u5c');
+ var pic=cv(W,H),px=pic.getContext('2d');px.imageSmoothingQuality='high';px.filter=(look==='bw'?'grayscale(1) ':look==='sepia'?'sepia(1) ':'saturate(1.25) ')+'contrast(1.2)';px.drawImage(im,0,0,W,H);
+ var layer=cv(W,H),x=layer.getContext('2d'),s=[64,46,32][+val('u5lv')],whole;
+ /* shrink until every name appears in full at least once */
+ for(;;){x.clearRect(0,0,W,H);x.fillStyle='#000';whole=fillNames(x,W,H,names,s);if(whole>=names.length||s<=14)break;s=Math.max(14,Math.floor(s*.9))}
+ x.globalCompositeOperation='source-in';x.drawImage(pic,0,0);
+ out.width=W;out.height=H;o.fillStyle=bg;o.fillRect(0,0,W,H);o.globalAlpha=val('u5f')/100;o.drawImage(pic,0,0);o.globalAlpha=1;o.drawImage(layer,0,0);
+ msg(whole>=names.length?'✅ ரெடி. நீங்க எழுதினது முழுசும் படத்துக்குள்ள இருக்கு. Zoom பண்ணி பாருங்க. (படம் '+W+' × '+H+')':'⚠️ எழுத்து ரொம்ப நீளம். '+names.length+'-ல '+whole+' தான் பொருந்துது. கொஞ்சம் குறைச்சு எழுதுங்க.');return true}
+function portrait(){NP=null;var saved='';try{saved=localStorage.getItem('un_names')||''}catch(e){}
+ page('📝 எழுத்தால photo','<label style="display:block">என்ன வேணும்னாலும் எழுதுங்க: பேர்கள், வாழ்த்து, கவிதை, company விவரம்<textarea id="u5nl" rows="8" style="'+S+'background:#fff;color:#14213D;border:1px solid #dde3ee"></textarea></label><div id="u5cn"></div><p>Main photo:</p>'+I('u5m1','','type="file" accept="image/*"')+
+ sel('u5lv','எழுத்து அளவு',[['1','நடுத்தரம்'],['0','பெரியது (பேர் தெளிவு)'],['2','சிறியது (முகம் தெளிவு)']])+sel('u5b','Background',[['#000000','கருப்பு'],['#ffffff','வெள்ளை'],['#14213d','Navy']])+sel('u5c','நிறம்',[['color','Color'],['bw','Black & White'],['sepia','Sepia']])+
+ '<label style="display:block;margin-top:12px">முகம் தெளிவு<input id="u5f" type="range" min="0" max="60" value="20" style="width:100%"></label>'+B('OK, உருவாக்கு','u5mg')+'<div id="u5ed" style="display:none"><canvas id="u5cv" style="width:100%;border-radius:12px;margin-top:10px;border:1px solid #dde3ee"></canvas>'+B('⬇ Download (High quality)','u5dl')+B('📤 Share','u5sh')+'</div>');
+ $('u5mg').after($('u5fm'));$('u5dl').onclick=save;$('u5sh').onclick=share;var ta=$('u5nl');ta.value=saved;
+ function count(){var n=nameList().length;$('u5cn').textContent=n?n+' சொல் / பேர்':''}
+ ta.oninput=function(){count();try{localStorage.setItem('un_names',ta.value)}catch(e){}};count();
+ ['u5nl','u5lv','u5b','u5c','u5f'].forEach(function(i){$(i).onchange=function(){if(NP)npDraw()}});
+ $('u5m1').onchange=function(){NP=null;$('u5ed').style.display='none'};
+ $('u5mg').onclick=async function(){var btn=this,f=$('u5m1').files[0];if(!nameList().length){msg('ஏதாவது எழுதுங்க');return}if(!f){msg('Main photo தேர்ந்தெடுங்க');return}
+  HEICNET=false;btn.disabled=true;msg('உருவாகிறது…');var im=null;
+  try{im=await load(f)}catch(e){msg('Photo திறக்கவில்லை: '+f.name+(HEICNET?'. HEIC photo-க்கு internet வேணும்.':''))}
+  if(im&&$('u5mg')===btn){await new Promise(function(ok){setTimeout(ok,30)});NP={im:im};try{$('u5ed').style.display='block';if(!npDraw())$('u5ed').style.display='none'}catch(e){msg('உருவாக்க முடியவில்லை: '+e.message)}}
+  btn.disabled=false}}
 var TL=[['bus','🚌','#1f7ae0',function(){return T3('இறங்கும் இடம் Alarm','Stop alarm','स्टॉप अलार्म')},alarm],['mosaic','🖼️','#8b5cf6',function(){return 'Photo mosaic'},mosaic]];
 function tiles(){var g=document.querySelector('#app .grid');if(!window.USR||view!=='home'||!g)return;TL.forEach(function(x){if(g.querySelector('[data-extra="'+x[0]+'"]'))return;var t=document.createElement('button');t.type='button';t.className='tile';t.setAttribute('data-extra',x[0]);t.innerHTML='<span class="ic" style="--g:'+x[2]+'">'+x[1]+'</span><span class="lb">'+x[3]()+'</span>';t.onclick=function(){if(window.isPro&&!isPro()){go('sub');return}x[4]()};g.appendChild(t)})}
 p.style.paddingBottom='110px';document.addEventListener('click',function(e){if(e.target.closest('#unBottomNav button')){stop();p.style.display='none'}},true);
