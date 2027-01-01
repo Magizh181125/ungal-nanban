@@ -4406,8 +4406,8 @@ html body .un-page button span:not(.ic),html body .un-page button b,html body #a
 html body .un-page button,html body #app .grid .tile{height:auto!important;max-height:none!important;overflow:visible!important}
 </style>
 <script>(function(){
-/* greeting on screen and by voice: every time the app is opened; voice on/off in profile */
-var TTS=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance),done=0,shown=0,last=null,hid=0;
+/* greeting on screen and by voice: only right after login; voice on/off in profile */
+var TTS=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance),done=0,shown=0,fresh=0;
 if(TTS&&speechSynthesis.getVoices)speechSynthesis.getVoices();
 function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -4428,14 +4428,12 @@ var vo=vs.filter(function(x){return norm(x)===L+'-in'})[0]||vs.filter(function(x
 m.onstart=function(){done=1;if(window.unGreetShow)unGreetShow()};
  speechSynthesis.cancel();speechSynthesis.speak(m)}
 /* some phones allow sound only after a touch */
-document.addEventListener('click',function(){if(!done)greet()});
-/* greet again when the app is reopened after 30 minutes */
-document.addEventListener('visibilitychange',function(){if(document.hidden)hid=Date.now();else if(hid&&Date.now()-hid>1800000){done=shown=0;greet()}});
+document.addEventListener('click',function(){if(fresh&&!done)greet()});
+var login=window.lgIn;
+window.lgIn=lgIn=function(){done=shown=0;fresh=1;login.apply(this,arguments);greet()};
 var base=window.render;
 window.render=render=function(){base.apply(this,arguments);
- if(!USR){done=shown=0}
- var changed=last!==null&&last!==lang;last=lang;
- if(changed)greet(true);else if(!shown)greet();
+ if(!USR){done=shown=fresh=0}
  var p=document.querySelector('#app .p2');if(!TTS||!p||p.querySelector('.un-voice'))return;
  var b=document.createElement('button');b.type='button';b.className='p2-row un-voice';b.style.cssText='--c:#0a9d6e;--b:#e3f7ef';
  var i=document.createElement('em'),t=document.createElement('span'),n=document.createElement('b'),o=document.createElement('strong');
