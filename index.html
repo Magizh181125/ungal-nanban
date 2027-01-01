@@ -1906,7 +1906,143 @@ window.ocrRun=async function(){
 };
 window.ocrCopy=function(){var e=G2('ocrResult');if(e&&navigator.clipboard)navigator.clipboard.writeText(e.value).then(function(){toast('Copied')}).catch(function(){e.select();document.execCommand('copy')});else if(e){e.select();document.execCommand('copy')}};
 window.ocrDownloadText=function(){var e=G2('ocrResult');if(!e||!e.value.trim()){toast('Recognize text first');return}downloadBlob(new Blob([e.value],{type:'text/plain;charset=utf-8'}),'UngalNanban-Image-Text.txt')};
-window.ocrToPdf=function(){var e=G2('ocrResult'),txt=e&&e.value.trim();if(!txt){toast('Recognize text first');return}var w=window.open('','_blank');if(!w){toast('Allow pop-ups to create PDF');return}var safe=String(txt).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]});w.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Image to Text</title><style>body{font-family:Arial,sans-serif;padding:28px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}@page{size:A4;margin:18mm}</style></head><body><h2>Ungal Nanban - Image to Text</h2>'+safe+'</body></html>');w.document.close();w.focus();setTimeout(function(){unDocPrint2(w)},500)};
+window.ocrToPdf=function(){var e=G2('ocrResult'),txt=e&&e.value.trim();if(!txt){toast('Recognize text first');return}var w=window.open('','_blank');if(!w){toast('Allow pop-ups to create PDF');return}var safe=String(txt).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]});w.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Image to Text</title><style>body{font-family:Arial,sans-serif;padding:28px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}@page{size:A4;margin:18mm}</style></head><body><h2>Ungal Nanban - Image to Text</h2>'+safe+'
+<style id="un-glass-nature-final">
+/* Ungal Nanban: visual-only glass finish. Original HTML, features, layout and event handlers are unchanged. */
+:root{
+  color-scheme:dark;
+  --bg:#07172b;
+  --card:rgba(17,43,73,.30);
+  --ink:#f6fbff;
+  --mute:#d2e3f5;
+  --line:rgba(222,241,255,.42);
+  --accent:#7bdcff;
+  --accent-ink:#07172b;
+  --head:rgba(8,28,58,.32);
+  --head-ink:#fff;
+}
+html,body{
+  min-height:100%;
+  background:
+    radial-gradient(ellipse at 12% 8%,rgba(27,180,194,.25),transparent 32%),
+    radial-gradient(ellipse at 88% 18%,rgba(137,92,230,.27),transparent 34%),
+    radial-gradient(ellipse at 50% 95%,rgba(22,116,166,.22),transparent 42%),
+    linear-gradient(145deg,#07172b 0%,#10375a 48%,#211b48 100%) fixed!important;
+  color:#f6fbff!important;
+}
+body{background-attachment:fixed!important}
+#app{background:transparent!important;color:#f6fbff!important}
+
+/* Glass surfaces: retain each element's existing size, position and layout. */
+#app header,
+#app .un-appbar,
+#app .un-chips button,
+#app .un-nav-search,
+#app .tile,
+#app .total,
+#app .row,
+#app form,
+#app .land-entry,
+#app .land-report,
+#app .square-panel,
+#app .land-result-card,
+#app .un-local-wrap,
+#app .un-city-card,
+#app .un-food-card,
+#app .un-known,
+#app .un-profile-card,
+#app .un-sp,
+#app .mnu,
+#app .cd,
+#app .due,
+#app .un-saved-list button,
+#unBottomNav{
+  background-color:rgba(226,242,255,.13)!important;
+  color:#f7fbff!important;
+  border:1px solid rgba(226,243,255,.43)!important;
+  box-shadow:
+    0 9px 26px rgba(0,0,0,.20),
+    inset 0 1px 0 rgba(255,255,255,.34),
+    inset 0 -1px 0 rgba(160,211,255,.10)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(165%)!important;
+  backdrop-filter:blur(20px) saturate(165%)!important;
+}
+#app header,
+#app .un-appbar,
+#unBottomNav{
+  background:rgba(7,27,58,.34)!important;
+  border-color:rgba(220,242,255,.52)!important;
+}
+#app .un-appbar{
+  box-shadow:0 8px 26px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.38)!important;
+}
+#app .un-chips button{
+  background:rgba(230,244,255,.15)!important;
+}
+#app .un-chips button[aria-pressed="true"]{
+  background:linear-gradient(135deg,rgba(255,201,64,.88),rgba(255,157,37,.72))!important;
+  color:#17233a!important;
+  border-color:rgba(255,238,190,.85)!important;
+}
+#app .un-nav-search,
+#app input,
+#app select,
+#app textarea{
+  background:rgba(5,20,43,.36)!important;
+  color:#f8fbff!important;
+  border-color:rgba(225,242,255,.48)!important;
+  -webkit-backdrop-filter:blur(15px)!important;
+  backdrop-filter:blur(15px)!important;
+}
+#app input::placeholder,#app textarea::placeholder{color:rgba(235,246,255,.76)!important}
+#app .tile.main{
+  background:linear-gradient(135deg,rgba(38,159,226,.48),rgba(110,83,218,.42))!important;
+  color:#fff!important;
+  border-color:rgba(233,247,255,.62)!important;
+}
+#app .un-local-wrap{
+  background:rgba(216,237,255,.12)!important;
+}
+#app .un-city-card,
+#app .un-food-card,
+#app .un-known{
+  background:rgba(223,240,255,.16)!important;
+  color:#fff!important;
+}
+#app .un-local-head h3,
+#app .un-local-city,
+#app .un-city-card small,
+#app .un-food-card b,
+#app .un-known li{color:#f6fbff!important}
+#app .un-city-art{
+  background:linear-gradient(135deg,rgba(37,139,190,.40),rgba(120,102,211,.34))!important;
+}
+#app .un-known li:before{
+  background:rgba(40,177,125,.90)!important;
+  box-shadow:0 2px 9px rgba(0,0,0,.18);
+}
+#unBottomNav{
+  box-shadow:0 -8px 28px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.30)!important;
+}
+#unBottomNav button{color:#e8f4ff!important}
+#unBottomNav button.active{
+  color:#8ce4ff!important;
+  background:rgba(100,176,255,.16)!important;
+  border-bottom:2px solid #8ce4ff!important;
+}
+#app :is(h1,h2,h3,h4,h5,p,label,small,span,strong,b,li){color:inherit}
+#app a{color:#b8eaff}
+#app button:active{filter:brightness(1.13)}
+@media(prefers-reduced-motion:no-preference){
+  #app :is(.tile,.row,.un-city-card,.un-food-card,button){
+    transition:background-color .22s ease,border-color .22s ease,box-shadow .22s ease,filter .22s ease;
+  }
+  #app .tile:active{transform:scale(.985)}
+}
+@media print{html,body{background:#fff!important;color:#14213d!important}}
+</style>
+
+</body></html>');w.document.close();w.focus();setTimeout(function(){unDocPrint2(w)},500)};
 
 NV.qrx=function(){
  return '<p class="empty">'+say('QR Code உருவாக்கவும் அல்லது Camera மூலம் Scan செய்யவும்.','Generate a QR code or scan with camera.','QR कोड बनाएं या कैमरे से स्कैन करें।')+'</p>'+
