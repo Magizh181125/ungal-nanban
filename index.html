@@ -285,7 +285,7 @@ try{var s=JSON.parse(localStorage.getItem("un_exp")||"[]");if(Array.isArray(s))i
 function save(){try{localStorage.setItem("un_exp",JSON.stringify(items))}catch(e){}}
 function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function money(n){return "₹"+Number(n).toLocaleString("en-IN")}
-function toast(m){var t=document.getElementById("toast");t.textContent=m;t.className="toast show";setTimeout(function(){t.className="toast"},1600)}
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.className="toast show";t.style.removeProperty("display");clearTimeout(t.unT);var off=function(){clearTimeout(t.unT);t.className="toast";t.style.setProperty("display","none","important")};t.onclick=off;t.unT=setTimeout(off,Math.min(5000,Math.max(1800,String(m).length*60)))}
 function setLang(x){try{speechSynthesis.cancel()}catch(e){}lang=x;try{localStorage.setItem("un_lang",x)}catch(e){}document.documentElement.lang=x;render()}
 function go(v){mnuClose();if(!allowed(v)){toast(lt(['இதற்கு சந்தா தேவை','Subscription needed','इसके लिए सब्सक्रिप्शन चाहिए']));v='sub'}view=v;render();window.scrollTo(0,0)}
 var MNU=false;
@@ -7052,11 +7052,8 @@ document.body.appendChild(d);
 var A=null,T=[],done=false,still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
 function tone(f,at,len,vol,type){var o=A.createOscillator(),g=A.createGain(),t=A.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(A.destination);o.start(t);o.stop(t+len)}
 function sound(){
- var b=A.createBuffer(1,A.sampleRate*.6,A.sampleRate),a=b.getChannelData(0),i;for(i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,3);
- var n=A.createBufferSource(),h=A.createBiquadFilter(),g=A.createGain();n.buffer=b;h.type='highpass';h.frequency.value=1800;g.gain.value=.45;n.connect(h);h.connect(g);g.connect(A.destination);n.start(A.currentTime);
- for(i=0;i<9;i++)tone(2200+Math.random()*3500,Math.random()*.4,.2,.07,'triangle');
- [262,294,330,392,440,523,587,659,784,880].forEach(function(f,j){tone(f,1.3+j*.45,.8,.09,'sine')});
- [523,659,784,1047].forEach(function(f){tone(f,6.1,1.8,.14,'sine')})}
+ [523,659,784,1047].forEach(function(f,j){tone(f,.2+j*.35,1.6,.07,'sine')});
+ [523,659,784].forEach(function(f){tone(f,6.1,1.8,.08,'sine')})}
 /* starts broken; the pieces slowly join into the logo */
 function move(){
  if(still){d.querySelector('.all').style.opacity=1;return}
