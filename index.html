@@ -382,7 +382,7 @@ var t=T[lang],u=U[lang],h="";
 if(!USR){document.getElementById('app').innerHTML=head(t)+loginV()+'<p class="ft">'+t.by+'</p>';return}
 if(view==="home"){
 h=head(t)+homeDist()+'<p style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 4px 0;font-weight:600"><span>👋 '+esc(USR.n)+'</span><button class="del" onclick="logout()">'+lt(['வெளியேறு','Logout','लॉगआउट'])+'</button></p>'+subBanner()+'<div class="grid"><button class="tile main" onclick="go(\'exp\')"><span class="ic">💰</span>'+t.exp+'</button>'+goSiteTile()+
-[["cal","📅",u.cal],["bill","🧾",u.bill],["sqft","📐",u.sqft],["land","🌾",u.land],["eb","💡",u.eb],["int","🏦",u.int],["tips","🍳",u.tips],["sos","🚑",u.sos],["near","📍",u.near],["trv","🚌",u.trv],["gas","🔥",u.gas],["bnk","💳",u.bnk],["rat","🪪",u.rat],["scan","📷",u.scan],["pass","🛂",u.pass],["sig","✍️",u.sig],["trd","🛠️",u.trd],["agr","🌱",u.agr],["liv","🐐",u.liv],["tlr","🧵",u.tlr],["mth","🧮",u.mth],["drv","🚗",u.drv],["jwl","💎",u.jwl],["dic","📖",u.dic],["kid","🧒",u.kid],["hom","🏠",u.hom],["cur","💱",u.cur]].concat([["rem","⏰",u.rem],["med","💊",u.med],["kdn","📒",u.kdn],["pay","💸",u.pay],["pdfx","📑",T3("PDF கருவிகள்","PDF Tools","PDF टूल्स")],["ocrx","🔤",T3("படத்திலிருந்து எழுத்து","Image to Text","इमेज से टेक्स्ट")],["qrx","🔳",T3("QR Scanner / Generator","QR Scanner / Generator","QR स्कैनर / जनरेटर")],["lockx","🔐",T3("ஆவணப் பாதுகாப்பகம்","Document Locker","डॉक्यूमेंट लॉकर")],["aix","🤖",T3("AI உதவியாளர்","AI Assistant","AI सहायक")],["talk","🗣️",t.talk],["gov","🏛️",t.gov],["res","📄",t.res],["wfc","📡",u.wfc]]).sort(function(a,b){return !allowed(a[0])-!allowed(b[0])}).map(tl).join("")+'</div>';
+[["cal","📅",u.cal],["bill","🧾",u.bill],["sqft","📐",u.sqft],["land","🌾",u.land],["eb","💡",u.eb],["int","🏦",u.int],["tips","🍳",u.tips],["sos","🚑",u.sos],["near","📍",u.near],["trv","🚌",u.trv],["gas","🔥",u.gas],["bnk","💳",u.bnk],["rat","🪪",u.rat],["scan","📷",u.scan],["pass","🛂",u.pass],["sig","✍️",u.sig],["trd","🛠️",u.trd],["agr","🌱",u.agr],["liv","🐐",u.liv],["tlr","🧵",u.tlr],["mth","🧮",u.mth],["drv","🚗",u.drv],["jwl","💎",u.jwl],["dic","📖",u.dic],["kid","🧒",u.kid],["hom","🏠",u.hom],["cur","💱",u.cur],["gold","🥇",T3("தங்கம் / வெள்ளி விலை","Gold & Silver Rates","सोना / चाँदी की दरें")]].concat([["rem","⏰",u.rem],["med","💊",u.med],["kdn","📒",u.kdn],["pay","💸",u.pay],["pdfx","📑",T3("PDF கருவிகள்","PDF Tools","PDF टूल्स")],["ocrx","🔤",T3("படத்திலிருந்து எழுத்து","Image to Text","इमेज से टेक्स्ट")],["qrx","🔳",T3("QR Scanner / Generator","QR Scanner / Generator","QR स्कैनर / जनरेटर")],["lockx","🔐",T3("ஆவணப் பாதுகாப்பகம்","Document Locker","डॉक्यूमेंट लॉकर")],["aix","🤖",T3("AI உதவியாளர்","AI Assistant","AI सहायक")],["talk","🗣️",t.talk],["gov","🏛️",t.gov],["res","📄",t.res],["wfc","📡",u.wfc]]).sort(function(a,b){return !allowed(a[0])-!allowed(b[0])}).map(tl).join("")+'</div>';
 }else if(view!=="exp"){h=tool(view,t,u)}else{
 var mi=monthItems(),sum=mi.reduce(function(a,i){return a+i.a},0),cats={};
 mi.forEach(function(i){cats[i.c]=(cats[i.c]||0)+i.a});
@@ -504,7 +504,7 @@ U.ta.un={sqft:'சதுர அடி',sqm:'சதுர மீட்டர்',
 function inp(id,ph){return '<input id="'+id+'" type="number" inputmode="decimal" min="0" step="any" placeholder="'+ph+'" aria-label="'+ph+'" oninput="calc()">'}
 function sel(id,o){return '<select id="'+id+'" onchange="calc()">'+o.map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>'}).join("")+'</select>'}
 function tool(v,t,u){
-var h='<button class="back" onclick="go(\'home\')">'+t.home+'</button><h2>'+u[v]+'</h2>',b="";
+var h='<button class="back" onclick="go(\'home\')">'+t.home+'</button><h2>'+(u[v]||T3('தங்கம் / வெள்ளி விலை','Gold & Silver Rates','सोना / चाँदी की दरें'))+'</h2>',b="";
 if(NV[v])return h+NV[v](u);if(v==="bill")return h+billV(u);
 if(v==="cal")return h+calV(u);
 if(v==="talk")return h+talkV(u);
@@ -645,7 +645,50 @@ function Lk(l,s,h,q){return '<a class="row" href="'+h+'"'+(q?' data-q="'+q+'"':'
 function nt(x){return '<p class="empty">'+x+'</p>'}
 function ni(id,ph,cb){return '<input id="'+id+'" type="number" inputmode="decimal" min="0" step="any" placeholder="'+ph+'" aria-label="'+ph+'" oninput="'+cb+'">'}
 function s2(id,o,cb){return '<select id="'+id+'" onchange="'+cb+'">'+o.map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>'}).join('')+'</select>'}
-var NP=null,LM='',NV={};try{var _np=JSON.parse(localStorage.getItem('un_pos')||'null');if(_np&&isFinite(_np[0])&&isFinite(_np[1]))NP=[+_np[0],+_np[1]]}catch(e){}
+var NP=null,LM='',NV={};
+/* ---------- Gold & Silver rates: free daily India dataset ---------- */
+var UN_GOLD_CSV='https://bhavflow.com/open-data/bhavflow-daily-rates.csv';
+function unGoldCache(){try{return JSON.parse(localStorage.getItem('un_gold_rates')||'null')}catch(e){return null}}
+function unGoldMoney(n){return '₹'+Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function unGoldRender(d,offline,error){
+ var root=document.getElementById('unGoldRates');if(!root)return;
+ if(!d){root.innerHTML='<div class="empty">'+T3('விலைத் தகவலைப் பெற முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.','Could not load rates. Check your internet and try again.','रेट नहीं मिले। इंटरनेट जाँचकर फिर कोशिश करें।')+'</div>';return}
+ var date=d.date||'',stamp=date?new Date(date+'T12:00:00+05:30').toLocaleDateString('ta-IN',{day:'2-digit',month:'long',year:'numeric'}):'';
+ var rows=[
+  ['🥇',T3('24 கேரட் தங்கம்','24K Gold','24 कैरेट सोना'),d.gold24_inr_per_10g/10,T3('1 கிராம்','1 gram','1 ग्राम')],
+  ['✨',T3('22 கேரட் தங்கம்','22K Gold','22 कैरेट सोना'),d.gold22_inr_per_10g/10,T3('1 கிராம்','1 gram','1 ग्राम')],
+  ['🥈',T3('வெள்ளி 999','Silver 999','चाँदी 999'),d.silver999_inr_per_kg/1000,T3('1 கிராம்','1 gram','1 ग्राम')]
+ ];
+ var html='<div class="total" style="margin:10px 0 14px"><small>'+T3('இந்தியாவின் தினசரி குறிப்பு விலை','India indicative daily rates','भारत की दैनिक सांकेतिक दरें')+'</small><div style="font-size:1.05rem;font-weight:700;margin-top:5px">'+(offline?'📴 ':'🟢 ')+(offline?T3('சேமித்த விலை','Saved rates','सेव की गई दरें'):T3('விலைத் தகவல் கிடைத்தது','Rates updated','रेट अपडेट हुए'))+'</div><small>'+T3('விலை தேதி: ','Rate date: ','दर की तारीख: ')+stamp+'</small></div>';
+ rows.forEach(function(r){html+='<div class="row" style="align-items:center"><span style="font-size:1.65rem">'+r[0]+'</span><div class="m"><b>'+r[1]+'</b><span>'+r[4]+'</span></div><b class="a">'+unGoldMoney(r[2])+'</b></div>'});
+ html+='<h3 style="margin-top:16px">'+T3('கூடுதல் அளவுகளுக்கான கணக்கு','More quantities','अन्य मात्रा')+'</h3>';
+ html+='<div class="row"><span>'+T3('22K தங்கம் · 8 கிராம்','22K Gold · 8 grams','22K सोना · 8 ग्राम')+'</span><b class="a">'+unGoldMoney(d.gold22_inr_per_10g*.8)+'</b></div>';
+ html+='<div class="row"><span>'+T3('24K தங்கம் · 8 கிராம்','24K Gold · 8 grams','24K सोना · 8 ग्राम')+'</span><b class="a">'+unGoldMoney(d.gold24_inr_per_10g*.8)+'</b></div>';
+ html+='<div class="row"><span>'+T3('வெள்ளி · 10 கிராம்','Silver · 10 grams','चाँदी · 10 ग्राम')+'</span><b class="a">'+unGoldMoney(d.silver999_inr_per_kg/100)+'</b></div>';
+ html+='<div class="row"><span>'+T3('வெள்ளி · 1 கிலோ','Silver · 1 kilogram','चाँदी · 1 किलो')+'</span><b class="a">'+unGoldMoney(d.silver999_inr_per_kg)+'</b></div>';
+ if(d.previous){[['22K',d.gold22_inr_per_10g,d.previous.gold22_inr_per_10g],['24K',d.gold24_inr_per_10g,d.previous.gold24_inr_per_10g],['Silver',d.silver999_inr_per_kg,d.previous.silver999_inr_per_kg]].forEach(function(x){var diff=x[1]-x[2];html+='<div class="row"><span>'+x[0]+' · '+T3('முந்தைய பதிவு விலையுடன் மாற்றம்','Change vs previous recorded rate','पिछली दर्ज दर से बदलाव')+'</span><b class="a" style="color:'+(diff>0?'#16803c':diff<0?'#c0392b':'inherit')+'">'+(diff>0?'+':'')+unGoldMoney(diff)+'</b></div>'})}
+ html+='<button class="add" type="button" style="margin-top:14px" onclick="unGoldRefresh(true)">↻ '+T3('விலையைப் புதுப்பிக்கவும்','Refresh rates','रेट रिफ्रेश करें')+'</button>';
+ if(error)html+='<p class="empty" style="margin-top:8px">'+T3('இணைய இணைப்பு கிடைக்கவில்லை; கடைசியாகச் சேமித்த விலை காட்டப்படுகிறது.','Offline: showing the last saved rates.','ऑफ़लाइन: पिछली सेव की गई दरें दिखाई जा रही हैं।')+'</p>';
+ html+='<p class="empty" style="font-size:.78rem;margin-top:12px">'+T3('குறிப்பு: இது இந்தியா முழுவதற்குமான தோராயமான தினசரி குறிப்பு விலை. GST மற்றும் நகைக்கடை செய்கூலி சேர்க்கப்படவில்லை; உள்ளூர் கடை விலை மாறலாம்.','Indicative national daily rates. GST and making charges are excluded; local jeweller prices may differ.','यह राष्ट्रीय सांकेतिक दर है। GST और मेकिंग चार्ज शामिल नहीं हैं; स्थानीय कीमत अलग हो सकती है।')+'</p>';
+ html+='<p style="font-size:.78rem;text-align:center">'+T3('தரவு மூலம்: ','Data source: ','डेटा स्रोत: ')+'<a href="https://bhavflow.com/data/" target="_blank" rel="noopener">Bhavflow</a> · CC BY 4.0</p>';
+ root.innerHTML=html;
+}
+window.unGoldRefresh=async function(force){
+ var root=document.getElementById('unGoldRates');if(!root)return;
+ var cached=unGoldCache();if(cached&&!force)unGoldRender(cached,false,false);
+ var btn=root.querySelector('button');if(btn){btn.disabled=true;btn.textContent=T3('விலைப் புதுப்பிக்கிறது…','Updating rates…','रेट अपडेट हो रहे हैं…')}
+ try{
+  var res=await fetch(UN_GOLD_CSV+'?v='+Date.now(),{cache:'no-store'});if(!res.ok)throw new Error('HTTP '+res.status);
+  var csv=await res.text(),lines=csv.trim().split(/\r?\n/);if(lines.length<2)throw new Error('Empty rate data');
+  var headers=lines[0].replace(/^\uFEFF/,'').split(',').map(function(x){return x.trim()});
+  var cols=lines[lines.length-1].split(',');var d={};headers.forEach(function(k,i){d[k]=(cols[i]||'').trim()});
+  ['gold24_inr_per_10g','gold22_inr_per_10g','silver999_inr_per_kg'].forEach(function(k){d[k]=Number(d[k])});
+  if(!d.date||!isFinite(d.gold24_inr_per_10g)||!isFinite(d.gold22_inr_per_10g)||!isFinite(d.silver999_inr_per_kg))throw new Error('Invalid rate data');
+  d.fetchedAt=Date.now();localStorage.setItem('un_gold_rates',JSON.stringify(d));unGoldRender(d,false,false);
+ }catch(e){console.warn('Gold rates unavailable',e);var old=unGoldCache();unGoldRender(old,true,true)}
+};
+NV.gold=function(){var d=unGoldCache();setTimeout(function(){unGoldRefresh(false)},50);return '<div id="unGoldRates">'+(d?'<p class="empty">'+T3('சேமித்த விலை ஏற்றப்படுகிறது…','Loading saved rates…','सेव की गई दरें लोड हो रही हैं…')+'</p>':'<p class="empty">'+T3('தங்கம் / வெள்ளி விலை ஏற்றப்படுகிறது…','Loading gold and silver rates…','सोने / चाँदी की दरें लोड हो रही हैं…')+'</p>')+'</div>'};
+try{var _np=JSON.parse(localStorage.getItem('un_pos')||'null');if(_np&&isFinite(_np[0])&&isFinite(_np[1]))NP=[+_np[0],+_np[1]]}catch(e){}
 function gp(ok,bad){if(!navigator.geolocation){bad();return}navigator.geolocation.getCurrentPosition(function(p){NP=[p.coords.latitude,p.coords.longitude];try{localStorage.setItem('un_pos',JSON.stringify(NP))}catch(e){}ok()},bad,{enableHighAccuracy:true,timeout:10000,maximumAge:60000})}
 function mu(q){return NP?'https://www.google.com/maps/search/'+encodeURIComponent(q)+'/@'+NP[0]+','+NP[1]+',13z':'https://www.google.com/maps/search/'+encodeURIComponent(q+' near me')}
 function nearUpd(){document.querySelectorAll('a[data-q]').forEach(function(a){a.href=mu(a.getAttribute('data-q'))})}
@@ -1041,7 +1084,7 @@ card(lt(['கவனிக்க','Please note','ध्यान दें']),[lt
 
 /* ---- subscription ---- */
 A3('sub',['சந்தா','Subscription','सब्सक्रिप्शन']);
-var SUB={upi:'8610618661@ybl',payee:'Ungal Nanban',wa:'918610618661',pub:{"kty":"EC","crv":"P-256","x":"JFB5YIPLTYE3NI5dwg5gmtM35MMimQM3glzM6lz1S9E","y":"-dfP8nDEtLSETibBerNoNEvGJ_82-G92BhFvRjOp6Vw"},pub2:{"kty":"EC","crv":"P-256","x":"3iI2nBTO8XXxCYYy5mIhxcD8q1cYs64rJqcgex2Ypvg","y":"wqrwd_k5-rMM-aEYG0TFdBb-2Tizs-foBdpwIF97weg"},plans:{t:[1,1],m:[30,30],q:[91,90],h:[183,180],l:[36500,250]},free:['sos']};
+var SUB={upi:'8610618661@ybl',payee:'Ungal Nanban',wa:'918610618661',pub:{"kty":"EC","crv":"P-256","x":"JFB5YIPLTYE3NI5dwg5gmtM35MMimQM3glzM6lz1S9E","y":"-dfP8nDEtLSETibBerNoNEvGJ_82-G92BhFvRjOp6Vw"},pub2:{"kty":"EC","crv":"P-256","x":"3iI2nBTO8XXxCYYy5mIhxcD8q1cYs64rJqcgex2Ypvg","y":"wqrwd_k5-rMM-aEYG0TFdBb-2Tizs-foBdpwIF97weg"},plans:{t:[1,1],m:[30,30],q:[91,90],h:[183,180],l:[36500,250]},free:['sos','gold']};
 var PRO=0;
 function proTxt(){return isLife()||PRO>Date.now()+3650*864e5?lt(['வாழ்நாள் சந்தா','Lifetime','आजीवन']):lt(['செல்லுபடி: ','Valid till ','वैध: '])+new Date(PRO).toLocaleDateString(cLoc())}
 /* வாழ்நாள் சந்தா கொடுத்த எண்கள். இங்கே சேர்க்கவும், உதாரணம்: var LIFE=['9876543210','9123456780'];
