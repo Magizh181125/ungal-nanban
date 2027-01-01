@@ -194,6 +194,24 @@ html body #app#app .nai .nrow .ns{margin-left:auto;background:#72e0a0!important;
 html body #app#app .nai #aigen.on{background:#f2a900!important}
 </style>
 <style id="un-fix-summary">@media screen{html body #app#app .land-entry summary,html body #app#app .square-panel summary,html body #app#app form summary{color:#e6f5ec!important}}</style>
+<style id="un-real-glass-v2">
+/* Transparent glass skin only. Existing markup, layout, order and handlers stay untouched. */
+:root{color-scheme:dark;--bg:#07172c;--card:rgba(12,32,62,.28);--ink:#f8fbff;--mute:#d2e2f4;--line:rgba(220,240,255,.42);--accent:#69d7ff;--accent-ink:#07172c;--good:#70e4b0;--bad:#ff8a91;--head:rgba(9,29,61,.38);--head-ink:#fff}
+html,body{min-height:100%;background:radial-gradient(ellipse at 15% 12%,rgba(30,170,190,.28),transparent 34%),radial-gradient(ellipse at 85% 22%,rgba(111,91,232,.32),transparent 36%),linear-gradient(145deg,#07172c 0%,#123b62 48%,#241a4c 100%) fixed!important;color:#f8fbff!important}
+#app{background:transparent!important;color:#f8fbff!important}
+#app header,#app .hd,#app .un-local-head,#unBottomNav{background:rgba(8,25,53,.30)!important;color:#fff!important;border:1px solid rgba(220,240,255,.48)!important;box-shadow:0 8px 24px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.32)!important;backdrop-filter:blur(22px) saturate(160%)!important;-webkit-backdrop-filter:blur(22px) saturate(160%)!important}
+#app :is(.tile,.row,.total,.square-panel,.land-entry,.land-report,.land-result-card,.un-local-wrap,.un-city-card,.un-food-card,.recipe-card,.dish-card,.pcd,.card,.panel,.box,.cd,details,.mnu,.accs,form,.land-fields){background:rgba(235,247,255,.16)!important;color:#fff!important;border:1px solid rgba(225,243,255,.42)!important;box-shadow:0 8px 22px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.34)!important;backdrop-filter:blur(18px) saturate(155%)!important;-webkit-backdrop-filter:blur(18px) saturate(155%)!important}
+#app .tile.main{background:linear-gradient(135deg,rgba(40,170,230,.38),rgba(122,83,220,.32))!important;border-color:rgba(255,255,255,.58)!important}
+#app :is(.add,a.add,.go,.primary,.btn-primary,.land-action){background:linear-gradient(125deg,rgba(32,165,224,.72),rgba(103,89,218,.70))!important;color:#fff!important;border:1px solid rgba(255,255,255,.58)!important;box-shadow:0 5px 16px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.35)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important}
+#app :is(input,select,textarea){background:rgba(5,22,45,.36)!important;color:#fff!important;border:1px solid rgba(230,245,255,.48)!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important}
+#app :is(input,textarea)::placeholder{color:rgba(240,248,255,.76)!important}
+#app :is(h1,h2,h3,h4,h5,p,label,small,span,strong,b,li,a){color:inherit}
+#app a{color:#a9eaff}
+#app .toast{background:rgba(240,250,255,.94)!important;color:#10233c!important}
+#app button:active{filter:brightness(1.16)}
+@media(prefers-reduced-motion:no-preference){#app :is(.tile,.row,.add,button){transition:background .22s ease,border-color .22s ease,box-shadow .22s ease,filter .22s ease}#app .tile:active{transform:scale(.985)}}
+@media print{html,body{background:#fff!important;color:#14213d!important}}
+</style>
 </head>
 <body>
 <div id="unBoot" style="position:fixed;inset:0;z-index:2147483647;background:#030a1f"></div>
@@ -7051,19 +7069,19 @@ var A=null,T=[],done=false,still=window.matchMedia&&matchMedia('(prefers-reduced
 function tone(f,at,len,vol,type){var o=A.createOscillator(),g=A.createGain(),t=A.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(A.destination);o.start(t);o.stop(t+len)}
 function sound(){
  [523,659,784,1047].forEach(function(f,j){tone(f,.2+j*.35,1.6,.07,'sine')});
- [523,659,784].forEach(function(f){tone(f,3.0,0.75,.06,'sine')})}
+ [523,659,784].forEach(function(f){tone(f,6.1,1.8,.08,'sine')})}
 /* starts broken; the pieces slowly join into the logo */
 function move(){
  if(still){d.querySelector('.all').style.opacity=1;return}
  [].forEach.call(d.querySelectorAll('.pc'),function(e){var dx=e.getAttribute('data-x')-500,dy=e.getAttribute('data-y')-500,r=Math.random()*360-180,f=.8+Math.random()*.9,
   out='translate('+dx*f+'px,'+dy*f+'px) rotate('+r+'deg) scale(.85)';
-  e.animate([{transform:'scale(.2)',opacity:0},{transform:out,opacity:1,offset:.15,easing:'cubic-bezier(.45,0,.25,1)'},{transform:'none',opacity:1,offset:.95},{transform:'none',opacity:1}],{duration:3200,fill:'both'})});
- var o={duration:4000,fill:'both'};
+  e.animate([{transform:'scale(.2)',opacity:0},{transform:out,opacity:1,offset:.15,easing:'cubic-bezier(.45,0,.25,1)'},{transform:'none',opacity:1,offset:.95},{transform:'none',opacity:1}],{duration:6400,fill:'both'})});
+ var o={duration:8000,fill:'both'};
  d.querySelector('.all').animate([{opacity:0},{opacity:0,offset:.76},{opacity:1,offset:.8},{opacity:1}],o);
  d.querySelector('svg').animate([{filter:'none'},{filter:'none',offset:.75},{filter:'drop-shadow(0 0 40px #ffd43b) brightness(1.5)',offset:.81},{filter:'drop-shadow(0 0 14px #f2a900)',offset:.9},{filter:'drop-shadow(0 0 14px #f2a900)'}],o);
  d.querySelector('b').animate([{opacity:0,transform:'translateY(20px)'},{opacity:0,transform:'translateY(20px)',offset:.77},{opacity:1,transform:'none',offset:.88},{opacity:1}],o)}
 function off(){if(done)return;done=true;d.style.opacity='0';d.style.pointerEvents='none';setTimeout(function(){d.remove();c.remove();if(A)A.close()},380)}
-function play(){T.forEach(clearTimeout);d.querySelectorAll('*').forEach(function(e){e.getAnimations().forEach(function(a){a.cancel()})});move();if(A&&A.state==='running')sound();T=[setTimeout(off,4200)]}
+function play(){T.forEach(clearTimeout);d.querySelectorAll('*').forEach(function(e){e.getAnimations().forEach(function(a){a.cancel()})});move();if(A&&A.state==='running')sound();T=[setTimeout(off,8200)]}
 try{A=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
 d.onclick=off;
 play();
