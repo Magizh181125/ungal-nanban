@@ -7953,3 +7953,59 @@ NV.aix=function(){imageData=null;docText='';generateMode=false;setTimeout(setup,
 })();
 
 </script>
+
+<style id="ui2">
+:root{--bg:#F2F6F1;--card:#fff;--ink:#12302A;--mute:#54706A;--line:#D5E2D9;--accent:#FFC21A;--accent-ink:#12302A;--head:#0F5C4A;--head-ink:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1B18;--card:#132A25;--ink:#EDF6F1;--mute:#9DBAB0;--line:#25443C;--head:#12493C}}
+:root[data-theme="dark"]{--bg:#0B1B18;--card:#132A25;--ink:#EDF6F1;--mute:#9DBAB0;--line:#25443C;--head:#12493C}
+html{background:var(--bg)}
+header{border-radius:0 0 28px 28px;margin:-16px -16px 0;padding:22px 20px 20px}
+header h1{font-size:1.9rem;line-height:1.3}
+.grid{gap:10px}
+.tile{align-items:flex-start;justify-content:space-between;text-align:left;padding:14px;border-radius:18px;min-height:104px;transition:transform .1s}
+.tile:active{transform:scale(.97)}
+.tile .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:1.6rem;background:color-mix(in srgb,var(--head) 12%,transparent)}
+.tile.main{align-items:center;justify-content:flex-start;min-height:92px;padding:18px}
+.tile.main .ic{background:#fff8}
+.total{border-radius:24px;padding:22px}
+form{border-radius:20px;padding:16px}
+input,select{min-height:50px}
+.add{min-height:52px;border-radius:999px}
+</style>
+<style id="ui3">
+header{background:radial-gradient(circle,#ffd76a59 1.6px,transparent 2px) 0 0/18px 18px,linear-gradient(150deg,#0A3F33,#137258)!important;border-bottom:4px solid #E9B44C}
+.tile{opacity:1!important;border:1px solid #E9B44C80!important;box-shadow:0 8px 18px -12px #0A3F3399;font-weight:700;font-size:1rem;line-height:1.35;overflow-wrap:anywhere}
+.tile.main{background:linear-gradient(135deg,#FFE08A,#F5B21B)!important;color:#12302A}
+.tile .ic{box-shadow:inset 0 0 0 1px #0000000f}
+.grid .tile:not(.main):nth-child(6n+1) .ic{background:#FFE3A3}
+.grid .tile:not(.main):nth-child(6n+2) .ic{background:#CDEBD9}
+.grid .tile:not(.main):nth-child(6n+3) .ic{background:#D3E4FF}
+.grid .tile:not(.main):nth-child(6n+4) .ic{background:#FFD6CC}
+.grid .tile:not(.main):nth-child(6n+5) .ic{background:#E8DBFF}
+.grid .tile:not(.main):nth-child(6n+6) .ic{background:#C9ECEF}
+</style>
+<script id="ui4">(function(){
+var css='html,html body:not(#_a):not(#_b):not(#_c){background:#071F1A!important}'
++'html body:not(#_a):not(#_b):not(#_c) #app header{background:radial-gradient(circle,#ffd76a59 1.6px,#0000 2px) 0 0/18px 18px,linear-gradient(150deg,#0A3F33,#137258)!important;border:2px solid #E9B44C!important;color:#fff!important}'
++'html body:not(#_a):not(#_b):not(#_c) #app header h1,html body:not(#_a):not(#_b):not(#_c) #app header h1 *{color:#FFE08A!important}'
++'html body:not(#_a):not(#_b):not(#_c) #app .tile,html body:not(#_a):not(#_b):not(#_c) #app .grid>*,html body:not(#_a):not(#_b):not(#_c) #app select{background:#0F332B!important;border:1px solid #E9B44C!important;color:#FFF6DC!important;opacity:1!important}'
++'html body:not(#_a):not(#_b):not(#_c) #app .tile *{color:#FFF6DC!important}'
++'html body:not(#_a):not(#_b):not(#_c) #app .ic{background:#FFF3CF!important;border-radius:16px;padding:6px 10px}'
++'html body:not(#_a):not(#_b):not(#_c) #app h2,html body:not(#_a):not(#_b):not(#_c) #app h3,html body:not(#_a):not(#_b):not(#_c) #app h4,html body:not(#_a):not(#_b):not(#_c) #app p,html body:not(#_a):not(#_b):not(#_c) #app label,html body:not(#_a):not(#_b):not(#_c) #app b{color:#FFE08A}'
++'html body:not(#_a):not(#_b):not(#_c){padding-bottom:110px!important}';
+var t=document.createElement('style');t.textContent=css;document.head.appendChild(t);
+})();</script>
+<script id="ui5">(function(){
+function set(e,o){for(var k in o)e.style.setProperty(k,o[k],'important')}
+function paint(){
+ document.querySelectorAll('body *').forEach(function(e){
+  if(e.closest('.bill,svg,.mnu'))return;
+  var c=getComputedStyle(e),r=e.getBoundingClientRect();
+  if(r.width<90||r.height<40||parseFloat(c.borderTopLeftRadius)<10)return;
+  set(e,{background:e.tagName==='HEADER'?'linear-gradient(150deg,#0A3F33,#137258)':'#0F332B','border':'1px solid #E9B44C',color:'#FFF6DC','-webkit-text-fill-color':'#FFF6DC',opacity:'1','text-shadow':'none'});
+  e.querySelectorAll('*').forEach(function(x){set(x,{color:'#FFF6DC','-webkit-text-fill-color':'#FFF6DC',opacity:'1','text-shadow':'none'})});
+ });
+}
+var t;function later(){clearTimeout(t);t=setTimeout(paint,60)}
+new MutationObserver(later).observe(document.body,{childList:true,subtree:true});later();
+})();</script>
