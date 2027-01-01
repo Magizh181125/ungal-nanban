@@ -617,7 +617,7 @@ jobs:
                           .setContentTitle(title)
                           .setContentText("எடுக்க இங்க அழுத்துங்க")
                           .setContentIntent(open)
-                          .setFullScreenIntent(open, true)
+                          .setFullScreenIntent(id == 5 || id == 6 ? open : null, id == 5 || id == 6)
                           .addAction(0, "📞 எடு", open)
                           .addAction(0, "✖ வேண்டாம்", PendingIntent.getBroadcast(c, 100 + id,
                                   new Intent(c, NanbanAlarm.class).setAction("decline").putExtra("id", id),
@@ -1263,9 +1263,6 @@ jobs:
               }
           }
           EOF
-      - name: Stop auto open on reminder
-        working-directory: ${{ runner.temp }}/app
-        run: sed -i '/setFullScreenIntent(open, true)/d' android/app/src/main/java/com/ungalnanban/app/NanbanAlarm.java
       - name: Set version
         working-directory: ${{ runner.temp }}/app/android
         run: |
