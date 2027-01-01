@@ -169,7 +169,8 @@ html,body{background:linear-gradient(145deg,#061915 0%,#0b3026 52%,#071b18 100%)
 @media screen{
 #app .land-entry>.empty,#app .land-report>.empty{color:#e6f5ec!important}
 html body #app#app .un-sqd,html body #app#app .un-sqd>b,html body #app#app .un-sqd>small{color:#e6f5ec!important}
-html body #app#app .un-sqd svg text{fill:#e6f5ec!important}
+html body #app#app .un-sqd svg{background:#fff;border-radius:8px}
+html body #app#app .un-sqd svg text{fill:#14213d!important}
 html body.un-print #app#app .un-sqd,html body.un-print #app#app .un-sqd>*{color:#14213d!important}
 html body.un-print #app#app .un-sqd svg text{fill:#14213d!important}
 #app header:has(.mnu){position:relative;z-index:50!important}
@@ -2262,7 +2263,7 @@ if(k==='card'){el.classList.add('vc');if(!el.querySelector('.ct')){var c=documen
 if(k==='res'&&!el.querySelector('section')){var sec=null;[].slice.call(el.childNodes).forEach(function(n){if(n.classList&&n.classList.contains('rhd'))return;if(n.tagName==='H3'||!sec){sec=document.createElement('section');el.appendChild(sec)}sec.appendChild(n)})}
 el.setAttribute('data-d',unCur(k))}
 function unChoose(k,i){if(k==='bill')unBillDesign=i;else if(k==='res')unResumeDesign=i;else unCardDesign=i;document.querySelectorAll('.dg[data-k="'+k+'"] button').forEach(function(b,j){b.setAttribute('aria-pressed',i===j)});unApply(k);var t=document.querySelector(k==='bill'?'#bv':k==='res'?'#rv':'#unIdCard');if(t)t.scrollIntoView({behavior:'smooth',block:'nearest'})}
-function unPrint(id){var e=document.getElementById(id);if(!e||!e.querySelector('.sqc,.land-report')){toast(T3('முதலில் அளவுகளை உள்ளிடுங்கள்','Enter the measurements first','पहले माप भरें'));return}e.classList.add('un-p');document.body.classList.add('un-print');var done=function(){e.classList.remove('un-p');document.body.classList.remove('un-print');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);window.print()}
+function unPrint(id){var e=document.getElementById(id);if(!e||!e.querySelector('.sqc,.land-report')){toast(T3('முதலில் அளவுகளை உள்ளிடுங்கள்','Enter the measurements first','पहले माप भरें'));return}e.classList.add('un-p');document.body.classList.add('un-print');e.querySelectorAll('[data-unink]').forEach(function(x){x.style.removeProperty('color');x.style.removeProperty('-webkit-text-fill-color')});var done=function(){e.classList.remove('un-p');document.body.classList.remove('un-print');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);window.print()}
 function printLandReport(){unPrint('sres')}
 function sqCalc(){
 var F={ft:1,m:3.28084,cm:.0328084,in:1/12},o=G2('sqOut');if(!o)return;
@@ -5761,6 +5762,7 @@ function rgb(c){var m=c&&c.match(/[\d.]+/g);return m?{l:(0.299*m[0]+0.587*m[1]+0
 function bg(e){for(;e;e=e.parentElement){var c=getComputedStyle(e),g=c.backgroundImage.match(/rgba?\([^)]*\)/);if(g){var y=rgb(g[0]);if(y.a>.5)return y.l}var k=rgb(c.backgroundColor);if(k&&k.a>.5)return k.l}return .85}
 function fix(){var on=light();
 [].forEach.call(document.querySelectorAll('[data-unink]'),function(e){e.style.removeProperty('color');e.style.removeProperty('-webkit-text-fill-color');e.removeAttribute('data-unink')});
+if(document.body.classList.contains('un-print'))return;
 var todo=[],lite=[];
 [].forEach.call(document.querySelectorAll('body *'),function(e){if(e.closest('svg,script,style'))return;
 if(![].some.call(e.childNodes,function(n){return n.nodeType===3&&n.textContent.trim()})&&e.tagName!=='SELECT'&&e.tagName!=='INPUT')return;
@@ -6610,7 +6612,7 @@ document.addEventListener('click',function(e){
 <script id="un-five">(function(){
 var W=null,WL=null,MIC=null,TM=null,HD=null,AC=null;
 function $(i){return document.getElementById(i)}
-var p=document.createElement('div');p.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#f3f6fb;color:#14213D;overflow:auto;padding:16px;display:none';document.body.appendChild(p);
+var p=document.createElement('div');p.id='unTool';p.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#f3f6fb;color:#14213D;overflow:auto;padding:16px;display:none';document.body.appendChild(p);
 var S='width:100%;box-sizing:border-box;margin-top:10px;padding:14px;border-radius:12px;border:0;font-size:16px;';
 function B(t,i){return '<button id="'+i+'" style="'+S+'background:#14213D;color:#fff;font-weight:700">'+t+'</button>'}
 function I(i,h,x){return '<input id="'+i+'" placeholder="'+h+'" '+(x||'')+' style="'+S+'background:#fff;color:#14213D;border:1px solid #dde3ee">'}
@@ -6989,10 +6991,62 @@ var oi=window.lgIn;
 window.lgIn=function(){wrong=0;put('un_wrong',0);oi.apply(this,arguments);flowers()};
 new MutationObserver(add).observe(app,{childList:true,subtree:true});add();
 })();</script>
+<style id="un-print-clean">@media print{
+html body .land-entry,html body #sres>p.empty{display:none!important}
+html body #app#app :is(.land-report,#sqOut),html body #app#app :is(.land-report,#sqOut) :not(svg):not(svg *){color:#14213d!important;background:#fff!important;box-shadow:none!important;text-shadow:none!important;-webkit-text-fill-color:#14213d!important;opacity:1!important}
+html body #app#app :is(.land-report,#sqOut) :is(.land-banner,.survey-drawing>h3),html body #app#app :is(.land-report,#sqOut) :is(.land-banner,.survey-drawing>h3) *{background:#0a50a4!important;color:#fff!important;-webkit-text-fill-color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html body #app#app :is(.land-report,#sqOut) svg text{fill:#14213d!important}
+html body #app#app .land-report{margin:0!important;padding:6px!important}
+html body #app#app .land-report svg{max-height:70mm!important;width:100%!important}
+html body #app#app .land-report :is(div,p,h3){margin-top:2px!important;margin-bottom:2px!important;padding-top:2px!important;padding-bottom:2px!important;line-height:1.3!important}
+html body #app#app .un-sqd svg{max-height:150mm!important;width:100%!important}
+}</style>
+<style id="un-tool-dark">@media screen and (prefers-color-scheme:dark){html:not([data-theme="light"]) body #unTool{background:#151e2a!important;color:#fff!important}html:not([data-theme="light"]) body #unTool h2,html:not([data-theme="light"]) body #unTool>p,html:not([data-theme="light"]) body #unTool>div:not([id^=u5b]){color:#fff!important;-webkit-text-fill-color:#fff!important}html:not([data-theme="light"]) body #unTool input:not([type=checkbox]):not([type=radio]):not([type=range]),html:not([data-theme="light"]) body #unTool textarea,html:not([data-theme="light"]) body #unTool select{background:#151e2a!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:1px solid #394354!important}}
+html[data-theme="dark"] body #unTool{background:#151e2a!important;color:#fff!important}html[data-theme="dark"] body #unTool h2,html[data-theme="dark"] body #unTool>p,html[data-theme="dark"] body #unTool>div:not([id^=u5b]){color:#fff!important;-webkit-text-fill-color:#fff!important}html[data-theme="dark"] body #unTool input:not([type=checkbox]):not([type=radio]):not([type=range]),html[data-theme="dark"] body #unTool textarea,html[data-theme="dark"] body #unTool select{background:#151e2a!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:1px solid #394354!important}
+</style>
 </body>
 </html>
 
 
+<script id="un-start-hands">(function(){
+var s=document.scripts,i,m,u;for(i=0;i<s.length;i++){if(s[i].id!=='un-start-hands'&&(m=s[i].textContent.match(/U_='(data:image\/webp;base64,[^']+)'/))){u=m[1];break}}
+if(!u)return;
+/* the logo breaks into pieces and joins back, with sound */
+var N=5,P=[],x,y,polys='',defs='',k=0;
+for(y=0;y<=N;y++){P[y]=[];for(x=0;x<=N;x++)P[y][x]=[x*200+(x>0&&x<N?Math.random()*90-45:0),y*200+(y>0&&y<N?Math.random()*90-45:0)]}
+function tri(a,b,c){var id='unSh'+(k++);defs+='<clipPath id="'+id+'"><polygon points="'+a+' '+b+' '+c+'"/></clipPath>';
+ var cx=(a[0]+b[0]+c[0])/3,cy=(a[1]+b[1]+c[1])/3;
+ polys+='<g class="pc" data-x="'+cx+'" data-y="'+cy+'" style="transform-origin:'+cx+'px '+cy+'px"><image href="'+u+'" width="1000" height="1000" clip-path="url(#'+id+')"/></g>'}
+for(y=0;y<N;y++)for(x=0;x<N;x++){tri(P[y][x],P[y][x+1],P[y+1][x+1]);tri(P[y][x],P[y+1][x+1],P[y+1][x])}
+var c=document.createElement('style');c.textContent='#unHands{position:fixed;inset:0;z-index:2147483647;background:#030a1f;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;transition:opacity .35s}#unHands svg{width:min(76vw,320px);height:auto;overflow:visible}#unHands b{color:#fff;font-size:1.8rem}';
+document.head.appendChild(c);
+var d=document.createElement('div');d.id='unHands';
+d.innerHTML='<svg viewBox="0 0 1000 1000" aria-hidden="true"><defs>'+defs+'</defs>'+polys+'<image class="all" href="'+u+'" width="1000" height="1000" style="opacity:0"/></svg><b>உங்கள் நண்பன்</b>';
+document.body.appendChild(d);
+var A=null,T=[],done=false,still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+function tone(f,at,len,vol,type){var o=A.createOscillator(),g=A.createGain(),t=A.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(A.destination);o.start(t);o.stop(t+len)}
+function sound(){
+ var b=A.createBuffer(1,A.sampleRate*.6,A.sampleRate),a=b.getChannelData(0),i;for(i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,3);
+ var n=A.createBufferSource(),h=A.createBiquadFilter(),g=A.createGain();n.buffer=b;h.type='highpass';h.frequency.value=1800;g.gain.value=.45;n.connect(h);h.connect(g);g.connect(A.destination);n.start(A.currentTime);
+ for(i=0;i<9;i++)tone(2200+Math.random()*3500,Math.random()*.4,.2,.07,'triangle');
+ [262,294,330,392,440,523,587,659,784,880].forEach(function(f,j){tone(f,1.3+j*.45,.8,.09,'sine')});
+ [523,659,784,1047].forEach(function(f){tone(f,6.1,1.8,.14,'sine')})}
+/* starts broken; the pieces slowly join into the logo */
+function move(){
+ if(still){d.querySelector('.all').style.opacity=1;return}
+ [].forEach.call(d.querySelectorAll('.pc'),function(e){var dx=e.getAttribute('data-x')-500,dy=e.getAttribute('data-y')-500,r=Math.random()*360-180,f=.8+Math.random()*.9,
+  out='translate('+dx*f+'px,'+dy*f+'px) rotate('+r+'deg) scale(.85)';
+  e.animate([{transform:'scale(.2)',opacity:0},{transform:out,opacity:1,offset:.15,easing:'cubic-bezier(.45,0,.25,1)'},{transform:'none',opacity:1,offset:.95},{transform:'none',opacity:1}],{duration:6400,fill:'both'})});
+ var o={duration:8000,fill:'both'};
+ d.querySelector('.all').animate([{opacity:0},{opacity:0,offset:.76},{opacity:1,offset:.8},{opacity:1}],o);
+ d.querySelector('svg').animate([{filter:'none'},{filter:'none',offset:.75},{filter:'drop-shadow(0 0 40px #ffd43b) brightness(1.5)',offset:.81},{filter:'drop-shadow(0 0 14px #f2a900)',offset:.9},{filter:'drop-shadow(0 0 14px #f2a900)'}],o);
+ d.querySelector('b').animate([{opacity:0,transform:'translateY(20px)'},{opacity:0,transform:'translateY(20px)',offset:.77},{opacity:1,transform:'none',offset:.88},{opacity:1}],o)}
+function off(){if(done)return;done=true;d.style.opacity='0';d.style.pointerEvents='none';setTimeout(function(){d.remove();c.remove();if(A)A.close()},380)}
+function play(){T.forEach(clearTimeout);d.querySelectorAll('*').forEach(function(e){e.getAnimations().forEach(function(a){a.cancel()})});move();if(A&&A.state==='running')sound();T=[setTimeout(off,8200)]}
+try{A=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+d.onclick=off;
+play();
+})();</script>
 <script>requestAnimationFrame(function(){setTimeout(unBootOff,50)});setTimeout(unBootOff,300)</script>
 <script id="un-quick-add">
 (function(){
@@ -7822,7 +7876,7 @@ new MutationObserver(hint).observe(document.getElementById('app'),{childList:tru
 var HOUR=3600000,GOAL=3000,STEP=250,W={};
 function load(){try{W=JSON.parse(localStorage.getItem('water')||'{}')||{}}catch(e){}
  var n=new Date(),day=n.toDateString();
- if(W.day!==day){var six=new Date(n);six.setHours(6,0,0,0);W.day=day;W.ml=0;W.lock=0;W.off=false;W.next=n<six?+six:+n;save()}
+ if(W.day!==day){var six=new Date(n);six.setHours(6,0,0,0);W.day=day;W.ml=0;W.lock=0;W.off=!!W.off;W.next=n<six?+six:+n;save()}
  W.ml=Math.min(GOAL,+W.ml||0)}
 function save(){try{localStorage.setItem('water',JSON.stringify(W))}catch(e){}}
 /* the name saved in Profile; ALL CAPS is changed to Abc so the voice reads it as a word, not letter by letter */
@@ -7865,7 +7919,8 @@ function ics(){
 }
 /* alarm times for the APK: rest of today, then 6 AM to 8 PM for a week */
 window.unWaterTimes=function(){load();var o=[],n=new Date(),now=Date.now(),today=n.toDateString(),t,i,h;
- if(!W.off&&W.ml<GOAL)for(t=W.next;new Date(t).toDateString()===today&&new Date(t).getHours()<21;t+=HOUR)if(t>now&&new Date(t).getHours()>=6)o.push(t);
+ if(W.off)return o;
+ if(W.ml<GOAL)for(t=W.next;new Date(t).toDateString()===today&&new Date(t).getHours()<21;t+=HOUR)if(t>now&&new Date(t).getHours()>=6)o.push(t);
  for(i=1;i<7;i++)for(h=6;h<21;h++)o.push(new Date(n.getFullYear(),n.getMonth(),n.getDate()+i,h).getTime());
  return o};
 window.unWater=function(){load();
