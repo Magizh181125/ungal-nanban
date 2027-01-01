@@ -1131,7 +1131,9 @@ jobs:
               }
           }
           EOF
-
+      - name: Stop auto open on reminder
+        working-directory: ${{ runner.temp }}/app
+        run: sed -i '/setFullScreenIntent(open, true)/d' android/app/src/main/java/com/ungalnanban/app/NanbanAlarm.java
       - name: Set version
         working-directory: ${{ runner.temp }}/app/android
         run: |
