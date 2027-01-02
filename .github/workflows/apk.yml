@@ -801,6 +801,7 @@ jobs:
               @Override
               protected void onNewIntent(Intent i) {
                   super.onNewIntent(i);
+                  setIntent(i);
                   lockScreenCall(i);
               }
 
@@ -910,6 +911,7 @@ jobs:
               @Override
               protected void onNewIntent(Intent i) {
                   super.onNewIntent(i);
+                  setIntent(i);
                   show(i);
               }
 
@@ -951,7 +953,8 @@ jobs:
                       NanbanPush.answerWith(action);
                       getSystemService(NotificationManager.class).cancel(1);
                       startActivity(new Intent(this, MainActivity.class).putExtra("call", true)
-                              .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_NEW_TASK));
+                              .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP
+                                      | Intent.FLAG_ACTIVITY_NEW_TASK));
                       finish();
                   });
               }
@@ -1272,6 +1275,55 @@ jobs:
               }
           }
           EOF
+      - name: Loud family alert (rings in silent mode)
+        working-directory: ${{ runner.temp }}/app
+        run: |
+          cat > ../patch-loud.py <<'PY'
+          P = "android/app/src/main/java/com/ungalnanban/app/NanbanMessaging.java"
+          s = open(P, encoding="utf-8").read()
+          def put(old, new):
+              global s
+              if s.count(old) != 1:
+                  raise SystemExit("NanbanMessaging changed, not found once: " + old)
+              s = s.replace(old, new)
+          put("private void announce(final String text) {", """private boolean loud;
+
+          private void alarmRing(String title) {
+              NotificationManager m = getSystemService(NotificationManager.class);
+              if (android.os.Build.VERSION.SDK_INT >= 26) {
+                  android.app.NotificationChannel ch = new android.app.NotificationChannel("family_alert", "Family alert", NotificationManager.IMPORTANCE_HIGH);
+                  ch.setSound(android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM),
+                          new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ALARM).build());
+                  ch.enableVibration(true);
+                  m.createNotificationChannel(ch);
+              }
+              PendingIntent open = PendingIntent.getActivity(this, 2,
+                      new Intent(this, NanbanCall.class).putExtra("name", title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                      PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+              Notification n = new NotificationCompat.Builder(this, "family_alert")
+                      .setSmallIcon(android.R.drawable.sym_call_incoming)
+                      .setContentTitle(title)
+                      .setContentIntent(open)
+                      .setFullScreenIntent(open, true)
+                      .setCategory(NotificationCompat.CATEGORY_ALARM)
+                      .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                      .setPriority(NotificationCompat.PRIORITY_MAX)
+                      .setSound(android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM), android.media.AudioManager.STREAM_ALARM)
+                      .setTimeoutAfter(45000)
+                      .setAutoCancel(true)
+                      .build();
+              n.flags |= Notification.FLAG_INSISTENT;
+              m.notify(1, n);
+          }
+
+          private void announce(final String text) {""")
+          put('String from = d.get("name");', 'String from = d.get("name");\n        loud = "1".equals(d.get("urgent"));\n        if (loud && "call".equals(d.get("type"))) { alarmRing(from); return; }')
+          put("if (audio.getRingerMode() != android.media.AudioManager.RINGER_MODE_NORMAL) return;", "if (!loud && audio.getRingerMode() != android.media.AudioManager.RINGER_MODE_NORMAL) return;")
+          put('tts[0].setLanguage(java.util.Locale.forLanguageTag("ta-IN"));', 'tts[0].setLanguage(java.util.Locale.forLanguageTag("ta-IN"));\n            if (loud) tts[0].setAudioAttributes(new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ALARM).build());')
+          open(P, "w", encoding="utf-8").write(s)
+          PY
+          python3 ../patch-loud.py
+
       - name: Set version
         working-directory: ${{ runner.temp }}/app/android
         run: |
