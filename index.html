@@ -2331,7 +2331,7 @@ return '<div class="sqr" style="border-top:1px solid #c8d8f2;padding-top:8px;mar
 /* large room drawing: length across, width down, to scale */
 function sqPic(l,w){var fi=function(x){var t=Math.round(x*12);return Math.floor(t/12)+"'"+(t%12?' '+t%12+'"':'')};
 var k=Math.min(300/l,400/w),W=l*k,H=w*k,x=(360-W)/2+18,y=46,t=function(px,py,v,r){return '<text x="'+px+'" y="'+py+'" text-anchor="middle" font-size="24" font-weight="700" fill="currentColor"'+(r?' transform="rotate(-90 '+px+' '+py+')"':'')+'>'+v+'</text>'};
-return '<svg viewBox="0 0 396 '+(H+70)+'" width="100%" style="display:block;margin:6px 0" role="img" aria-label="Room plan"><rect x="'+x+'" y="'+y+'" width="'+W+'" height="'+H+'" fill="#0a50a4" fill-opacity=".15" stroke="#0a50a4" stroke-width="4"/>'+t(x+W/2,30,fi(l))+t(x-12,y+H/2,fi(w),1)+(W>130&&H>60?t(x+W/2,y+H/2+8,(l*w).toFixed(2)+' sq ft'):'')+'</svg>'}
+return '<svg viewBox="0 0 396 '+(H+70)+'" width="100%" style="display:block;margin:6px auto;max-width:115mm" role="img" aria-label="Room plan"><rect x="'+x+'" y="'+y+'" width="'+W+'" height="'+H+'" fill="#0a50a4" fill-opacity=".15" stroke="#0a50a4" stroke-width="4"/>'+t(x+W/2,30,fi(l))+t(x-12,y+H/2,fi(w),1)+(W>130&&H>60?t(x+W/2,y+H/2+8,(l*w).toFixed(2)+' sq ft'):'')+'</svg>'}
 function sqAdd(){G2('sqRooms').insertAdjacentHTML('beforeend',sqRoom())}
 function sqRemove(){var r=document.querySelectorAll('#sqRooms .sqr');if(r.length>1){r[r.length-1].remove();sqCalc()}}
 function squareV(){var I=function(id,t,v){return '<label>'+t+'<input id="'+id+'" type="number" min="0" step="any" inputmode="decimal" value="'+(v||'')+'" oninput="sqCalc()" style="width:100%;box-sizing:border-box"></label>'},B=function(fn,t){return '<button type="button" class="sqb" onclick="'+fn+'()">'+t+'</button>'};
@@ -5927,6 +5927,7 @@ row('அழைப்பு ON',c.on,null,function(v){c.on=v?1:0;beep()});
 if(window.unPower){row('⚡ மின்தடை அறிவிப்பு',unPower.on(),null,function(v){unPower.set(v)});
 o.append(el('button','📍 மின்தடை – என் பகுதி','',function(){unPower.pick()}))}
 row('🧓 "நான் நலம்" பொத்தான் (பெற்றோர் போனில்)',c.ok,c.okBy||'10:00',function(v,t){if(v!==null)c.ok=v?1:0;if(t)c.okBy=t;setTimeout(function(){okSync();okBtn()},0)});
+row('🔥 இரவு 9 மணி கேஸ் call (அணைத்தீர்களா?)',localStorage.getItem('un_gas_opt')!=='0',null,function(v){localStorage.setItem('un_gas_opt',v?'1':'0')});
 row('👀 "நான் நலம்" வராவிட்டால் சொல் (பிள்ளைகள் போனில்)',c.kan,c.okBy||'10:00',function(v,t){if(v!==null)c.kan=v?1:0;if(t)c.okBy=t;setTimeout(okSync,0)});
 c.l.forEach(function(r){row(SAY[r[1]][0],r[2],r[0],function(v,t){if(v!==null)r[2]=v?1:0;if(t)r[0]=t})});
 var lb=el('label'),sel=el('select');sel.style.cssText='width:100%;font-size:18px;padding:10px;border-radius:8px;border:0;background:#fff;color:#111';
@@ -6894,9 +6895,9 @@ if(!enabled()){old&&old.remove();return}
 var row=document.getElementById('gasRow');if(!row){row=document.createElement('div');row.id='gasRow';row.style.cssText='display:flex;gap:10px;margin:10px 0';h.after(row)}
 if(ok&&ok.parentNode!==row){row.prepend(ok);ok.style.cssText='flex:1;margin:0;padding:16px 8px;font-size:1.05rem'}
 if(!old){var b=document.createElement('div');b.setAttribute('role','button');b.id='gasS';b.style.cssText='flex:1;padding:16px 8px;font-weight:700;text-align:center;border-radius:999px;cursor:pointer';b.onclick=confirmOff;row.append(b)}paintBtn()}
-function tick(){paintBtn();if(due())alarm();var end=get(),left=end-Date.now();if(end&&left<=0)alarm();
+function tick(){paintBtn();if(due())alarm();var end=0,left=0;
 var el=document.getElementById('gasT');if(el){var s=Math.max(0,Math.ceil(left/1000));var txt=end?'⏳ '+Math.floor(s/60)+':'+('0'+s%60).slice(-2):'அலாரம் இல்லை';if(el.textContent!==txt)el.textContent=txt}}
-function mount(){var a=document.getElementById('app');if(!a||document.getElementById('gasC')||a.textContent.indexOf('Indane')<0)return;
+function mount(){return;/* timer card removed */var a=document.getElementById('app');if(!a||document.getElementById('gasC')||a.textContent.indexOf('Indane')<0)return;
 var c=document.createElement('div');c.id='gasC';c.style.cssText='border:1.5px solid;border-radius:16px;padding:14px;margin:12px 16px;text-align:center';
 c.innerHTML='<b>⏰ கேஸ் அடுப்பு அலாரம்</b><div id="gasT" style="font-size:2rem;margin:8px"></div><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">'+[5,10,15,20,30,45].map(function(m){return '<button data-m="'+m+'" style="padding:10px 14px">'+m+' நிமிடம்</button>'}).join('')+'<button data-m="0" style="padding:10px 14px">✖ நிறுத்து</button></div><small>அலாரம் அடிக்க app திறந்தே இருக்க வேண்டும்</small>';
 c.onclick=function(e){var b=e.target.closest('button');if(!b)return;var m=+b.dataset.m;m?start(m):stop()};
@@ -7079,6 +7080,18 @@ html body .lgf .unH .halo{inset:-11px;background:conic-gradient(#8a5a00,#ffd45a,
 @keyframes unBoom{0%{transform:scale(0);opacity:0}10%{opacity:1}55%{transform:scale(1);opacity:1}80%,100%{transform:scale(1.25);opacity:0}}
 @media(prefers-reduced-motion:reduce){.unH .fw,.unH .lids{display:none}}
 </style>
+<style id="un-onepage">@media print{html body .land-report{zoom:.76!important}html body .land-report .survey-drawing svg,html body .land-report svg{height:auto!important;max-height:80mm!important;width:100%!important}html body #sqOut svg,html body .un-sqd svg{height:auto!important;max-height:145mm!important;width:100%!important;max-width:115mm!important;margin-left:auto!important;margin-right:auto!important}html body #sqOut,html body #sqOut div,html body .un-sqd{break-inside:auto!important;page-break-before:auto!important;min-height:0!important}}</style>
+<script id="un-festival">(function(){
+/* MM-DD: every year */
+var F={'01-01':['🎉','புத்தாண்டு'],'01-26':['🇮🇳','குடியரசு தினம்'],'04-14':['🌼','தமிழ்ப் புத்தாண்டு'],'05-01':['🛠️','உழைப்பாளர் தினம்'],'08-15':['🇮🇳','சுதந்திர தினம்'],'10-02':['🕊️','காந்தி ஜெயந்தி'],'12-25':['🎄','கிறிஸ்துமஸ்']};
+/* dates that move: Tamil Nadu 2027 list */
+var Y={'2027-01-14':['🔥','போகி'],'2027-01-15':['🍚🌾','பொங்கல்'],'2027-01-16':['📜','திருவள்ளுவர் தினம்'],'2027-01-17':['🐂','உழவர் திருநாள்'],'2027-01-22':['🦚','தைப்பூசம்'],'2027-03-10':['🌙','ரம்ஜான்'],'2027-03-26':['✝️','புனித வெள்ளி'],'2027-05-17':['🌙','பக்ரீத்'],'2027-08-25':['🦚','கிருஷ்ண ஜெயந்தி'],'2027-09-04':['🐘','விநாயகர் சதுர்த்தி'],'2027-10-08':['📚','ஆயுத பூஜை'],'2027-10-09':['🏹','விஜயதசமி'],'2027-10-28':['🪔🎆','தீபாவளி']};
+function p(n){return ('0'+n).slice(-2)}
+function add(){var h=document.querySelector('.lgf .unH');if(!h||h.querySelector('.un-fest'))return;var d=new Date(),md=p(d.getMonth()+1)+'-'+p(d.getDate()),f=Y[d.getFullYear()+'-'+md]||F[md];if(!f)return;
+if(getComputedStyle(h).position==='static')h.style.position='relative';
+['left','right'].forEach(function(side){var e=document.createElement('div');e.className='un-fest';e.style.cssText='position:absolute;'+side+':4px;top:52px;width:calc(50% - 76px);text-align:center;z-index:3;pointer-events:none;color:#fff';
+var i=document.createElement('div');i.style.fontSize='2.4rem';i.textContent=f[0];var t=document.createElement('div');t.style.cssText='font-weight:700;font-size:.8rem;color:#ffd76a';t.textContent=f[1];e.append(i,t);h.append(e)})}
+new MutationObserver(add).observe(document.documentElement,{childList:true,subtree:true});add()})();</script>
 </body>
 </html>
 
@@ -7101,20 +7114,20 @@ document.body.appendChild(d);
 var A=null,T=[],done=false,still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
 function tone(f,at,len,vol,type){var o=A.createOscillator(),g=A.createGain(),t=A.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(A.destination);o.start(t);o.stop(t+len)}
 function sound(){
- [523,659,784,1047].forEach(function(f,j){tone(f,.05+j*.14,.8,.07,'sine')});
- [523,659,784].forEach(function(f){tone(f,1.25,.6,.06,'sine')})}
+ [523,659,784,1047].forEach(function(f,j){tone(f,.02+j*.07,.4,.07,'sine')});
+ [523,659,784].forEach(function(f){tone(f,.55,.35,.06,'sine')})}
 /* starts broken; the pieces slowly join into the logo */
 function move(){
  if(still){d.querySelector('.all').style.opacity=1;return}
  [].forEach.call(d.querySelectorAll('.pc'),function(e){var dx=e.getAttribute('data-x')-500,dy=e.getAttribute('data-y')-500,r=Math.random()*360-180,f=.8+Math.random()*.9,
   out='translate('+dx*f+'px,'+dy*f+'px) rotate('+r+'deg) scale(.85)';
-  e.animate([{transform:'scale(.2)',opacity:0},{transform:out,opacity:1,offset:.15,easing:'cubic-bezier(.45,0,.25,1)'},{transform:'none',opacity:1,offset:.95},{transform:'none',opacity:1}],{duration:1300,fill:'both'})});
- var o={duration:1700,fill:'both'};
+  e.animate([{transform:'scale(.2)',opacity:0},{transform:out,opacity:1,offset:.15,easing:'cubic-bezier(.45,0,.25,1)'},{transform:'none',opacity:1,offset:.95},{transform:'none',opacity:1}],{duration:600,fill:'both'})});
+ var o={duration:800,fill:'both'};
  d.querySelector('.all').animate([{opacity:0},{opacity:0,offset:.76},{opacity:1,offset:.8},{opacity:1}],o);
  d.querySelector('svg').animate([{filter:'none'},{filter:'none',offset:.75},{filter:'drop-shadow(0 0 40px #ffd43b) brightness(1.5)',offset:.81},{filter:'drop-shadow(0 0 14px #f2a900)',offset:.9},{filter:'drop-shadow(0 0 14px #f2a900)'}],o);
  d.querySelector('b').animate([{opacity:0,transform:'translateY(20px)'},{opacity:0,transform:'translateY(20px)',offset:.77},{opacity:1,transform:'none',offset:.88},{opacity:1}],o)}
 function off(){if(done)return;done=true;d.style.opacity='0';d.style.pointerEvents='none';setTimeout(function(){d.remove();c.remove();if(A)A.close()},380)}
-function play(){T.forEach(clearTimeout);d.querySelectorAll('*').forEach(function(e){e.getAnimations().forEach(function(a){a.cancel()})});move();if(A&&A.state==='running')sound();T=[setTimeout(off,1900)]}
+function play(){T.forEach(clearTimeout);d.querySelectorAll('*').forEach(function(e){e.getAnimations().forEach(function(a){a.cancel()})});move();if(A&&A.state==='running')sound();T=[setTimeout(off,900)]}
 try{A=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
 d.onclick=off;
 play();
@@ -8077,6 +8090,7 @@ var PAGE=1060;
 function heads(root){[].forEach.call(root.querySelectorAll('table'),function(t){if(t.tHead)return;var r=t.rows[0];if(!r||t.rows.length<2||![].every.call(r.cells,function(c){return c.tagName==='TH'}))return;t.createTHead().appendChild(r)})}
 function zoomFor(el){var box=document.createElement('div');box.style.cssText='position:absolute;left:-9999px;top:0;width:734px;background:#fff';var c=el.cloneNode(true);c.removeAttribute('id');c.style.display='block';
  [].forEach.call(c.querySelectorAll('button,form,script,.noprint,header,.ft'),function(x){x.remove()});box.appendChild(c);document.body.appendChild(box);var h=box.scrollHeight;box.remove();return h>PAGE&&h<PAGE*1.4?Math.floor(PAGE/h*97)/100:1}
+CSS+='@media print{html body .land-report{zoom:.76!important}html body .land-report .survey-drawing svg,html body .land-report svg{height:auto!important;max-height:80mm!important;width:100%!important}html body #sqOut svg,html body .un-sqd svg{height:auto!important;max-height:145mm!important;width:100%!important;max-width:115mm!important;margin-left:auto!important;margin-right:auto!important}html body #sqOut,html body #sqOut div,html body .un-sqd{break-inside:auto!important;page-break-before:auto!important;min-height:0!important}}';
 window.unDocPrint2=function(w){try{var d=w.document,m=window.unWm?unWm():'',wm=m?'@media print{html::after,html.wm::after{content:"'+m.replace(/[\\"<]/g,'').replace(/\n/g,'\\a ')+'";white-space:pre;position:fixed;left:0;right:0;top:40%;text-align:center;font:800 48px sans-serif;color:#64748b;opacity:.25;transform:rotate(-30deg);z-index:2147483647;pointer-events:none;visibility:visible}}':'';
  if(d.querySelectorAll){heads(d.body);var z=zoomFor(d.body),st=d.createElement('style');st.textContent=CSS+wm+(z<1?'@media print{body{zoom:'+z+'}}':'');(d.head||d.body).appendChild(st)}
  else d.write('<style>'+CSS+wm+'</style>')}catch(e){console.warn(e)}
