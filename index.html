@@ -5842,7 +5842,7 @@ render();
   show();
 
   // ===== மற்ற எல்லா தகவலும் sync: users/{uid}/data/{key} = {v,t} =====
-  const NO = ["un_acc","un_user","un_last","un_lic","un_id","un_plan","un_trial","un_pin","un_locked_docs","un_fx","un_pics2","un_pos","un_exp"];
+  const NO = ["un_inst","un_acc","un_user","un_last","un_lic","un_id","un_plan","un_trial","un_pin","un_locked_docs","un_fx","un_pics2","un_pos","un_exp"];
   const ok = k => k.startsWith("un_") && !NO.includes(k) && !/^un_(exp_|expsync_|sync_|stash_|old_)/.test(k);
   const keys = () => Object.keys(localStorage).filter(ok);
   const enc = k => encodeURIComponent(k).replace(/\./g, "%2E");
@@ -7497,7 +7497,8 @@ var SAY={w:['💧 தண்ணீர்','தண்ணீர் குடிக�
 var DEF=[['07:00','w',1],['08:30','b',1],['09:00','t',0],['11:00','w',1],['13:00','l',1],['13:30','t',0],['15:00','w',1],['17:00','w',1],['19:00','w',1],['20:00','d',1],['20:30','t',0]];
 function get(){try{return JSON.parse(localStorage.getItem('un_call'))||{on:0,l:DEF}}catch(e){return{on:0,l:DEF}}}
 function put(c){try{localStorage.setItem('un_call',JSON.stringify(c))}catch(e){}}
-var ac,ring,miss;
+var ac,ring,miss,away=false,backAt=Date.now();
+document.addEventListener('visibilitychange',function(){if(!document.hidden)backAt=Date.now()});
 function jget(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function jput(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 var fired=jget('un_call_done',{}),snooze=jget('un_call_snooze',[]);
@@ -7512,8 +7513,8 @@ function pick(onYes,onNo){var r=el('div');r.style.cssText='display:flex;justify-
 [['📞','எடு','#1b8a3a',onYes],['✖','வேண்டாம்','#c0392b',onNo]].forEach(function(x){var w=el('div'),b=el('button',x[0],'',x[3]);b.type='button';b.setAttribute('aria-label',x[1]);
 b.style.cssText='width:84px;height:84px;min-height:84px;padding:0;border:0;border-radius:50%;font-size:34px;color:#fff;background:'+x[2];w.append(b,el('div',x[1]));r.append(w)});return r}
 window.unPick=pick;
-function stop(){clearInterval(ring);clearTimeout(miss);ring=0;hush();var o=document.getElementById('unNb');if(o)o.remove();window.speechSynthesis&&speechSynthesis.cancel()}
-function call(k,n,key){if(document.getElementById('unNb'))return;var o=el('div');o.id='unNb';o.append(el('div','📞 நண்பன் அழைக்கிறான்'),el('div',who()),el('h1',SAY[k][0]));
+function stop(){clearInterval(ring);clearTimeout(miss);ring=0;hush();var o=document.getElementById('unNb');if(o)o.remove();window.speechSynthesis&&speechSynthesis.cancel();if(o&&away){away=false;window.UNAlarm&&UNAlarm.leave&&UNAlarm.leave()}}
+function call(k,n,key){if(document.getElementById('unNb'))return;away=document.hidden||Date.now()-backAt<15000;var o=el('div');o.id='unNb';o.append(el('div','📞 நண்பன் அழைக்கிறான்'),el('div',who()),el('h1',SAY[k][0]));
 function later(){stop();if(n<2){snooze.push({at:Date.now()+600000,k:k,n:n+1,key:key});jput('un_call_snooze',snooze)}}
 miss=setTimeout(later,60000);
 var row=pick(function(){clearTimeout(miss);clearInterval(ring);hush();row.remove();speak(SAY[k][1]);o.append(el('div',SAY[k][1]),el('button','✅ சரி, ஆச்சு','go',function(){answered(k,key);stop()}),el('button','⏰ 10 நிமிஷம் கழிச்சு','',later),el('button','🔊 மறுபடி சொல்','',function(){speak(SAY[k][1])}))},function(){clearTimeout(miss);later()});
