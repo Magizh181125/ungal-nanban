@@ -503,14 +503,27 @@ jobs:
                   
                   private android.media.Ringtone tone;
 
+                  private boolean posted;
+
                   @JavascriptInterface
                   public synchronized void ring() {
+                      NotificationManager m = a.getSystemService(NotificationManager.class);
+                      if (!MainActivity.visible) {
+                          // Screen off or app in background: post the call notification so the screen wakes.
+                          if (!posted) new NanbanAlarm().ring(a, 5, "📞 நண்பன் அழைக்கிறான்");
+                          posted = true;
+                          return;
+                      }
+                      m.cancel(5);
+                      posted = false;
                       if (tone == null) tone = RingtoneManager.getRingtone(a, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE));
                       if (tone != null && !tone.isPlaying()) tone.play();
                   }
 
                   @JavascriptInterface
                   public synchronized void hush() {
+                      a.getSystemService(NotificationManager.class).cancel(5);
+                      posted = false;
                       if (tone != null) tone.stop();
                       tone = null;
                   }
