@@ -3183,7 +3183,7 @@ function remDone(id){var a=jg('un_rem');a=a.filter(function(x){if(x.i!==id)retur
 function remDel(id){if(!confirm(T3('நீக்கவா?','Delete?','हटाएँ?')))return;js('un_rem',jg('un_rem').filter(function(x){return x.i!==id}));render()}
 function remSet(n){G2('rn').value=n}
 NV.rem=function(){var a=jg('un_rem').sort(function(x,y){return x.d<y.d?-1:1});
-return '<div><button class="add" type="button" style="width:100%;margin-bottom:10px" onclick="unWater()">💧 '+T3('தண்ணீர் நினைவூட்டல்','Water reminder','पानी रिमाइंडर')+'</button>'+[T3('EB பில்','EB bill','बिजली बिल'),T3('கேஸ் புக்கிங்','Gas booking','गैस बुकिंग'),'EMI',T3('ரேஷன்','Ration','राशन'),T3('வாகன இன்சூரன்ஸ்','Vehicle Insurance','वाहन बीमा'),T3('PUC Renewal','PUC Renewal','PUC नवीनीकरण'),T3('Driving Licence Renewal','Driving Licence Renewal','ड्राइविंग लाइसेंस नवीनीकरण'),T3('வாகன சர்வீஸ்','Vehicle Service','वाहन सर्विस')].map(function(n){return '<button type="button" class="chp" onclick="remSet(\''+n+'\')">'+n+'</button>'}).join('')+'</div><form onsubmit="return remAdd()"><div onchange="remType()">'+s2('ry',[['o',T3('📝 மற்றவை','📝 Other','📝 अन्य')],['r',T3('📱 ரீசார்ஜ்','📱 Recharge','📱 रिचार्ज')],['b',T3('🎂 பிறந்தநாள்','🎂 Birthday','🎂 जन्मदिन')],['w',T3('💍 திருமண நாள்','💍 Wedding day','💍 सालगिरह')]],'')+'<div id="rbox" style="display:none">'+s2('rp',[['m',T3('மாதம் (அதே தேதி)','Monthly (same date)','हर महीने')],['28','28'],['56','56'],['84','84'],['365','365'],['c',T3('✏️ நானே போடுகிறேன்','✏️ Custom days','✏️ अपने दिन')]],'')+'<input id="rcd" type="number" min="1" max="3650" style="display:none" placeholder="'+T3('எத்தனை நாள் பிளான்?','Plan days','कितने दिन?')+'"><label for="rbf">'+T3('எத்தனை நாள் முன்னாடி நினைவூட்டணும்?','Remind how many days before?','कितने दिन पहले?')+'</label><input id="rbf" type="number" min="0" max="30" value="2" aria-label="days before" placeholder="'+T3('எத்தனை நாள் முன்னாடி?','Remind days before','कितने दिन पहले?')+'"><input id="ram" type="number" min="0" placeholder="'+T3('தொகை ₹ (விருப்பம்)','Amount ₹ (optional)','रकम ₹')+'"></div></div><p id="rhint" class="mu2"></p><input id="rph" type="tel" style="display:none" placeholder="'+T3('WhatsApp எண் (விருப்பம்)','WhatsApp number (optional)','WhatsApp नंबर')+'">'+inpX('rn','text',T3('எதை நினைவூட்ட வேண்டும்?','Remind me about','क्या याद दिलाएँ?'),'maxlength="60"')+inpX('rd','date',T3('தேதி','Date','तारीख'),'value="'+today()+'"')+inpX('rt','time',T3('நேரம்','Time','समय'),'value="09:00"')+
+return '<div>'+[T3('EB பில்','EB bill','बिजली बिल'),T3('கேஸ் புக்கிங்','Gas booking','गैस बुकिंग'),'EMI',T3('ரேஷன்','Ration','राशन'),T3('வாகன இன்சூரன்ஸ்','Vehicle Insurance','वाहन बीमा'),T3('PUC Renewal','PUC Renewal','PUC नवीनीकरण'),T3('Driving Licence Renewal','Driving Licence Renewal','ड्राइविंग लाइसेंस नवीनीकरण'),T3('வாகன சர்வீஸ்','Vehicle Service','वाहन सर्विस')].map(function(n){return '<button type="button" class="chp" onclick="remSet(\''+n+'\')">'+n+'</button>'}).join('')+'</div><form onsubmit="return remAdd()"><div onchange="remType()">'+s2('ry',[['o',T3('📝 மற்றவை','📝 Other','📝 अन्य')],['r',T3('📱 ரீசார்ஜ்','📱 Recharge','📱 रिचार्ज')],['b',T3('🎂 பிறந்தநாள்','🎂 Birthday','🎂 जन्मदिन')],['w',T3('💍 திருமண நாள்','💍 Wedding day','💍 सालगिरह')]],'')+'<div id="rbox" style="display:none">'+s2('rp',[['m',T3('மாதம் (அதே தேதி)','Monthly (same date)','हर महीने')],['28','28'],['56','56'],['84','84'],['365','365'],['c',T3('✏️ நானே போடுகிறேன்','✏️ Custom days','✏️ अपने दिन')]],'')+'<input id="rcd" type="number" min="1" max="3650" style="display:none" placeholder="'+T3('எத்தனை நாள் பிளான்?','Plan days','कितने दिन?')+'"><label for="rbf">'+T3('எத்தனை நாள் முன்னாடி நினைவூட்டணும்?','Remind how many days before?','कितने दिन पहले?')+'</label><input id="rbf" type="number" min="0" max="30" value="2" aria-label="days before" placeholder="'+T3('எத்தனை நாள் முன்னாடி?','Remind days before','कितने दिन पहले?')+'"><input id="ram" type="number" min="0" placeholder="'+T3('தொகை ₹ (விருப்பம்)','Amount ₹ (optional)','रकम ₹')+'"></div></div><p id="rhint" class="mu2"></p><input id="rph" type="tel" style="display:none" placeholder="'+T3('WhatsApp எண் (விருப்பம்)','WhatsApp number (optional)','WhatsApp नंबर')+'">'+inpX('rn','text',T3('எதை நினைவூட்ட வேண்டும்?','Remind me about','क्या याद दिलाएँ?'),'maxlength="60"')+inpX('rd','date',T3('தேதி','Date','तारीख'),'value="'+today()+'"')+inpX('rt','time',T3('நேரம்','Time','समय'),'value="09:00"')+
 '<div id="rrbox">'+s2('rr',[['',T3('ஒரு முறை','Once','एक बार')],['m',T3('மாதம்தோறும்','Monthly','हर महीने')],['y',T3('ஆண்டுதோறும்','Yearly','हर साल')]],'')+'</div>'+'<button class="add" type="submit">'+T3('சேர்','Add','जोड़ें')+'</button></form>'+
 a.map(function(x){return '<div class="row"><div class="m"><b>'+esc(x.n)+'</b><span>'+x.d+' ⏰ '+(x.t||'09:00')+(x.am?' · ₹'+esc(x.am):'')+(+x.r?' · '+x.r+' '+T3('நாள்','days','दिन'):'')+'</span><div>'+gcal(x.n,x.d,x.t||'09:00',+x.r?'FREQ=DAILY;INTERVAL='+x.r:x.r==='m'?'FREQ=MONTHLY':x.r==='y'?'FREQ=YEARLY':'')+'</div></div>'+btn('selfWa('+x.i+')',/^(🎂|💍)/.test(x.n)?'💬 '+T3('வாழ்த்து','Wish','बधाई'):'💬')+btn('remDone('+x.i+')','✅')+btn('remDel('+x.i+')','✕')+'</div>'}).join('')+
 '<p class="mu2">'+T3('ஆப் மூடியிருக்கும்போது அலாரம் வர, Calendar-ல் சேர்க்கவும்.','To be alerted while the app is closed, add it to your calendar.','ऐप बंद होने पर अलर्ट के लिए कैलेंडर में जोड़ें।')+'</p>'};
@@ -4315,10 +4315,17 @@ var stream=null,timer=null,run=0;
 function say(a,b){return T3(a,b,b)}
 function msg(t){var e=G2('qrResult');if(e)e.textContent=t}
 async function reader(){
- if('BarcodeDetector' in window){try{var f=await BarcodeDetector.getSupportedFormats();if(f.indexOf('qr_code')>=0){var d=new BarcodeDetector({formats:['qr_code']});return async function(src){var c=await d.detect(src);return c.length?c[0].rawValue:''}}}catch(e){}}
- if(!await loadScript('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js',function(){return !!window.jsQR}))return null;
- var cv=document.createElement('canvas'),x=cv.getContext('2d',{willReadFrequently:true});
- return async function(src){var w=src.videoWidth||src.width,h=src.videoHeight||src.height;if(!w)return '';var k=Math.min(1,1000/Math.max(w,h));cv.width=Math.round(w*k);cv.height=Math.round(h*k);x.drawImage(src,0,0,cv.width,cv.height);var r=jsQR(x.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height);return r?r.data:''}
+ var d=null,cv=document.createElement('canvas'),x=cv.getContext('2d',{willReadFrequently:true}),n=0;
+ if('BarcodeDetector' in window){try{var f=await BarcodeDetector.getSupportedFormats();if(f.indexOf('qr_code')>=0)d=new BarcodeDetector({formats:['qr_code']})}catch(e){}}
+ var js=await loadScript('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js',function(){return !!window.jsQR});
+ if(!d&&!js)return null;
+ return async function(src){
+  if(d){try{var c=await d.detect(src);if(c.length)return c[0].rawValue}catch(e){}}
+  var w=src.videoWidth||src.width,h=src.videoHeight||src.height;if(!w||!window.jsQR)return '';
+  /* every second frame: centre only, so a small or far QR gets more pixels */
+  var z=n++%2?.6:1,sw=w*z,sh=h*z,k=Math.min(1,1000/Math.max(sw,sh));cv.width=Math.round(sw*k);cv.height=Math.round(sh*k);
+  x.drawImage(src,(w-sw)/2,(h-sh)/2,sw,sh,0,0,cv.width,cv.height);
+  var r=jsQR(x.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height);return r?r.data:''}
 }
 window.qrStop=function(){run++;clearTimeout(timer);if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}var v=G2('qrVideo');if(v){v.srcObject=null;v.style.display='none'}var b=G2('qrStopBtn');if(b)b.remove()};
 window.qrStart=async function(){
@@ -4326,9 +4333,10 @@ window.qrStart=async function(){
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg(say('Camera-க்கு HTTPS இணையதளம் தேவை.','Camera needs an HTTPS page.'));return}
  var read=await reader();if(!read){msg(say('Scanner ஏற்ற internet தேவை.','Internet needed to load the scanner.'));return}
  try{
-  var s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});
+  var s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
   if(me!==run){s.getTracks().forEach(function(t){t.stop()});return}
   stream=s;video.muted=true;video.srcObject=s;video.style.display='block';await video.play();
+  try{s.getVideoTracks()[0].applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(function(){})}catch(e){}
   var b=document.createElement('button');b.id='qrStopBtn';b.type='button';b.className='add';b.textContent=say('Camera நிறுத்து','Stop camera');b.onclick=qrStop;video.after(b);
   (async function tick(){if(me!==run)return;if(!video.isConnected){qrStop();return}var t='';try{t=await read(video)}catch(e){}if(me!==run)return;if(t){qrStop();qrResultShow(t);return}timer=setTimeout(tick,300)})();
  }catch(e){qrStop();msg(say('Camera திறக்க முடியவில்லை. Camera permission Allow செய்யுங்கள்.','Could not open camera. Allow camera permission.'))}
@@ -5952,22 +5960,6 @@ window.unFn=function(k,d){
 };
 var base=window.render;
 window.render=render=function(){base.apply(this,arguments);};
-render();
-})();
-</script>
-<script id="un-dg-bottom">
-(function(){
-function move(){
- var a=document.getElementById('app');if(view!=='bill'&&view!=='res')return;
- var g=a.querySelector('.dg[data-k]');if(!g)return;
- var h=g.previousElementSibling,ft=a.querySelector(':scope>.ft');
- if(ft&&g.nextElementSibling===ft)return;
- if(!ft&&a.lastElementChild===g)return;
- if(h&&h.tagName==='H2')a.insertBefore(h,ft);
- a.insertBefore(g,ft);
-}
-var base=window.render;
-window.render=render=function(){base.apply(this,arguments);move();setTimeout(move,200)};
 render();
 })();
 </script>
@@ -8737,6 +8729,286 @@ if(getComputedStyle(h).position==='static')h.style.position='relative';
 ['left','right'].forEach(function(side){var e=document.createElement('div');e.className='un-fest';e.style.cssText='position:absolute;'+side+':4px;top:52px;width:calc(50% - 76px);text-align:center;z-index:3;pointer-events:none;color:#fff';
 var i=document.createElement('div');i.style.fontSize='2.4rem';i.textContent=f[0];var t=document.createElement('div');t.style.cssText='font-weight:700;font-size:.8rem;color:#ffd76a';t.textContent=f[1];e.append(i,t);h.append(e)})}
 new MutationObserver(add).observe(document.documentElement,{childList:true,subtree:true});add()})();</script>
+<script id="un-ats">(function(){
+var v0=resV;
+resV=function(u){return v0(u)+'<button type="button" class="add" style="width:100%;margin-top:8px" onclick="unAtsPdf()">📄 ATS Resume PDF (English)</button>'};
+window.unAtsPdf=async function(){
+ if(!RS.n){toast('Name நிரப்புங்கள்');return}
+ var all=[RS.n,RS.ti,RS.p,RS.e,RS.pl,RS.o,RS.x,RS.d,RS.pr,RS.s,RS.ce,RS.st,RS.lg].join(' ');
+ if(/[\u0900-\u0DFF]/.test(all)){toast('ATS PDF-க்கு விவரங்களை English-ல் type செய்யுங்கள்');return}
+ if(!await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',function(){return !!window.jspdf})){toast('Internet தேவை');return}
+ var p=new jspdf.jsPDF({unit:'pt',format:'a4'}),y=56;
+ function put(t,size,bold){p.setFont('helvetica',bold?'bold':'normal');p.setFontSize(size);
+  p.splitTextToSize(String(t).replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/•/g,'-').replace(/₹/g,'Rs.'),499).forEach(function(l){if(y>790){p.addPage();y=56}p.text(l,48,y);y+=size*1.4})}
+ put(RS.n,18,true);if(RS.ti)put(RS.ti,12);put([RS.p,RS.e,RS.pl].filter(Boolean).join(' | '),10);
+ [['SUMMARY',RS.o],['SKILLS',RS.s],['EXPERIENCE',RS.x],['PROJECTS',RS.pr],['EDUCATION',RS.d],['CERTIFICATIONS',RS.ce],['STRENGTHS',RS.st],['LANGUAGES',RS.lg]].forEach(function(s){if(String(s[1]).trim()){y+=10;put(s[0],12,true);put(s[1],10.5)}});
+ outUI('ro',p.output('blob'),'ATS-resume.pdf')};
+})();
+</script>
+<script id="un-examples">(function(){
+/* job | 2 summary | 3 skills | 3 experience | 2 strengths */
+var D=[
+['Electrician','Electrician skilled in safe wiring and fault finding.|Hardworking electrician who follows safety rules on every job.','House and industrial wiring|Motor and panel maintenance|Fault finding with multimeter','Installed and repaired wiring, switches and lights.|Carried out routine maintenance of motors and panels.|Traced electrical faults and fixed them safely.','Safety minded|Quick problem solving'],
+['Electrical Engineer','Electrical engineer with a focus on safe and reliable systems.|Engineer who can plan, install and maintain electrical work.','Load calculation|AutoCAD Electrical|Testing and commissioning','Prepared load calculations and single line diagrams.|Supervised installation work at site.|Tested equipment and recorded the results.','Analytical thinking|Team leadership'],
+['Driver','Careful driver with good route knowledge.|Punctual driver who keeps the vehicle clean and maintained.','Safe and defensive driving|GPS and route planning|Basic vehicle checks','Delivered goods and passengers on time.|Checked oil, tyres and brakes before trips.|Maintained trip and fuel records.','Punctual|Calm in traffic'],
+['Sales','Friendly sales person who listens to customers.|Energetic sales executive who enjoys meeting people.','Customer handling|Product explanation|Billing and UPI payments','Helped customers choose suitable products.|Handled billing and daily cash count.|Arranged displays and checked stock.','Good communication|Patient'],
+['Office Assistant','Organised office assistant who completes work on time.|Reliable assistant with good record keeping habits.','MS Word and Excel|Filing and record keeping|Email and phone handling','Maintained office files and registers.|Prepared letters and simple reports.|Received visitors and answered calls.','Well organised|Trustworthy'],
+['Computer Operator','Computer operator with accurate typing skills.|Detail focused data entry operator.','English and Tamil typing|Data entry|Printing and scanning','Entered and checked daily data.|Prepared bills and Excel sheets.|Kept backup copies of important files.','Attention to detail|Fast learner'],
+['Teacher','Patient teacher who explains lessons simply.|Caring teacher who encourages every student.','Lesson planning|Classroom management|Parent communication','Taught daily lessons and gave homework.|Prepared tests and corrected answer sheets.|Helped slow learners with extra classes.','Patience|Clear explanation'],
+['Mechanic','Mechanic who finds faults and repairs them properly.|Hands-on mechanic with care for quality work.','Engine and brake repair|Preventive maintenance|Use of workshop tools','Serviced vehicles and machines regularly.|Replaced worn parts after inspection.|Explained repair needs to customers.','Practical skill|Honest'],
+['Accountant','Accountant who keeps clear and accurate records.|Commerce graduate interested in accounts and tax work.','Tally|GST filing basics|Bank reconciliation','Recorded daily income and expenses.|Prepared invoices and payment follow ups.|Matched bank statements with account books.','Accuracy|Responsible'],
+['Fresher','Fresher eager to learn and grow with the company.|Motivated graduate ready to take up responsibility.','Basic computer knowledge|Communication in Tamil and English|Teamwork','Completed a college project as part of a team.|Attended training and workshops.|Helped organise college events.','Positive attitude|Adaptable']];
+var K=[['o','Summary','\n'],['s','Skills',', '],['x','Experience','\n'],['st','Strengths','\n']];
+function e(t,text,fn){var x=document.createElement(t);x.textContent=text;if(fn){x.type='button';x.className='add';x.onclick=fn;x.style.cssText='width:100%;margin-top:8px;text-align:left'}return x}
+window.unExamples=function(){
+ var o=e('div','');o.style.cssText='position:fixed;inset:0;z-index:200000;background:#fff;color:#111;overflow:auto;padding:16px';
+ function home(){o.textContent='';o.append(e('button','✕ மூடு',function(){o.remove();go('res')}),e('h3','உங்கள் வேலை?'));D.forEach(function(r){o.append(e('button',r[0],function(){list(r)}))})}
+ function list(r){o.textContent='';o.append(e('button','← பின்',home),e('p','தொட்டால் சேரும். உங்களுக்கு உண்மையானதை மட்டும் தேர்ந்தெடுங்கள்.'));
+  K.forEach(function(k,i){o.append(e('h3',k[1]));r[i+1].split('|').forEach(function(t){o.append(e('button',t,function(){var v=String(RS[k[0]]||'');if(v.indexOf(t)<0)resSet(k[0],v?v+k[2]+t:t);this.textContent='✅ '+t}))})})}
+ home();document.body.append(o)};
+var v0=resV;resV=function(u){return '<button type="button" class="add" style="width:100%;margin-bottom:8px" onclick="unExamples()">💡 100 Resume Examples</button>'+v0(u)};
+})();
+</script>
+<style id="un-pro5">html body .rs.rs.rs[data-d]{background:#fff!important;color:#1f2937!important;border:1px solid #d1d5db!important;border-radius:4px!important;box-shadow:none!important}html body .rs.rs.rs[data-d] :is(p,td,li,.chp){color:#1f2937!important}html body .rs.rs.rs[data-d] .rhd{background:#fff!important;border-radius:0!important;border-bottom:3px solid var(--ac)!important}html body .rs.rs.rs[data-d] .rhd *{color:var(--ac)!important}html body .rs.rs.rs[data-d] h3{color:var(--ac)!important;background:none!important;border-bottom:1px solid var(--ac)!important}html body .rs[data-d="0"]{--ac:#111827}html body .rs[data-d="1"]{--ac:#1e3a5f}html body .rs[data-d="2"]{--ac:#0f5e59}html body .rs[data-d="3"]{--ac:#6b1f2a}html body .rs[data-d="4"]{--ac:#374151}html body .rs.rs.rs[data-d="4"] .rhd{background:#f3f4f6!important}</style>
+<script id="un-more">(function(){
+unSets.res=['Sidebar','Centred','Right column','Timeline','Swiss'];
+if(unResumeDesign>4)unResumeDesign=0;
+var p0=unPickDesign;unPickDesign=function(k){var h=p0(k);return k==='res'?h.replace(/<h2>.*?<\/h2>/,'<h2>'+T3('5 வடிவமைப்புகள்','5 designs','5 डिज़ाइन')+'</h2>'):h};
+var X={d:['Education',['SSLC (10th), School name, Year','HSC (12th), School name, Year','ITI (Trade), Institute name, Year','Diploma (Branch), College name, Year','B.E. / Degree (Branch), College name, Year']],
+pr:['Projects',['College project: Title - my role and result','Wiring / site work: Place - work done','Mini project: Title - tools used']],
+ce:['Certificates',['Computer course, Institute, Year','Safety training, Organisation, Year','Driving licence (type), Year']]};
+var Q=[['What is your weakness?',['I take extra time to check my work. I now set a time limit.','I am nervous speaking to a group. I practise by speaking in small meetings.','I find it hard to say no. I now list my tasks and agree on priority.']],
+['Why should we hire you?',['I have the basic skills for this job and I learn quickly.','I am punctual, honest and ready to take responsibility.','My training matches this work, and I want to grow with your company.']]];
+function e(t,text,fn){var x=document.createElement(t);x.textContent=text;if(fn){x.type='button';x.className='add';x.onclick=fn;x.style.cssText='width:100%;margin-top:8px;text-align:left'}return x}
+window.unMore=function(){
+ var o=e('div','');o.style.cssText='position:fixed;inset:0;z-index:200000;background:#fff;color:#111;overflow:auto;padding:16px';
+ o.append(e('button','✕ மூடு',function(){o.remove();go('res')}),e('p','மாதிரி மட்டுமே. உண்மையான பெயர், வருடம் போட்டு மாற்றுங்கள்.'));
+ Object.keys(X).forEach(function(k){o.append(e('h3',X[k][0]));X[k][1].forEach(function(t){o.append(e('button',t,function(){var v=String(RS[k]||'');if(v.indexOf(t)<0)resSet(k,v?v+'\n'+t:t);this.textContent='✅ '+t}))})});
+ o.append(e('h2','Interview தயாரிப்பு'));Q.forEach(function(q){o.append(e('h3',q[0]));q[1].forEach(function(t){o.append(e('p','• '+t))})});
+ o.append(e('h2','Cover letter'));var a=document.createElement('textarea');a.rows=12;a.style.cssText='width:100%;box-sizing:border-box';
+ a.value='Dear Sir / Madam,\n\nI wish to apply for the post of '+(RS.ti||'[job title]')+' in your company.'+(RS.s?' My skills include '+RS.s+'.':'')+'\n\nMy resume is attached. I would be glad to attend an interview.\n\nThank you.\n\nYours faithfully,\n'+(RS.n||'[name]')+(RS.p?'\n'+RS.p:'');
+ o.append(a,e('button','📋 Copy',function(){a.select();document.execCommand('copy');this.textContent='✅ Copy ஆனது'}));document.body.append(o)};
+var v0=resV;resV=function(u){return '<button type="button" class="add" style="width:100%;margin-bottom:8px" onclick="unMore()">🎓 Education, Interview, Cover letter</button>'+v0(u)};
+})();
+</script>
+<script id="un-dgbtn">(function(){
+var p=unPickDesign;
+unPickDesign=function(k){return '<button type="button" class="add noprint" style="width:100%;margin:8px 0" onclick="var d=this.nextElementSibling;d.hidden=!d.hidden">🎨 '+T3('டிசைன்','Design','डिज़ाइन')+'</button><div class="un-dgbox" hidden>'+p(k)+'</div>'};
+var c=unChoose;
+unChoose=function(k,i){var g=document.querySelector('.dg[data-k="'+k+'"]'),b=g&&g.closest('.un-dgbox');if(b)b.hidden=true;c(k,i)};
+})();</script>
+<script id="un-walk">(function(){
+function walls(p,rs){
+ var W=[],D=[],i,j,e=.05;
+ rs.forEach(function(r){W.push([0,r.y,r.x,r.x+r.w],[0,r.y+r.h,r.x,r.x+r.w],[1,r.x,r.y,r.y+r.h],[1,r.x+r.w,r.y,r.y+r.h])});
+ function door(o,c,a,b){if(b-a<2.5)return;var m=(a+b)/2,h=Math.min(1.75,(b-a)/2-.2);D.push([o,c,m-h,m+h])}
+ for(i=0;i<rs.length;i++)for(j=0;j<rs.length;j++){var a=rs[i],b=rs[j];
+  if(Math.abs(a.x+a.w-b.x)<e)door(1,b.x,Math.max(a.y,b.y),Math.min(a.y+a.h,b.y+b.h));
+  if(Math.abs(a.y+a.h-b.y)<e)door(0,b.y,Math.max(a.x,b.x),Math.min(a.x+a.w,b.x+b.w))}
+ D.forEach(function(d){var n=[];W.forEach(function(w){if(w[0]!==d[0]||Math.abs(w[1]-d[1])>e||d[3]<=w[2]||d[2]>=w[3]){n.push(w);return}
+  if(d[2]>w[2])n.push([w[0],w[1],w[2],d[2]]);if(d[3]<w[3])n.push([w[0],w[1],d[3],w[3]])});W=n});
+ window.unDoors=D.filter(function(d,i){return D.findIndex(function(e){return String(e)===String(d)})===i});
+ return W}
+window.unWalk=function(){
+ var p=hmCur();if(!p)return;var rs=hmR(p),W=walls(p,rs);
+ var front=rs.filter(function(r){return r.y+r.h>p.L-.1}),s=front.filter(function(r){return /Sit|Hall/.test(r.n)})[0]||front[0];
+ var x=s.x+s.w/2,y=s.y+s.h-1,a=-Math.PI/2,mv=0,tn=0,last=0;
+ var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:200000;background:#111;color:#fff;display:flex;flex-direction:column;padding:10px;gap:8px;user-select:none;-webkit-user-select:none';
+ var h=document.createElement('div');h.style.cssText='font:700 18px sans-serif;text-align:center';
+ var c=document.createElement('canvas');c.width=320;c.height=400;c.style.cssText='width:100%;flex:1;min-height:0;border-radius:12px';
+ var pad=document.createElement('div');pad.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:8px';
+ [['⟲',0,-1],['▲',1,0],['▼',-1,0],['⟳',0,1]].forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent=k[0];b.style.cssText='font-size:28px;padding:16px 0;border:0;border-radius:14px;background:#fff;color:#111;touch-action:none';
+  b.onpointerdown=function(ev){ev.preventDefault();mv=k[1];tn=k[2]};b.onpointerup=b.onpointercancel=b.onpointerleave=function(){mv=0;tn=0};pad.append(b)});
+ var q=document.createElement('button');q.type='button';q.textContent='✕ மூடு';q.style.cssText='padding:10px;border:0;border-radius:12px';q.onclick=function(){o.remove()};
+ o.append(h,c,pad,q);document.body.append(o);
+ function free(nx,ny){return W.every(function(w){var u=w[0]?ny:nx,v=w[0]?nx:ny,cu=Math.max(w[2],Math.min(w[3],u));return Math.hypot(u-cu,v-w[1])>.6})}
+ var g=c.getContext('2d');
+ function frame(t){if(!o.isConnected)return;var dt=Math.min(.05,(t-last)/1000||0);last=t;
+  a+=tn*1.8*dt;var nx=x+Math.cos(a)*mv*7*dt,ny=y+Math.sin(a)*mv*7*dt;if(free(nx,y))x=nx;if(free(x,ny))y=ny;
+  g.fillStyle='#cfe8ff';g.fillRect(0,0,320,200);g.fillStyle='#b08d6a';g.fillRect(0,200,320,200);
+  for(var i=0;i<160;i++){var off=Math.atan((i-79.5)/130),r=a+off,dx=Math.cos(r),dy=Math.sin(r),best=999,side=0;
+   W.forEach(function(w){var dv=w[0]?dx:dy;if(Math.abs(dv)<1e-6)return;var d=(w[1]-(w[0]?x:y))/dv;if(d<=0||d>=best)return;var u=w[0]?y+dy*d:x+dx*d;if(u>=w[2]&&u<=w[3]){best=d;side=w[0]}});
+   var z=best*Math.cos(off),H=260/Math.max(z,.3),l=Math.max(30,82-z*1.6)-(side?8:0);
+   g.fillStyle='hsl(42,45%,'+l+'%)';g.fillRect(i*2,200-H*5,2,H*10)}
+  var at=rs.filter(function(r){return x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h})[0];
+  if(at)h.textContent='📍 '+at.n+' ('+Math.round(at.w)+'×'+Math.round(at.h)+' அடி)';
+  requestAnimationFrame(frame)}
+ requestAnimationFrame(frame)};
+var v=hmSvg;hmSvg=function(p){return v(p)+'<button type="button" class="add" style="width:100%;margin:8px 0" onclick="unWalk()">🚶 வீட்டுக்குள்ள நடந்து பாருங்க</button>'};
+/* every layout: check that all rooms can be reached */
+window.unWalls=walls;
+})();
+</script>
+<script id="un-house3d">(function(){
+var old=window.unWalk;
+window.unWalk=async function(){
+ var p=hmCur();if(!p)return;
+ if(!await loadScript('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',function(){return !!window.THREE}))return old();
+ var T=THREE,R;try{R=new T.WebGLRenderer({antialias:true})}catch(e){return old()}
+ var rs=hmR(p),W=unWalls(p,rs),S=new T.Scene();S.background=new T.Color('#bfe3ff');
+ S.add(new T.HemisphereLight('#ffffff','#8a7a66',.85));var sun=new T.DirectionalLight('#fff4dd',.35);sun.position.set(3,8,5);S.add(sun);
+ var M={};function mat(c){c=(window.unTheme&&unTheme[c])||c;return M[c]||(M[c]=new T.MeshLambertMaterial({color:c}))}
+ function box(x,y,z,w,h,d,c){var m=new T.Mesh(new T.BoxGeometry(w,h,d),typeof c==='string'?mat(c):c);m.position.set(x,y,z);G.add(m);return m}
+ var G=S,EG=new T.Group(),PG=new T.Group(),fans=[];S.add(EG,PG);
+ /* tiled floor */
+ var cv=document.createElement('canvas');cv.width=cv.height=64;var g=cv.getContext('2d');g.fillStyle=(window.unTheme&&unTheme.floor)||'#d9cdb8';g.fillRect(0,0,64,64);g.strokeStyle='#a8997f';g.lineWidth=3;g.strokeRect(0,0,64,64);
+ var tx=new T.CanvasTexture(cv);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(p.W/2,p.L/2);
+ box(p.W/2,-.1,p.L/2,p.W,.2,p.L,new T.MeshLambertMaterial({map:tx}));
+ box(p.W/2,10.1,p.L/2,p.W,.2,p.L,'#f7f4ee');
+ function wall(w,y,h,c,t){var n=w[3]-w[2],m=(w[2]+w[3])/2;if(w[0])box(w[1],y,m,t,h,n,c);else box(m,y,w[1],n,h,t,c)}
+ W.forEach(function(w){wall(w,5,10,w[0]?'#f3dfb8':'#eed3a6',.3);wall(w,.2,.4,'#7a5a3c',.36);
+  /* window on outside walls */
+  var edge=Math.abs(w[1])<.1||Math.abs(w[1]-(w[0]?p.W:p.L))<.1,n=w[3]-w[2];
+  if(edge&&n>5){var a=(w[2]+w[3])/2,q=[w[0],w[1],a-1.7,a+1.7];wall(q,5,3.6,'#6b4a2f',.4);wall([q[0],q[1],q[2]+.2,q[3]-.2],5,3.2,'#9fd4f5',.44);wall([q[0],q[1],a-.07,a+.07],5,3.2,'#6b4a2f',.48)}});
+ unDoors.forEach(function(d){var w=[d[0],d[1],d[2],d[3]];wall(w,8.5,3,'#eed3a6',.3);wall(w,7.1,.25,'#6b4a2f',.45);
+  [d[2],d[3]].forEach(function(e){wall([d[0],d[1],e-.12,e+.12],3.5,7,'#6b4a2f',.45)})});
+ /* furniture in the room corners */
+ rs.forEach(function(r){var x=r.x+.4,z=r.y+.4;function f(dx,dz,w,h,d,c,y){w=Math.min(w,r.w*.45);d=Math.min(d,r.h*.45);box(x+dx+w/2,(y||0)+h/2,z+dz+d/2,w,h,d,c)}
+  if(/Bed/.test(r.n)){f(0,0,5,1.5,6.5,'#8b5e3c');f(.1,.1,4.8,.4,6.3,'#5b8fd6',1.5);f(.4,.2,2,.3,1.2,'#ffffff',1.9)}
+  else if(/Hall/.test(r.n)){f(0,0,6,1.4,2.5,'#b5473a');f(0,0,6,3,.6,'#9c3b30');f(.8,3.2,2.5,1.4,1.8,'#8b5e3c')}
+  else if(/Kitchen/.test(r.n)){f(0,0,7,3,2,'#6f7f8f');f(0,0,7,.25,2.1,'#222222',3);f(.6,.4,1.6,.2,1.1,'#c0392b',3.25)}
+  else if(/Dining/.test(r.n)){f(.5,1,4,.3,3,'#8b5e3c',2.4);f(2.3,2.3,.4,2.4,.4,'#6b4a2f');f(1.8,0,1.4,1.6,1,'#a8743f')}
+  else if(/Pooja/.test(r.n)){f(0,0,3,3,1.5,'#a8743f');f(1,.4,.5,.9,.5,'#f2a900',3)}
+  else if(/Bath/.test(r.n)){f(0,0,1.6,1.3,2,'#ffffff');f(0,0,1.6,3,.6,'#e8eef2')}
+  else if(/Store/.test(r.n))f(0,0,3,5,1.5,'#8b5e3c');
+  else if(/Car/.test(r.n)){f(.5,.5,5,2,9,'#2e6fb0',.8);f(1,2.5,4,1.6,4,'#9fd4f5',2.8)}});
+ /* electrical: conduit on the ceiling, lights, fans, switch boards */
+ function run(x1,z1,x2,z2,y,c){box((x1+x2)/2,y,z1,Math.abs(x2-x1)+.15,.15,.15,c);box(x2,y,(z1+z2)/2,.15,.15,Math.abs(z2-z1)+.15,c)}
+ var en=window.unE||0,pn=window.unP||0,EC=['#fff3a0','#ffffff','#ffd08a','#bfe8ff','#ffc0d9'],PC=['#c0c0c0','#d4af37','#222222','#b87333','#ffffff'],pc=PC[Math.floor(pn/10)],tc=['#222222','#1565c0','#f5f5f5','#2e7d32','#b71c1c'][Math.floor(pn/2)%5];
+ G=EG;box(.5,5,p.L-.4,1.4,2,.3,'#444444');box(.5,7.9,p.L-.4,.15,3.9,.15,'#ff8c00');
+ rs.forEach(function(r){var cx=r.x+r.w/2,cz=r.y+r.h/2;run(.5,p.L-.4,cx,cz,9.85,'#ff8c00');var lt=Math.floor(en/10),warm=new T.MeshBasicMaterial({color:EC[Math.floor(en/2)%5]});
+  if(lt===0)box(cx,9.7,cz,.7,.25,.7,warm);else if(lt===1)box(cx,9.7,cz,3.5,.2,.3,warm);else if(lt===2)box(cx,9.75,cz,2,.1,2,warm);
+  else if(lt===3){box(cx,9,cz,.1,1.6,.1,'#c9a227');[[0,0],[.7,0],[-.7,0],[0,.7],[0,-.7]].forEach(function(q){box(cx+q[0],8.2,cz+q[1],.28,.4,.28,warm)})}
+  else box(r.x+.25,7.5,cz+1.5,.2,.9,.6,warm);
+  box(r.x+.22,4.5,cz,.12,.8,1.2,'#ffffff');box(r.x+.2,7.2,cz,.1,5.3,.1,'#ff8c00');
+  if(/Bed|Hall|Dining/.test(r.n)){var fan=new T.Group();fan.position.set(cx+Math.min(2,r.w/4),8.9,cz);G=fan;box(0,0,0,.6,.35,.6,'#333333');var bc=en%2?'#f5f5f5':'#6b4a2f';box(0,0,0,4,.08,.5,bc);box(0,0,0,.5,.08,4,bc);box(0,.5,0,.12,.9,.12,'#333333');EG.add(fan);G=EG;fans.push(fan)}});
+ /* plumbing: tank pipe, taps, waste line */
+ G=PG;box(p.W-.5,9.2,.5,1.4,1.4,1.4,tc);
+ rs.forEach(function(r){if(!/Bath|Kitchen/.test(r.n))return;var tx2=r.x+r.w-.5,tz=r.y+.5;run(p.W-.5,.5,tx2,tz,9.4,'#1565c0');box(tx2,6.2,tz,.2,6.4,.2,'#1565c0');box(tx2-.3,3.2,tz,.6,.2,.2,pc);run(tx2,tz+.3,p.W-.5,p.L-.5,.12,'#6d4c41');
+  if(/Bath/.test(r.n)){box(tx2,6.6,tz+.5,.2,.2,1,'#1565c0');box(tx2,6.5,tz+1,pn%2?1.2:.6,.15,pn%2?1.2:.6,pc)}});
+ G=S;
+ var front=rs.filter(function(r){return r.y+r.h>p.L-.1}),s=front.filter(function(r){return /Sit|Hall/.test(r.n)})[0]||front[0];
+ wall([0,p.L-.2,s.x+s.w/2-1.7,s.x+s.w/2+1.7],3.5,7,'#5a3418',.2);
+ var x=s.x+s.w/2,z=s.y+s.h-1.2,a=-Math.PI/2,mv=0,tn=0,last=0,look=null;if(window.unPos&&unPos[3]===p.id){x=unPos[0];z=unPos[1];a=unPos[2]}window.unPos=null;
+ var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:200000;background:#111;color:#fff;display:flex;flex-direction:column;padding:10px;gap:8px;user-select:none;-webkit-user-select:none';
+ var h=document.createElement('div');h.style.cssText='font:700 18px sans-serif;text-align:center';
+ var view=document.createElement('div');view.style.cssText='flex:1;min-height:0;overflow:hidden;border-radius:12px;touch-action:none';view.append(R.domElement);
+ var pad=document.createElement('div');pad.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:8px';
+ [['⟲',0,-1],['▲',1,0],['▼',-1,0],['⟳',0,1]].forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent=k[0];b.style.cssText='font-size:28px;padding:16px 0;border:0;border-radius:14px;background:#fff;color:#111;touch-action:none';
+  b.onpointerdown=function(e){e.preventDefault();mv=k[1];tn=k[2]};b.onpointerup=b.onpointercancel=b.onpointerleave=function(){mv=0;tn=0};pad.append(b)});
+ var q=document.createElement('button');q.type='button';q.textContent='✕ மூடு';q.style.cssText='padding:10px;border:0;border-radius:12px';
+ q.onclick=function(){o.remove();R.dispose();R.forceContextLoss()};
+ var bar=document.createElement('div');bar.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:8px';
+ function tog(t,fn){var b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='padding:10px 2px;border:0;border-radius:12px;background:#ffd54a;color:#111;font-weight:700';b.onclick=function(){fn(b)};bar.append(b)}
+ [['⚡ Electrical',EG],['🚰 Plumbing',PG]].forEach(function(k){tog(k[0]+' ✔',function(b){k[1].visible=!k[1].visible;b.textContent=k[0]+(k[1].visible?' ✔':' ✖')})});
+ tog('🎨 அடுத்த design',function(){window.unTN=((window.unTN===undefined?-1:window.unTN)+1)%100;unApplyTheme(unTN);window.unPos=[x,z,a,p.id];q.onclick();unWalk()});
+ o.append(h,bar,view,pad,q);document.body.append(o);
+ var vw=view.clientWidth||320,vh=view.clientHeight||400,C=new T.PerspectiveCamera(70,vw/vh,.1,300);R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.setSize(vw,vh);
+ /* swipe to look around */
+ view.onpointerdown=function(e){look=e.clientX;view.setPointerCapture(e.pointerId)};view.onpointermove=function(e){if(look!==null){a-=(e.clientX-look)*.006;look=e.clientX}};view.onpointerup=view.onpointercancel=function(){look=null};
+ function free(nx,nz){return W.every(function(w){var u=w[0]?nz:nx,v=w[0]?nx:nz,c=Math.max(w[2],Math.min(w[3],u));return Math.hypot(u-c,v-w[1])>.6})}
+ (function frame(t){if(!o.isConnected)return;var dt=Math.min(.05,(t-last)/1000||0);last=t||0;
+  a+=tn*1.8*dt;var nx=x+Math.cos(a)*mv*7*dt,nz=z+Math.sin(a)*mv*7*dt;if(free(nx,z))x=nx;if(free(x,nz))z=nz;
+  C.position.set(x,5.3,z);C.lookAt(x+Math.cos(a),5.15,z+Math.sin(a));fans.forEach(function(f){f.rotation.y+=dt*8});R.render(S,C);
+  var at=rs.filter(function(r){return x>=r.x&&x<=r.x+r.w&&z>=r.y&&z<=r.y+r.h})[0];if(at)h.textContent='📍 '+at.n+' ('+Math.round(at.w)+'×'+Math.round(at.h)+' அடி)';
+  requestAnimationFrame(frame)})()};
+})();
+</script>
+<script id="un-build">(function(){
+window.unBuild=function(){
+ var p=hmCur();if(!p)return;var rs=hmR(p),A=p.W*p.L;
+ var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:200000;background:#fff;color:#111;overflow:auto;padding:16px;white-space:pre-line';
+ function add(t,text){var e=document.createElement(t);e.textContent=text;o.append(e);return e}
+ function btn(text,fn){var b=add('button',text);b.type='button';b.className='add';b.style.cssText='width:100%;margin-top:8px';b.onclick=fn}
+ btn('✕ மூடு',function(){o.remove()});
+ add('h3','💰 செலவு மதிப்பீடு');
+ var i=add('input','');i.type='number';i.placeholder='உங்க ஊர் ரேட் ₹ / சதுர அடி';i.style.cssText='width:100%;box-sizing:border-box;padding:12px;font-size:18px';
+ var out=add('b','');i.value=localStorage.getItem('un_rate')||'';
+ var mat='சிமெண்ட் ≈ '+Math.round(A*.4)+' மூட்டை\nகம்பி ≈ '+Math.round(A*4)+' kg\nமணல் ≈ '+Math.round(A*1.8)+' கன அடி\nஜல்லி ≈ '+Math.round(A*1.35)+' கன அடி';
+ function cost(){var r=+i.value;out.textContent=r>0?A+' ச.அடி × ₹'+r+' = ₹'+Math.round(A*r).toLocaleString('en-IN'):'ரேட் போடுங்க';if(r>0)localStorage.setItem('un_rate',r)}
+ i.oninput=cost;cost();
+ add('h3','🧱 பொருள் (ஒரு தளம், தோராயம்)');add('p',mat);
+ add('h3','💡 Electrical points (தோராயம்)');
+ var el=rs.map(function(r){return r.n+': '+(/Bed/.test(r.n)?'light 2, fan 1, plug 3':/Hall/.test(r.n)?'light 3, fan 2, plug 4':/Kitchen/.test(r.n)?'light 2, exhaust 1, power plug 3':/Bath/.test(r.n)?'light 1, exhaust 1, geyser 1':/Dining/.test(r.n)?'light 1, fan 1, plug 2':'light 1, plug 1')}).join('\n');
+ add('p',el);
+ add('h3','🚰 தண்ணீர் தொட்டி');var tank=(p.b*2+1)*135*2;add('p',(p.b*2+1)+' பேர், 2 நாள்: ≈ '+tank+' லிட்டர்');
+ add('h3','🧭 வாஸ்து (நம்பிக்கை உள்ளவர்களுக்கு)');add('p','சமையலறை: தென்கிழக்கு\nபூஜை: வடகிழக்கு\nMaster bedroom: தென்மேற்கு');
+ btn('📲 WhatsApp-ல அனுப்பு',function(){var t='வீடு பிளான் '+p.W+'×'+p.L+' அடி, '+p.b+' BHK\n'+rs.map(function(r){return r.n+' '+Math.round(r.w)+'×'+Math.round(r.h)}).join('\n')+'\n\n'+out.textContent+'\n'+mat;window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')});
+ add('p','இவை தோராயம் மட்டுமே. கட்டும் முன் engineer / electrician சரிபார்க்கவும்.');
+ document.body.append(o)};
+var v=hmSvg;hmSvg=function(p){return v(p)+'<button type="button" class="add" style="width:100%;margin:8px 0" onclick="unBuild()">🏗️ செலவு, பொருள், Electrical, Share</button>'};
+})();
+</script>
+<script id="un-resize">(function(){
+var base=JSON.stringify(HB);
+try{var sv=JSON.parse(localStorage.getItem('un_hb'));if(sv&&sv[1]&&sv[4])HB=sv}catch(e){}
+function get(c,row){return row?c[0]:typeof c[0]==='number'?c[0]:c[1]}
+function set(c,row,v){if(row||typeof c[0]==='number')c[0]=v;else c[1]=v}
+function grow(list,i,row,d){if(list.length<2)return;var v=get(list[i],row),n=v+d;if(n<.12||n>.8)return;
+ var k=(1-n)/(1-v);if(list.some(function(c,j){return j!==i&&get(c,row)*k<.12}))return;
+ list.forEach(function(c,j){set(c,row,j===i?n:get(c,row)*k)})}
+window.unResize=function(){
+ var p=hmCur();if(!p)return;
+ var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:200000;background:#fff;color:#111;overflow:auto;padding:16px';
+ function save(){try{localStorage.setItem('un_hb',JSON.stringify(HB))}catch(e){}draw()}
+ function btn(par,text,fn){var b=document.createElement('button');b.type='button';b.className='add';b.textContent=text;b.style.cssText='flex:1;margin:3px';b.onclick=fn;par.append(b)}
+ function line(label,minus,plus){var d=document.createElement('div');d.style.cssText='display:flex;align-items:center;gap:4px';var s=document.createElement('span');s.textContent=label;s.style.flex='2';d.append(s);btn(d,'➖',minus);btn(d,'➕',plus);o.append(d)}
+ function draw(){o.textContent='';var top=document.createElement('div');top.style.display='flex';btn(top,'✔ முடிந்தது',function(){o.remove();render()});btn(top,'↺ பழைய அளவு',function(){HB=JSON.parse(base);save()});o.append(top);
+  var rs=hmR(p);HB[p.b].forEach(function(row,i){var h=document.createElement('h3');h.textContent='வரிசை '+(i+1)+' (ஆழம் '+Math.round(row[0]*p.L)+' அடி)';o.append(h);
+   line('ஆழம்',function(){grow(HB[p.b],i,true,-.03);save()},function(){grow(HB[p.b],i,true,.03);save()});
+   row[1].forEach(function(c,j){var st=typeof c[0]==='number',name=st?c[1].map(function(s){return s[0]}).join(' / '):c[0];
+    line(name+' அகலம் '+Math.round(get(c,false)*p.W)+' அடி',function(){grow(row[1],j,false,-.04);save()},function(){grow(row[1],j,false,.04);save()})})})}
+ draw();document.body.append(o)};
+var v=hmSvg;hmSvg=function(p){return v(p)+'<button type="button" class="add" style="width:100%;margin:8px 0" onclick="unResize()">📐 அறை அளவு மாத்து</button>'};
+})();
+</script>
+<script id="un-interior">(function(){
+function screen(title){var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:199000;background:#fff;color:#111;overflow:auto;padding:16px';
+ var b=document.createElement('button');b.type='button';b.className='add';b.textContent='✕ மூடு';b.style.width='100%';b.onclick=function(){o.remove()};var h=document.createElement('h3');h.textContent=title;o.append(b,h);document.body.append(o);return o}
+window.unPipes=function(kind){
+ var p=hmCur();if(!p)return;var rs=hmR(p),k=Math.min(320/p.W,440/p.L),el=kind==='e',s='';
+ function t(x,y,txt,sz){s+='<text x="'+x*k+'" y="'+y*k+'" text-anchor="middle" font-size="'+(sz||13)+'" fill="#111">'+txt+'</text>'}
+ function line(x1,y1,x2,y2,c){s+='<polyline fill="none" stroke="'+c+'" stroke-width="2.5" points="'+x1*k+','+y1*k+' '+x2*k+','+y1*k+' '+x2*k+','+y2*k+'"/>'}
+ rs.forEach(function(r){s+='<rect x="'+r.x*k+'" y="'+r.y*k+'" width="'+r.w*k+'" height="'+r.h*k+'" fill="none" stroke="#999"/>';t(r.x+r.w/2,r.y+14/k,r.n,10)});
+ rs.forEach(function(r){var cx=r.x+r.w/2,cy=r.y+r.h/2,wet=/Bath|Kitchen/.test(r.n);
+  if(el){line(.5,p.L-.5,cx,cy,'#e08a00');t(cx,cy,'💡');if(/Bed|Hall|Dining/.test(r.n))t(cx,cy+18/k,'🌀');t(r.x+10/k,r.y+r.h-5/k,'🔌')}
+  else if(wet){line(p.W-.5,.5,cx-.5,cy,'#1565c0');line(cx+.5,cy,p.W-.5,p.L-.5,'#6d4c41');t(cx,cy,/Bath/.test(r.n)?'🚿':'🚰',16)}});
+ if(el)t(1.2,p.L-1.2,'⚡DB',12);else{t(p.W-2,1.8,'🛢️',16);t(p.W-2,p.L-1,'⬇️',14)}
+ var o=screen(el?'💡 Electrical plan':'🚰 Plumbing plan');
+ o.insertAdjacentHTML('beforeend','<svg viewBox="-6 -6 '+(p.W*k+12)+' '+(p.L*k+12)+'" style="width:100%">'+s+'</svg><p>'+(el?'ஆரஞ்சு: wire வழி · ⚡DB: main box · 💡 light · 🌀 fan · 🔌 plug':'நீலம்: தண்ணீர் வரும் குழாய் · பழுப்பு: கழிவு நீர் · 🛢️ தொட்டி')+'</p><p><b>மாதிரி படம் மட்டுமே. வேலைக்கு முன் '+(el?'electrician':'plumber')+' சரிபார்க்கவும்.</b></p>')};
+var N=['Cream','Sky','Mint','Rose','Lavender','Sand','White','Peach','Olive','Grey'],
+WC=['#f3dfb8','#cfe6f5','#d3efdc','#f5d5da','#e1d7f2','#e8d3b0','#f6f6f3','#fbd9c0','#d9dfb8','#d5d8dc'],
+F=[['Teak','#8b5e3c','#b5473a','#5b8fd6','#d9cdb8'],['Walnut','#5a3a26','#2f4858','#7a9e9f','#c9b79c'],['Oak','#b88a54','#4f6d4a','#d9a441','#e6ded0'],['Royal','#6b2f3a','#5b2a86','#c9a227','#eee8dd'],['Ocean','#7d6a58','#1f6f8b','#6ec1c8','#dfe7ea'],['Garden','#8a6d3b','#3c7a45','#a3c586','#d8d2bd'],['Sunset','#7a4a2a','#d9662b','#e9a23b','#e4cfb7'],['Modern','#4a4a4a','#374151','#9ca3af','#d1d5db'],['Marble','#a48a72','#64748b','#c7d2e0','#f1f1ee'],['Kerala','#6e3b1f','#8f2d14','#f0e0b0','#b9533c']];
+window.unApplyTheme=apply;function apply(i){window.unTN=i;var w=WC[Math.floor(i/10)],f=F[i%10];window.unTheme={'#f3dfb8':w,'#eed3a6':w,'#8b5e3c':f[1],'#b5473a':f[2],'#9c3b30':f[2],'#5b8fd6':f[3],floor:f[4]}}
+window.unInterior=function(){var o=screen('🛋️ 100 Interior designs'),g=document.createElement('div');g.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px';
+ for(var i=0;i<100;i++)(function(i){var w=Math.floor(i/10),f=F[i%10],b=document.createElement('button');b.type='button';b.style.cssText='border:1px solid #ccc;border-radius:12px;padding:6px;background:#fff;color:#111';
+  b.innerHTML='<div style="display:flex;height:34px">'+[WC[w],f[1],f[2],f[3],f[4]].map(function(c){return '<i style="flex:1;background:'+c+'"></i>'}).join('')+'</div>'+(i+1)+'. '+N[w]+' '+f[0];
+  b.onclick=function(){apply(i);o.remove();unWalk()};g.append(b)})(i);o.append(g)};
+var v=hmSvg;hmSvg=function(p){var B=function(fn,t){return '<button type="button" class="add" style="width:100%;margin:8px 0" onclick="'+fn+'">'+t+'</button>'};
+ return v(p)+B("unPipes('e')",'💡 Electrical plan')+B("unPipes('w')",'🚰 Plumbing plan')+B('unInterior()','🛋️ 100 Interior designs')};
+})();
+</script>
+<script id="un-hmmenu">(function(){
+var v=hmSvg;
+hmSvg=function(p){var h=v(p),i=h.indexOf('<button type="button" class="add" style="width:100%;margin:8px 0"');if(i<0)return h;
+var found={};h.slice(i).replace(/<button [^>]*onclick="(\w+)\(([^)]*)\)">[^<]*<\/button>/g,function(m,f,a){found[f+a]=m});
+function b(key,name,note){return found[key]?found[key].replace(/>[^<]*<\/button>$/,'>'+name+'<br><small style="font-weight:400">'+note+'</small></button>'):''}
+function g(t,x){return '<h3 style="margin:16px 0 0">'+t+'</h3>'+x}
+var menu=g('1. வீட்டைப் பாருங்க',b('unWalk','🚶 வீட்டுக்குள்ள நடங்க','அறை, wire, குழாய் எல்லாம் தெரியும்')+b("unInterior",'🛋️ கலர் மாத்துங்க','100 வகை கலர்'))
++g('2. வீட்டை மாத்துங்க',b('unResize','📐 அறை அளவு','அறையைப் பெரிசு / சின்னது ஆக்க'))
++g('3. வேலைக்குத் தேவையானது',b("unPipes'e'",'💡 கரண்ட் வேலை','light, fan, switch எங்கே')+b("unPipes'w'",'🚰 தண்ணீர் குழாய் வேலை','குழாய் எங்கே போகும்')+b('unBuild','💰 செலவு கணக்கு','பணம், சிமெண்ட், மணல்; WhatsApp-ல் அனுப்ப'));
+menu+=['e','p'].map(function(k){return '<button type="button" class="add" style="width:100%;margin:8px 0" onclick="unPick50(\''+k+'\')">'+(k==='e'?'💡 50 கரண்ட் design':'🚰 50 குழாய் design')+'</button>'}).join('');
+return h.slice(0,i)+'<button type="button" class="add" style="width:100%;margin:8px 0;font-size:1.2rem" onclick="var d=this.nextElementSibling;d.hidden=!d.hidden">👉 இந்த வீட்டுக்கு என்ன பண்ணலாம்?</button><div hidden>'+menu+'</div>'};
+})();</script>
+<script id="un-p50">(function(){
+var LT=['Bulb','Tube light','Panel','Chandelier','Wall lamp'],LC=['Warm yellow','White','Orange','Blue white','Pink'],PF=['Steel','Gold','Black','Copper','White'],TK=['Black','Blue','White','Green','Red'];
+window.unPick50=function(k){var el=k==='e',o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:199000;background:#fff;color:#111;overflow:auto;padding:16px';
+ function b(t,fn){var x=document.createElement('button');x.type='button';x.className='add';x.textContent=t;x.style.cssText='width:100%;margin-top:8px';x.onclick=fn;o.append(x)}
+ b('✕ மூடு',function(){o.remove()});
+ for(var i=0;i<50;i++)(function(i){var a=Math.floor(i/10),c=Math.floor(i/2)%5;
+  b((i+1)+'. '+(el?LT[a]+' · '+LC[c]+' · '+(i%2?'white fan':'brown fan'):PF[a]+' tap · '+TK[c]+' tank · '+(i%2?'rain shower':'small shower')),function(){window[el?'unE':'unP']=i;o.remove();unWalk()})})(i);
+ document.body.append(o)};
+})();</script>
 </body>
 </html>
 
@@ -9596,86 +9868,8 @@ window.addEventListener('click',function(e){if(Date.now()<block&&e.target.closes
 document.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('.un-page > button'))e.preventDefault()});
 new MutationObserver(hint).observe(document.getElementById('app'),{childList:true,subtree:true});hint();
 })();</script>
-<style id="un-bottle">#unWtr svg .joy,#unWtr svg.happy .sad{display:none}#unWtr svg.happy .joy{display:inline}
-#unWtr svg .all{transform-origin:80px 230px}#unWtr svg.cry .all{animation:unSob 1.2s ease-in-out infinite}#unWtr svg.happy .all{animation:unJoy 1s ease-in-out infinite}
-#unWtr svg .tear{animation:unTear 1.3s linear infinite}#unWtr svg .t2{animation-delay:.6s}
-@keyframes unSob{50%{transform:scale(1.02,.96)}}@keyframes unJoy{25%{transform:translateY(-8px) rotate(-5deg)}75%{transform:translateY(-8px) rotate(5deg)}}
-@keyframes unTear{from{transform:translateY(0);opacity:1}to{transform:translateY(46px);opacity:0}}
-@media(prefers-reduced-motion:reduce){#unWtr svg *{animation:none!important}}</style>
-<script id="un-water">(function(){
-var HOUR=3600000,GOAL=3000,STEP=250,W={};
-function load(){try{W=JSON.parse(localStorage.getItem('water')||'{}')||{}}catch(e){}
- var n=new Date(),day=n.toDateString();
- if(W.day!==day){var six=new Date(n);six.setHours(6,0,0,0);W.day=day;W.ml=0;W.lock=0;W.off=!!W.off;W.next=n<six?+six:+n;save()}
- W.ml=Math.min(GOAL,+W.ml||0)}
-function save(){try{localStorage.setItem('water',JSON.stringify(W))}catch(e){}}
-/* the name saved in Profile; ALL CAPS is changed to Abc so the voice reads it as a word, not letter by letter */
-function who(){if(!window.USR)return '';var v={};try{v=JSON.parse(localStorage.getItem('un_prof_'+USR.p))||{}}catch(e){}
- return String(v.name||USR.n||'').replace(/[._]+/g,' ').replace(/\s+/g,' ').trim().toLowerCase().replace(/(^| )([a-z])/g,function(z,a,b){return a+b.toUpperCase()})}
-function line(){var p='';return T3(p+'நீங்கள் தண்ணீர் குடிக்க வேண்டிய நேரம். தண்ணீர் குடியுங்கள்.',p+'it is time to drink water. Please drink water.',p+'पानी पीने का समय हो गया है। पानी पिएँ।')}
-function say(t){var S=window.speechSynthesis;if(!S)return false;
- var L={ta:'ta-IN',en:'en-IN',hi:'hi-IN'}[lang]||'ta-IN',n=who();
- function one(x,l){var u=new SpeechSynthesisUtterance(x);u.lang=l;u.rate=.9;var vs=S.getVoices?S.getVoices():[],v=vs.filter(function(y){return y.lang.replace('_','-').toLowerCase()===l.toLowerCase()})[0];if(v)u.voice=v;S.speak(u)}
- S.cancel();
- /* an English-letter name is read by the English voice, the sentence by the chosen language */
- if(n)one(n,/^[\x20-\x7e]+$/.test(n)?'en-IN':L);
- one(t,L);return true}
-function clock(t){return new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
-function tick(){
- if(!window.USR)return;load();
- var now=Date.now(),h=new Date().getHours(),S=window.speechSynthesis;
- if(!W.off&&h>=6&&h<21&&W.ml<GOAL&&now>=W.next&&!(S&&S.speaking)&&!document.getElementById('alm')){
-  W.next=now+HOUR;save();if(!document.getElementById('unQP'))unWater();say(line());if(window.toast)toast('💧 '+(who()?who()+', ':'')+line())}
- paint()}
-function paint(){
- var d=document.getElementById('unWtr');if(!d||d.style.display==='none')return;
- var now=Date.now(),done=W.ml>=GOAL,wait=!done&&now<W.lock,left=Math.ceil((W.lock-now)/60000);
- var b=d.querySelector('[data-drink]');b.disabled=done||wait;b.style.opacity=done||wait?'.5':'1';
- b.textContent=done?T3('✅ 3 லிட்டர் முடிந்தது','✅ 3 litres done','✅ 3 लीटर पूरा'):wait?'⏳ '+T3('இன்னும் '+left+' நிமிடம் கழித்து',left+' minutes to wait',left+' मिनट बाद'):'💧 '+T3('தண்ணீர் குடித்துவிட்டேன் (250 ml)','I drank water (250 ml)','पानी पी लिया (250 ml)');
- var happy=done||wait,bot=d.querySelector('[data-bot]'),f=d.querySelector('[data-fill]'),h=Math.round(W.ml/GOAL*182);
- bot.setAttribute('class',happy?'happy':'cry');f.setAttribute('y',230-h);f.setAttribute('height',h);
- var m=(happy?'😄 '+T3('நன்றி! நான் சந்தோஷமா இருக்கேன்','Thank you! I am happy','धन्यवाद! मैं खुश हूँ'):'😢 '+T3('தண்ணீர் குடிங்க, ப்ளீஸ்!','Please drink water!','कृपया पानी पिएँ!'))+' · ⭐ '+(W.ml/STEP*10)+' '+T3('புள்ளிகள்','points','अंक'),md=d.querySelector('[data-mood]');if(md.textContent!==m)md.textContent=m;
- d.querySelector('[data-amt]').textContent=(W.ml/1000).toFixed(2)+' / 3 '+T3('லிட்டர்','litres','लीटर');
- d.querySelector('[data-next]').textContent=done?T3('இன்றைய இலக்கு முடிந்தது!','Today\'s target is complete!','आज का लक्ष्य पूरा!'):W.off?T3('குரல் நினைவூட்டல் OFF','Voice reminder is OFF','आवाज़ बंद है'):T3('அடுத்த குரல்: ','Next voice: ','अगली आवाज़: ')+(new Date().getHours()>=21||new Date(W.next).getHours()>=21?T3('காலை 6 மணி','6 AM','सुबह 6'):clock(Math.max(W.next,now)));
- d.querySelector('[data-onoff]').textContent=W.off?'🔔 '+T3('நினைவூட்டலை ON செய்','Turn reminder ON','रिमाइंडर चालू करें'):'🔕 '+T3('நினைவூட்டலை OFF செய்','Turn reminder OFF','रिमाइंडर बंद करें');
-}
-function ics(){
- var p=function(n){return ('0'+n).slice(-2)},n=new Date(),day=n.getFullYear()+p(n.getMonth()+1)+p(n.getDate()),
- name=who().replace(/[\\;,\r\n]/g,' '),o=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ungal Nanban//Water//EN'];
- for(var h=8;h<20;h++){var t='💧 '+(name?name+' - ':'')+T3('தண்ணீர் குடிக்கவும் (250 ml)','Drink water (250 ml)','पानी पिएँ (250 ml)');
-  o.push('BEGIN:VEVENT','UID:water-'+h+'@ungalnanban','DTSTAMP:'+n.toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+day+'T'+p(h)+'0000','DURATION:PT5M','RRULE:FREQ=DAILY','SUMMARY:'+t,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+t,'TRIGGER:PT0M','END:VALARM','END:VEVENT')}
- o.push('END:VCALENDAR');
- var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([o.join('\r\n')],{type:'text/calendar'}));a.download='water-reminder.ics';document.body.appendChild(a);a.click();a.remove();
-}
-/* alarm times for the APK: rest of today, then 6 AM to 8 PM for a week */
-window.unWaterTimes=function(){load();var o=[],n=new Date(),now=Date.now(),today=n.toDateString(),t,i,h;
- if(W.off)return o;
- if(W.ml<GOAL)for(t=W.next;new Date(t).toDateString()===today&&new Date(t).getHours()<21;t+=HOUR)if(t>now&&new Date(t).getHours()>=6)o.push(t);
- for(i=1;i<7;i++)for(h=6;h<21;h++)o.push(new Date(n.getFullYear(),n.getMonth(),n.getDate()+i,h).getTime());
- return o};
-window.unWater=function(){load();
- var d=document.getElementById('unWtr');
- if(!d){d=document.createElement('div');d.id='unWtr';d.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#eef7fa;color:#0b3442;overflow:auto;text-align:center';document.body.appendChild(d)}
- var B='style="font:inherit;display:block;width:100%;box-sizing:border-box;padding:14px;margin-top:10px;border-radius:14px;border:2px solid #1597c4;background:#fff;color:#0b3442"';
- d.innerHTML='<div style="max-width:420px;margin:auto;padding:16px"><button data-back '+B.replace('width:100%','width:56px')+'>←</button><h2>💧 '+T3('தண்ணீர் நினைவூட்டல்','Water reminder','पानी रिमाइंडर')+'</h2>'
- +'<svg data-bot viewBox="0 0 160 240" width="180" height="270" role="img" aria-label="water bottle" style="display:block;margin:auto"><defs><clipPath id="unBotC"><path id="unBotP" d="M58 34h44v14c22 8 30 22 30 44v112c0 16-10 26-28 26H56c-18 0-28-10-28-26V92c0-22 8-36 30-44z"/></clipPath></defs><g class="all"><rect x="56" y="10" width="48" height="24" rx="6" fill="#0b6e96"/><use href="#unBotP" fill="#fff"/><g clip-path="url(#unBotC)"><rect data-fill x="20" y="230" width="120" height="0" fill="#7fd3f0"/></g><use href="#unBotP" fill="none" stroke="#0b3442" stroke-width="5"/><g fill="#0b3442" stroke="#0b3442" stroke-width="5" stroke-linecap="round"><g class="sad"><circle cx="60" cy="122" r="7"/><circle cx="100" cy="122" r="7"/><path d="M48 104l20-8M112 104l-20-8M62 172q18-20 36 0" fill="none"/></g><g class="joy" fill="none"><path d="M50 124q10-16 20 0M90 124q10-16 20 0"/><path d="M56 148q24 40 48 0z" fill="#c2415b"/></g></g><g class="sad" fill="#2b9fe0"><path class="tear" d="M58 134q-9 14 0 17q9-3 0-17z"/><path class="tear t2" d="M102 134q-9 14 0 17q9-3 0-17z"/></g><g class="joy" fill="#ff8fa3"><circle cx="46" cy="146" r="7"/><circle cx="114" cy="146" r="7"/></g></g></svg><p data-mood role="status" style="font-weight:700;margin:8px 0 0"></p>'
- +'<p data-amt style="font-size:1.7rem;font-weight:700;margin:10px 0"></p><p data-next></p>'
- +'<button data-drink '+B.replace('background:#fff;color:#0b3442','background:#1597c4;color:#fff;font-weight:700')+'></button>'
- +'<button data-onoff '+B+'></button><button data-test '+B+'>🔊 '+T3('குரலைக் கேட்டுப் பார்','Test the voice','आवाज़ सुनें')+'</button>'
- +'<button data-cal '+B+'>📅 '+T3('Calendar-ல் சேர்','Add to calendar','कैलेंडर में जोड़ें')+'</button>'
- +'<p style="font-size:.85rem">'+T3('காலை 6 முதல் இரவு 9 வரை, மணிக்கு ஒரு முறை. App திறந்திருக்கும்போது குரல் வரும். APK-ல phone lock-ல இருந்தா notification வரும்.','6 AM to 9 PM, once an hour. Voice plays while the app is open. The APK sends a notification when the phone is locked.','सुबह 6 से रात 9 तक, घंटे में एक बार। आवाज़ सिर्फ ऐप खुला होने पर। बंद होने पर याद के लिए कैलेंडर में जोड़ें।')+'</p></div>';
- d.style.display='block';
- d.onclick=function(e){var b=e.target.closest('button');if(!b)return;
-  if(b.hasAttribute('data-back'))d.style.display='none';
-  else if(b.hasAttribute('data-drink')){load();if(Date.now()<W.lock||W.ml>=GOAL)return;W.ml+=STEP;W.lock=W.next=Date.now()+HOUR;save();if(window.speechSynthesis)speechSynthesis.cancel();paint();setTimeout(function(){d.style.display='none'},2000)}
-  else if(b.hasAttribute('data-onoff')){load();W.off=!W.off;if(W.off){if(window.speechSynthesis)speechSynthesis.cancel()}else W.next=Date.now()+HOUR;save();paint()}
-  else if(b.hasAttribute('data-test'))say(line());
-  else if(b.hasAttribute('data-cal'))ics()};
- paint()};
-document.addEventListener('click',function(e){var d=document.getElementById('unWtr');if(d&&e.target.closest('#unBottomNav button'))d.style.display='none'},true);
-setInterval(function(){if(!document.hidden)tick()},20000);
-document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
-})();</script>
+<style id="un-qrbig">#qrVideo,#wfcVideo{width:100%!important;height:65vh!important;max-height:65vh!important;object-fit:cover;border-radius:14px}</style>
+<script id="un-water">window.unWaterTimes=function(){return []};</script>
 <script id="un-quick2">(function(){
 function petrol(){
  var a=[];try{a=JSON.parse(localStorage.getItem('un_mlg'))||[]}catch(e){}
@@ -9701,7 +9895,7 @@ function petrol(){
 }
 function go_(){var h=location.hash;if((h!=='#petrol'&&h!=='#water')||!window.USR)return;
  history.replaceState(null,'',location.pathname+location.search);
- if(h==='#water')unWater();else if(!document.getElementById('unQP'))petrol()}
+ if(h==='#petrol'&&!document.getElementById('unQP'))petrol()}
 addEventListener('hashchange',go_);setInterval(go_,600);
 })();</script>
 <style>html body #bv .bill .bt .g,html body #bv .bill .bt .g *{background:#14213D!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}html body #bv .bill .bt .g *{background:transparent!important}
