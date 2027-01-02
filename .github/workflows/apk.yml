@@ -529,6 +529,11 @@ jobs:
                   }
 
                   @JavascriptInterface
+                  public void leave() {
+                      a.runOnUiThread(() -> a.moveTaskToBack(true));
+                  }
+
+                  @JavascriptInterface
                   public void watch(String to) {
                       a.getSharedPreferences("alarm", Context.MODE_PRIVATE).edit().putString("to", to).apply();
                   }
