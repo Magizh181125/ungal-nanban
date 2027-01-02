@@ -178,9 +178,11 @@ jobs:
           sed -i 's/#FFFFFF/#0A7CF0/' values/ic_launcher_background.xml
           for F in drawable*/splash.png; do
             read -r W H <<< "$(identify -format '%w %h' "$F")"
-            M=$(( (W < H ? W : H) / 2 ))
-            convert -size "${W}x${H}" xc:'#0A7CF0' \( "$SRC" -resize "${M}x${M}" \) -gravity center -composite "$F"
+            convert -size "${W}x${H}" xc:'#FAFAFA' "PNG32:$F"
           done
+          # plain start screen: no logo before the in-app splash
+          sed -i 's|<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">|&<item name="windowSplashScreenBackground">#FAFAFA</item><item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>|' values/styles.xml
+          grep -q windowSplashScreenAnimatedIcon values/styles.xml
 
       - name: Add print and save support
         working-directory: ${{ runner.temp }}/app
